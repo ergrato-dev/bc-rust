@@ -24,7 +24,7 @@ Cada modo de captura corresponde a un trait:
 
 ## 📊 Jerarquía de Traits
 
-```
+```text
          FnOnce
            │
            │ (todos los closures)
@@ -61,7 +61,7 @@ usa_fnonce(leer);  // ✅
 
 Closures que **solo leen** del entorno:
 
-```rust
+```rust,ignore
 trait Fn<Args>: FnMut<Args> {
     fn call(&self, args: Args) -> Self::Output;
 }
@@ -104,7 +104,7 @@ fn on_click<F: Fn()>(handler: F) {
 
 Closures que **modifican** el entorno:
 
-```rust
+```rust,ignore
 trait FnMut<Args>: FnOnce<Args> {
     fn call_mut(&mut self, args: Args) -> Self::Output;
 }
@@ -199,7 +199,7 @@ thread::spawn(move || {
 
 Usa el trait **más general** que funcione:
 
-```rust
+```rust,ignore
 // Más flexible (acepta más closures)
 fn usar_fnonce<F: FnOnce()>(f: F) { ... }
 
@@ -375,7 +375,7 @@ println!("{}", triple(5));  // 15
 
 ### 1. Bound Muy Restrictivo
 
-```rust
+```rust,ignore
 // ❌ Demasiado restrictivo
 fn ejecutar<F: Fn()>(f: F) {
     f();
@@ -392,7 +392,7 @@ fn ejecutar<F: FnMut()>(mut f: F) {
 
 ### 2. Olvidar `mut` en el Parámetro
 
-```rust
+```rust,ignore
 // ❌ Error
 fn aplicar<F: FnMut()>(f: F) {
     f();  // Error: f no es mut

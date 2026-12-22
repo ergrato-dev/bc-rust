@@ -46,50 +46,27 @@ impl<'a> Parser<'a> {
     /// assert_eq!(kv.value, "rust");
     /// ```
     pub fn parse_key_value(&self, separator: char) -> Option<KeyValue<'a>> {
-        let pos = self.input.find(separator)?;
-        let key = self.input[..pos].trim();
-        let value = self.input[pos + separator.len_utf8()..].trim();
-        Some(KeyValue::new(key, value))
+        todo!("find() + slices + trim(); None si no hay separador")
     }
 
     /// Parsea múltiples pares key=value separados por líneas
     pub fn parse_key_values(&self, separator: char) -> Vec<KeyValue<'a>> {
-        self.input
-            .lines()
-            .filter_map(|line| {
-                let line = line.trim();
-                if line.is_empty() || line.starts_with('#') {
-                    return None;
-                }
-                Parser::new(line).parse_key_value(separator)
-            })
-            .collect()
+        todo!("Una línea por par; ignora vacías y comentarios #")
     }
 
     /// Parsea una línea CSV
     pub fn parse_csv_row(&self, delimiter: char) -> CsvRow<'a> {
-        let fields: Vec<&'a str> = self.input
-            .split(delimiter)
-            .map(|s| s.trim())
-            .collect();
-        CsvRow::new(fields)
+        todo!("split() + trim()")
     }
 
     /// Parsea múltiples líneas CSV
     pub fn parse_csv(&self, delimiter: char) -> Vec<CsvRow<'a>> {
-        self.input
-            .lines()
-            .filter(|line| !line.trim().is_empty())
-            .map(|line| Parser::new(line).parse_csv_row(delimiter))
-            .collect()
+        todo!("Una fila por línea no vacía")
     }
 
     /// Extrae todas las palabras (sin espacios ni puntuación)
     pub fn extract_words(&self) -> Vec<&'a str> {
-        self.input
-            .split(|c: char| !c.is_alphanumeric() && c != '_')
-            .filter(|s| !s.is_empty())
-            .collect()
+        todo!("split() con un closure y descarta los vacíos")
     }
 
     /// Divide el input en líneas
@@ -104,16 +81,12 @@ impl<'a> Parser<'a> {
 
     /// Encuentra y extrae un fragmento entre delimitadores
     pub fn extract_between(&self, start: char, end: char) -> Option<&'a str> {
-        let start_pos = self.input.find(start)? + start.len_utf8();
-        let remaining = &self.input[start_pos..];
-        let end_pos = remaining.find(end)?;
-        Some(&remaining[..end_pos])
+        todo!("Texto entre el primer start y el siguiente end")
     }
 
     /// Convierte a KeyValueNode del AST
     pub fn to_ast_node(&self, separator: char) -> Option<KeyValueNode<'a>> {
-        let kv = self.parse_key_value(separator)?;
-        Some(KeyValueNode::new(kv.key, kv.value))
+        todo!("Reutiliza parse_key_value")
     }
 }
 
@@ -130,34 +103,7 @@ impl<'a> IniParser<'a> {
 
     /// Parsea secciones [section] y sus key=value
     pub fn parse(&self) -> Vec<(&'a str, Vec<KeyValue<'a>>)> {
-        let mut result = Vec::new();
-        let mut current_section = "";
-        let mut current_values = Vec::new();
-
-        for line in self.input.lines() {
-            let line = line.trim();
-
-            if line.is_empty() || line.starts_with('#') || line.starts_with(';') {
-                continue;
-            }
-
-            if line.starts_with('[') && line.ends_with(']') {
-                // Nueva sección
-                if !current_section.is_empty() || !current_values.is_empty() {
-                    result.push((current_section, std::mem::take(&mut current_values)));
-                }
-                current_section = &line[1..line.len() - 1];
-            } else if let Some(kv) = Parser::new(line).parse_key_value('=') {
-                current_values.push(kv);
-            }
-        }
-
-        // Última sección
-        if !current_section.is_empty() || !current_values.is_empty() {
-            result.push((current_section, current_values));
-        }
-
-        result
+        todo!("Agrupa los pares por [sección]; ignora vacías, # y ;")
     }
 }
 

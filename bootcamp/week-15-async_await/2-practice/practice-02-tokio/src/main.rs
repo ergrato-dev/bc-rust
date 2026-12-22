@@ -75,12 +75,8 @@ pub async fn wait_for_event(
     timeout_ms: u64,
 ) -> Event {
     // TODO: Implementar usando tokio::select!
-    // Pista:
-    // tokio::select! {
-    //     Some(msg) = rx_user.recv() => Event::User(msg),
-    //     _ = rx_shutdown => Event::Shutdown,
-    //     _ = sleep(Duration::from_millis(timeout_ms)) => Event::Timer,
-    // }
+    // Una rama por fuente. Cuidado: recv() devuelve None si el channel se cerró,
+    // y eso no es un mensaje del usuario
     todo!("Implementar wait_for_event")
 }
 

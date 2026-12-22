@@ -10,14 +10,14 @@ Implementar un Thread Pool robusto y completo que demuestre dominio de:
 
 ## 📋 Características
 
-### Básicas (Implementadas)
-- ✅ Pool de N workers configurables
-- ✅ Cola de jobs con channel
-- ✅ Shutdown graceful
-- ✅ Jobs con resultados
-- ✅ Estadísticas de ejecución
+### Básicas (las evalúan los tests)
+- ⬜ Pool de N workers configurables
+- ⬜ Cola de jobs con channel
+- ⬜ Shutdown graceful
+- ⬜ Jobs con resultados
+- ⬜ Estadísticas de ejecución
 
-### Avanzadas (Ejercicios)
+### Avanzadas (opcionales)
 - ⬜ Timeout para jobs
 - ⬜ Prioridad de jobs
 - ⬜ Pool dinámico
@@ -94,37 +94,15 @@ enum Message {
 }
 ```
 
-### Worker Loop
+### Orden Sugerido
 
-```rust
-loop {
-    let message = {
-        let rx = receiver.lock().unwrap();
-        rx.recv()
-    };
-    
-    match message {
-        Ok(Message::Job(job)) => job(),
-        Ok(Message::Terminate) | Err(_) => break,
-    }
-}
-```
+Los tipos, las demos y los tests ya están. Completa los `todo!()` así:
 
-### Shutdown Graceful
-
-```rust
-fn shutdown(mut self) {
-    // 1. Enviar Terminate a cada worker
-    for _ in &self.workers {
-        sender.send(Message::Terminate);
-    }
-    
-    // 2. Join todos los workers
-    for worker in self.workers.drain(..) {
-        worker.thread.join();
-    }
-}
-```
+1. **`Worker::new`**: lanza un thread que repite: recibir un mensaje, ejecutarlo y actualizar las estadísticas. Sale con `Terminate` o si el channel se cerró. Mantén el lock del receiver solo durante `recv()`; si no, los jobs corren de uno en uno.
+2. **`ThreadPool::build`**: lo usan `new` y `with_stats`.
+3. **`execute`** y **`execute_with_result`**: el segundo se apoya en el primero.
+4. **`shutdown`**: envía un `Terminate` por worker y luego espera a todos. Los jobs que ya estaban en la cola se ejecutan antes.
+5. **`stats`**.
 
 ## ▶️ Ejecución
 

@@ -12,17 +12,17 @@ Implementa funciones para manipular archivos de forma asíncrona:
 
 ```rust
 /// Lee un archivo y retorna su contenido.
-async fn leer_archivo(path: &str) -> io::Result<String> {
+async fn read_file(path: &str) -> io::Result<String> {
     todo!()
 }
 
 /// Escribe contenido a un archivo.
-async fn escribir_archivo(path: &str, contenido: &str) -> io::Result<()> {
+async fn write_file(path: &str, content: &str) -> io::Result<()> {
     todo!()
 }
 
 /// Copia un archivo de origen a destino.
-async fn copiar_archivo(origen: &str, destino: &str) -> io::Result<u64> {
+async fn copy_file(source: &str, destination: &str) -> io::Result<u64> {
     todo!()
 }
 ```
@@ -33,13 +33,13 @@ Implementa un contador de líneas asíncrono:
 
 ```rust
 /// Cuenta las líneas de un archivo.
-async fn contar_lineas(path: &str) -> io::Result<usize> {
+async fn count_lines(path: &str) -> io::Result<usize> {
     // Usar BufReader y lines()
     todo!()
 }
 
 /// Lee líneas que contienen un patrón.
-async fn filtrar_lineas(path: &str, patron: &str) -> io::Result<Vec<String>> {
+async fn filter_lines(path: &str, pattern: &str) -> io::Result<Vec<String>> {
     todo!()
 }
 ```
@@ -50,7 +50,7 @@ Implementa un servidor echo simple:
 
 ```rust
 /// Servidor que devuelve lo que recibe.
-async fn servidor_echo(addr: &str) -> io::Result<()> {
+async fn echo_server(addr: &str) -> io::Result<()> {
     // 1. Bind al address
     // 2. Loop de accept
     // 3. Spawn task por conexión
@@ -65,7 +65,7 @@ Implementa un cliente que se conecta al servidor:
 
 ```rust
 /// Cliente que envía un mensaje y espera respuesta.
-async fn cliente_echo(addr: &str, mensaje: &str) -> io::Result<String> {
+async fn echo_client(addr: &str, message: &str) -> io::Result<String> {
     // 1. Conectar
     // 2. Enviar mensaje
     // 3. Leer respuesta

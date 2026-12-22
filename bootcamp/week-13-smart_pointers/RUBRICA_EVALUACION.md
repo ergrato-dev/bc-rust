@@ -107,8 +107,8 @@
 
 | Nivel | Puntos | Criterio |
 |-------|--------|----------|
-| Excelente | 15 | Caché funcional con get/set, expiration, LRU |
-| Bueno | 12 | Caché básico con get/set funcionando |
+| Excelente | 15 | Caché funcional con get/put y expulsión LRU correcta |
+| Bueno | 12 | Caché básico con get/put funcionando |
 | Básico | 8 | Almacena datos pero sin política de eviction |
 | Insuficiente | 0 | No funciona o no compila |
 

@@ -185,7 +185,7 @@ fn pipeline(n: i32) -> Vec<i32> {
 /// ## Ejemplo:
 /// ```
 /// let tareas = vec![1, 2, 3, 4, 5];
-/// let resultado = agregador(&tareas, 2);
+/// let resultado = aggregator(&tareas, 2);
 /// assert_eq!(resultado, 55); // 1 + 4 + 9 + 16 + 25
 /// ```
 #[allow(dead_code)]

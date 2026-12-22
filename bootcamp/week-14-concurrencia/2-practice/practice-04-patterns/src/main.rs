@@ -145,7 +145,7 @@ impl WorkerPool {
 /// Implementa el patrón Map-Reduce para procesar datos en paralelo.
 ///
 /// ## Requisitos:
-/// - `map_reduce(datos, map_fn, reduce_fn, num_threads)`
+/// - `map_reduce(data, map_fn, reduce_fn, num_threads)`
 /// - Dividir datos entre threads
 /// - Cada thread aplica map_fn a sus datos
 /// - Combinar resultados con reduce_fn

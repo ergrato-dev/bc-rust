@@ -60,7 +60,7 @@ impl WorkerPool {
 
 ```rust
 fn map_reduce<T, K, V, M, R>(
-    datos: &[T],
+    data: &[T],
     map_fn: M,
     reduce_fn: R,
     num_threads: usize,
@@ -72,35 +72,17 @@ fn map_reduce<T, K, V, M, R>(
 ### Ejercicio 3: Pipeline de Imágenes
 
 ```rust
-fn pipeline_imagenes(imagenes: Vec<i32>) -> Vec<i32>
+fn image_pipeline(images: Vec<i32>) -> Vec<i32>
 ```
 
 4 etapas: Generar → Filtrar → Transformar → Guardar
 
 ## 💡 Tips Worker Pool
 
-```rust
-// Receiver compartido
-let receiver = Arc::new(Mutex::new(rx));
-
-for _ in 0..num_workers {
-    let receiver = Arc::clone(&receiver);
-    thread::spawn(move || {
-        loop {
-            // Lock solo para recv, no durante ejecución
-            let job = {
-                let rx = receiver.lock().unwrap();
-                rx.recv()
-            };
-            
-            match job {
-                Ok(job) => job(),
-                Err(_) => break, // Channel cerrado
-            }
-        }
-    });
-}
-```
+1. Cada worker repite: pedir el lock, `recv()`, soltar el lock y ejecutar el job.
+2. Si el lock sigue activo mientras corre el job, solo trabaja un worker a la vez. Un bloque `{ }` alrededor de `recv()` lo suelta a tiempo.
+3. `recv()` devuelve `Err` cuando el channel se cierra: es la señal para salir del loop.
+4. En `shutdown`, cierra el channel antes del `join`; al revés, los workers no terminan nunca.
 
 ## ▶️ Ejecución
 

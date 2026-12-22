@@ -50,7 +50,7 @@ tokio = { version = "1", features = ["rt", "macros", "time"] }
 
 ### Método 1: Macro #[tokio::main]
 
-```rust
+```rust,ignore
 #[tokio::main]
 async fn main() {
     println!("¡Hola desde Tokio!");
@@ -60,7 +60,7 @@ async fn main() {
 
 ### Método 2: Macro con Configuración
 
-```rust
+```rust,ignore
 #[tokio::main(flavor = "multi_thread", worker_threads = 4)]
 async fn main() {
     // Runtime con 4 workers
@@ -74,7 +74,7 @@ async fn main() {
 
 ### Método 3: Runtime Manual
 
-```rust
+```rust,ignore
 fn main() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     
@@ -453,7 +453,7 @@ async fn main() {
 
 ## Modelo Multi-Thread
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │                    TOKIO RUNTIME                         │
 │                                                          │

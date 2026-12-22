@@ -121,8 +121,9 @@ fn use_processor<'a>(p: &'a dyn Processor) -> &'a str {
     p.process()
 }
 
-// Con Box
-fn boxed_processor<'a>(p: Box<dyn Processor + 'a>) -> &'a str {
+// Con Box: se presta el Box. Si se recibiera por valor, se destruiría al
+// salir de la función y la referencia quedaría colgando.
+fn boxed_processor<'a>(p: &'a Box<dyn Processor + 'a>) -> &'a str {
     p.process()
 }
 ```
@@ -233,7 +234,7 @@ fn no_extend<'a>(r: &mut &'a str, s: &'a str) {
 
 ### Error 1: Confundir 'static con "siempre válido"
 
-```rust
+```rust,compile_fail
 // ❌ Pensar que esto funciona
 fn bad<'a>() -> &'a str {
     let s = String::from("temp");
@@ -303,16 +304,6 @@ fn a() -> &'static str { "hola" }
 fn b<'a>() -> &'a str { "hola" }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-- `a()` retorna explícitamente una referencia `'static`
-- `b()` tiene un lifetime genérico `'a`, pero como retorna un literal, Rust lo trata como `'static` de todos modos
-
-En la práctica, `a` es más claro sobre la intención.
-
-</details>
-
 ### Ejercicio 2
 ¿Por qué esto compila?
 
@@ -321,13 +312,6 @@ fn use_short<'a, 'b: 'a>(long: &'b str) -> &'a str {
     long
 }
 ```
-
-<details>
-<summary>Ver respuesta</summary>
-
-El bound `'b: 'a` significa que `'b` vive al menos tanto como `'a`. Por lo tanto, es seguro retornar `long` (con lifetime `'b`) como algo con lifetime `'a`, porque `'b` es "más largo".
-
-</details>
 
 ---
 

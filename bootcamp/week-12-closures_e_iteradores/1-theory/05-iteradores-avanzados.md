@@ -114,6 +114,10 @@ for item in lista.iter() {
 ### Implementación Completa (iter, iter_mut, into_iter)
 
 ```rust
+struct Lista<T> {
+    elementos: Vec<T>,
+}
+
 impl<T> Lista<T> {
     fn iter(&self) -> std::slice::Iter<'_, T> {
         self.elementos.iter()
@@ -292,7 +296,7 @@ let nums: Vec<i32> = iter::repeat_with(|| {
 use std::iter;
 
 // Potencias de 2
-let potencias: Vec<i32> = iter::successors(Some(1), |&n| {
+let potencias: Vec<i32> = iter::successors(Some(1_i32), |&n| {
     n.checked_mul(2)
 }).take(10).collect();
 

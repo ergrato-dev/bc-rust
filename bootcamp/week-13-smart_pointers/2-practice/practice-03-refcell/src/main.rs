@@ -30,31 +30,27 @@ fn main() {
 // EJERCICIO 1: RefCell Básico
 // ============================================================
 
+/// Agrega todos los valores. Recibe &RefCell, no &mut
+fn append_all(data: &RefCell<Vec<i32>>, values: &[i32]) {
+    todo!("Pide un préstamo mutable y extiende el Vec")
+}
+
+/// Agrega un valor sin arriesgar un panic: devuelve `false` si los datos
+/// ya están prestados
+fn try_push(data: &RefCell<Vec<i32>>, value: i32) -> bool {
+    todo!("try_borrow_mut devuelve Err si hay otro préstamo activo")
+}
+
 fn exercise_refcell_basic() {
     let data = RefCell::new(vec![1, 2, 3]);
-    
-    // Borrow inmutable
-    {
-        let r = data.borrow();
-        println!("Datos: {:?}", *r);
-        println!("Longitud: {}", r.len());
-    } // r se libera aquí
-    
-    // ↓ Borrow mutable para agregar elementos
-    {
-        let mut r = data.borrow_mut();
-        r.push(4);
-        r.push(5);
-    }
-    
+
+    append_all(&data, &[4, 5]);
     println!("Después de agregar: {:?}", data.borrow());
-    
-    // ↓ Intenta usar try_borrow_mut para evitar panic
-    // let r1 = data.borrow();
-    // match data.try_borrow_mut() {
-    //     Ok(mut r) => r.push(6),
-    //     Err(e) => println!("Error: {}", e),
-    // }
+
+    let reader = data.borrow();
+    println!("Con un lector activo, ¿se pudo agregar?: {}", try_push(&data, 6));
+    drop(reader);
+    println!("Sin lectores, ¿se pudo agregar?: {}", try_push(&data, 6));
 }
 
 // ============================================================
@@ -69,20 +65,15 @@ struct Counter {
 
 impl Counter {
     fn new(name: &str) -> Rc<RefCell<Self>> {
-        Rc::new(RefCell::new(Counter {
-            value: 0,
-            name: name.to_string(),
-        }))
+        todo!("Empieza en 0, envuelto en Rc<RefCell<_>>")
     }
     
     fn increment(counter: &Rc<RefCell<Self>>) {
-        // ↓ Implementa: incrementa el valor en 1
-        counter.borrow_mut().value += 1;
+        todo!("Suma 1 a value")
     }
     
     fn get_value(counter: &Rc<RefCell<Self>>) -> i32 {
-        // ↓ Implementa: retorna el valor actual
-        counter.borrow().value
+        todo!("Lee value con un préstamo inmutable")
     }
 }
 
@@ -124,25 +115,11 @@ impl Calculator {
     
     // Método &self que puede mutar el cache internamente
     fn expensive_calculate(&self) -> i32 {
-        // ↓ Implementa: si hay cache, retornarlo; si no, calcular y guardar
-        if let Some(value) = *self.cache.borrow() {
-            println!("  (usando cache)");
-            return value;
-        }
-        
-        println!("  (calculando...)");
-        // Simulamos cálculo costoso
-        let result = self.base * self.base * 2;
-        
-        // Guardar en cache
-        *self.cache.borrow_mut() = Some(result);
-        
-        result
+        todo!("Devuelve la cache si existe; si no, calcula base * base * 2 y la guarda")
     }
     
     fn invalidate_cache(&self) {
-        // ↓ Implementa: limpia el cache
-        *self.cache.borrow_mut() = None;
+        todo!("Deja la cache en None")
     }
 }
 
@@ -191,6 +168,23 @@ mod tests {
     }
 
     #[test]
+    fn test_append_all() {
+        let data = RefCell::new(vec![1]);
+        append_all(&data, &[2, 3]);
+        assert_eq!(*data.borrow(), vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn test_try_push() {
+        let data = RefCell::new(vec![1]);
+        assert!(try_push(&data, 2));
+
+        let reader = data.borrow();
+        assert!(!try_push(&data, 3));
+        assert_eq!(*reader, vec![1, 2]);
+    }
+
+    #[test]
     fn test_shared_counter() {
         let counter = Counter::new("Test");
         let ref1 = Rc::clone(&counter);
@@ -206,6 +200,7 @@ mod tests {
         let calc = Calculator::new(3);
         
         let r1 = calc.expensive_calculate();
+        assert_eq!(*calc.cache.borrow(), Some(18)); // guardado
         let r2 = calc.expensive_calculate();
         
         assert_eq!(r1, r2);

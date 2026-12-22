@@ -1,7 +1,7 @@
 //! Proyecto Final: Sistema de Cache LRU con Smart Pointers
 //!
 //! Implementa un cache LRU (Least Recently Used) usando:
-//! - Rc<RefCell<T>> para nodos mutables compartidos
+//! - Rc<T> con campos RefCell<T> para nodos mutables compartidos
 //! - Weak<T> para referencias bidireccionales
 //! - HashMap para acceso O(1)
 
@@ -60,7 +60,11 @@ where
     V: Clone + Debug,
 {
     /// Crea un nuevo cache con capacidad especificada
+    ///
+    /// # Panics
+    /// Si `capacity` es 0
     fn new(capacity: usize) -> Self {
+        assert!(capacity > 0, "la capacidad debe ser mayor que 0");
         LruCache {
             capacity,
             map: RefCell::new(HashMap::new()),
@@ -73,132 +77,32 @@ where
 
     /// Obtiene un valor del cache
     fn get(&self, key: &K) -> Option<V> {
-        let map = self.map.borrow();
-        
-        if let Some(node) = map.get(key) {
-            *self.hits.borrow_mut() += 1;
-            
-            // Mover al frente (más reciente)
-            let node_clone = Rc::clone(node);
-            drop(map); // Liberar borrow antes de modificar
-            self.move_to_front(&node_clone);
-            
-            Some(node_clone.value.clone())
-        } else {
-            *self.misses.borrow_mut() += 1;
-            None
-        }
+        todo!("Cuenta hit o miss; en un hit mueve el nodo al frente. Suelta el borrow del mapa antes")
     }
 
     /// Inserta o actualiza un valor en el cache
     fn put(&self, key: K, value: V) {
-        // Si ya existe, remover el nodo viejo
-        let existed = {
-            let map = self.map.borrow();
-            map.contains_key(&key)
-        };
-        
-        if existed {
-            if let Some(old_node) = self.map.borrow_mut().remove(&key) {
-                self.remove_node(&old_node);
-            }
-        }
-        
-        // Verificar capacidad y remover LRU si es necesario
-        let needs_evict = {
-            self.map.borrow().len() >= self.capacity
-        };
-        
-        if needs_evict {
-            // Obtener la key del tail para remover
-            let tail_key = {
-                self.tail.borrow().upgrade().map(|t| t.key.clone())
-            };
-            
-            if let Some(k) = tail_key {
-                if let Some(tail) = self.map.borrow_mut().remove(&k) {
-                    self.remove_node(&tail);
-                }
-            }
-        }
-        
-        // Crear nuevo nodo
-        let node = Node::new(key.clone(), value);
-        
-        // Agregar al frente
-        self.add_to_front(&node);
-        
-        // Agregar al mapa
-        self.map.borrow_mut().insert(key, node);
+        todo!("Si la clave existe, quita el nodo viejo; si está lleno, remove_lru(); luego agrega al frente y al mapa")
     }
 
     /// Agrega un nodo al frente (más reciente)
     fn add_to_front(&self, node: &Rc<Node<K, V>>) {
-        let current_head = self.head.borrow().clone();
-        
-        // Nuevo nodo apunta al head actual
-        *node.next.borrow_mut() = current_head.clone();
-        *node.prev.borrow_mut() = Weak::new();
-        
-        // Si había un head, su prev apunta al nuevo nodo
-        if let Some(ref head) = current_head {
-            *head.prev.borrow_mut() = Rc::downgrade(node);
-        } else {
-            // Lista vacía, tail también apunta al nuevo nodo
-            *self.tail.borrow_mut() = Rc::downgrade(node);
-        }
-        
-        // Actualizar head
-        *self.head.borrow_mut() = Some(Rc::clone(node));
+        todo!("El nodo nuevo apunta al head actual; en una lista vacía también es el tail")
     }
 
     /// Remueve un nodo de la lista
     fn remove_node(&self, node: &Rc<Node<K, V>>) {
-        let prev = node.prev.borrow().upgrade();
-        let next = node.next.borrow().clone();
-        
-        // Actualizar prev.next
-        if let Some(ref prev_node) = prev {
-            *prev_node.next.borrow_mut() = next.clone();
-        } else {
-            // Era el head
-            *self.head.borrow_mut() = next.clone();
-        }
-        
-        // Actualizar next.prev
-        if let Some(ref next_node) = next {
-            *next_node.prev.borrow_mut() = match prev {
-                Some(ref p) => Rc::downgrade(p),
-                None => Weak::new(),
-            };
-        } else {
-            // Era el tail
-            *self.tail.borrow_mut() = match prev {
-                Some(ref p) => Rc::downgrade(p),
-                None => Weak::new(),
-            };
-        }
+        todo!("Une prev y next entre sí; actualiza head o tail si era un extremo")
     }
 
     /// Mueve un nodo al frente
     fn move_to_front(&self, node: &Rc<Node<K, V>>) {
-        // Si ya es el head, no hacer nada
-        if self.head.borrow().as_ref().map(|h| Rc::ptr_eq(h, node)).unwrap_or(false) {
-            return;
-        }
-        
-        self.remove_node(node);
-        self.add_to_front(node);
+        todo!("Si ya es el head (Rc::ptr_eq) no hagas nada")
     }
 
     /// Remueve el elemento menos recientemente usado
-    /// Remueve el elemento menos recientemente usado
     fn remove_lru(&self) {
-        if let Some(tail) = self.tail.borrow().upgrade() {
-            let key = tail.key.clone();
-            self.remove_node(&tail);
-            self.map.borrow_mut().remove(&key);
-        }
+        todo!("Copia el tail a una variable para soltar su borrow; quítalo de la lista y del mapa")
     }
 
     /// Retorna el número de elementos en el cache
@@ -208,15 +112,7 @@ where
 
     /// Retorna estadísticas del cache
     fn stats(&self) -> (usize, usize, f64) {
-        let hits = *self.hits.borrow();
-        let misses = *self.misses.borrow();
-        let total = hits + misses;
-        let hit_rate = if total > 0 {
-            hits as f64 / total as f64 * 100.0
-        } else {
-            0.0
-        };
-        (hits, misses, hit_rate)
+        todo!("(hits, misses, porcentaje de hits); sin accesos, 0.0")
     }
 
     /// Imprime el contenido del cache (del más al menos reciente)
@@ -350,6 +246,33 @@ mod tests {
         
         assert_eq!(cache.get(&"b"), None); // Eliminado
         assert_eq!(cache.get(&"a"), Some(1)); // Todavía existe
+    }
+
+    #[test]
+    fn test_update_moves_to_front() {
+        let cache = LruCache::new(2);
+        cache.put("a", 1);
+        cache.put("b", 2);
+        cache.put("a", 10); // 'b' queda como LRU
+        cache.put("c", 3);
+
+        assert_eq!(cache.get(&"b"), None);
+        assert_eq!(cache.get(&"a"), Some(10));
+    }
+
+    #[test]
+    fn test_evicted_node_is_freed() {
+        let cache = LruCache::new(1);
+        cache.put("a", 1);
+        let node = Rc::downgrade(cache.map.borrow().get("a").unwrap());
+        cache.put("b", 2);
+        assert!(node.upgrade().is_none()); // sin ciclos: se liberó
+    }
+
+    #[test]
+    #[should_panic(expected = "capacidad")]
+    fn test_zero_capacity() {
+        LruCache::<&str, i32>::new(0);
     }
 
     #[test]

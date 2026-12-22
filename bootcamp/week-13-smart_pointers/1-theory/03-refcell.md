@@ -28,7 +28,7 @@ let data = Rc::new(5);
 
 `RefCell<T>` mueve las reglas de borrowing a tiempo de ejecución:
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    BORROWING RULES                          │
 ├─────────────────────────────────────────────────────────────┤

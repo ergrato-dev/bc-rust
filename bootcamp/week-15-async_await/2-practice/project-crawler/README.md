@@ -20,8 +20,7 @@ Implementar un web crawler asíncrono que explore páginas web de forma concurre
 
 3. **Manejo de Errores**
    - Timeouts por request
-   - Reintentos en caso de error temporal
-   - Logging de errores
+   - Contar los errores sin detener el crawl
 
 4. **Estadísticas**
    - Contar páginas visitadas
@@ -37,6 +36,7 @@ pub struct CrawlerConfig {
     pub max_concurrent: usize,
     pub timeout_ms: u64,
     pub rate_limit_ms: u64,
+    pub max_pages: usize,
 }
 
 /// Resultado de crawlear una página.
@@ -51,7 +51,6 @@ pub struct PageResult {
 pub struct Crawler {
     config: CrawlerConfig,
     client: reqwest::Client,
-    visited: Arc<Mutex<HashSet<String>>>,
 }
 
 impl Crawler {
@@ -72,6 +71,7 @@ async fn main() {
         max_concurrent: 5,
         timeout_ms: 5000,
         rate_limit_ms: 100,
+        max_pages: 100,
     };
     
     let crawler = Crawler::new(config);
@@ -99,90 +99,29 @@ async fn main() {
 
 ## 💡 Pistas de Implementación
 
-### 1. Cliente HTTP
+Los tipos, `Crawler::new`, la demo y los tests ya están. Completa los `todo!()` en este orden:
 
-```rust
-let client = reqwest::Client::builder()
-    .timeout(Duration::from_millis(timeout_ms))
-    .build()?;
-```
+1. **`extract_links`**: `Html::parse_document` y `Selector` encuentran los enlaces; `Url::join` resuelve los relativos. Quita el fragmento (`#seccion`): apunta a la misma página.
+2. **`fetch_page`**: el timeout ya está en el cliente. Tras una redirección, los enlaces relativos parten de `response.url()`.
+3. **`crawl`**: un solo loop controla todo y no necesita `Mutex`:
+   - una cola de tareas pendientes y un `HashSet` con las URLs ya encoladas;
+   - un `JoinSet` con los requests en curso, cuyo tamaño limita la concurrencia;
+   - un `interval` que marca el ritmo de los requests;
+   - `tokio::select!` para atender lo que ocurra antes. Una rama se puede desactivar con `, if condición`.
 
-### 2. Extracción de Enlaces
-
-```rust
-use scraper::{Html, Selector};
-
-fn extraer_enlaces(html: &str, base_url: &Url) -> Vec<String> {
-    let document = Html::parse_document(html);
-    let selector = Selector::parse("a[href]").unwrap();
-    
-    document.select(&selector)
-        .filter_map(|el| el.value().attr("href"))
-        .filter_map(|href| base_url.join(href).ok())
-        .map(|url| url.to_string())
-        .collect()
-}
-```
-
-### 3. Control de Concurrencia
-
-```rust
-use tokio::sync::Semaphore;
-
-let semaphore = Arc::new(Semaphore::new(max_concurrent));
-
-let permit = semaphore.acquire().await?;
-// ... hacer request ...
-drop(permit);
-```
-
-### 4. Rate Limiting
-
-```rust
-use tokio::time::{interval, Duration};
-
-let mut rate_limiter = interval(Duration::from_millis(rate_limit_ms));
-
-rate_limiter.tick().await; // Espera antes de cada request
-```
-
-### 5. URLs Visitadas
-
-```rust
-use std::collections::HashSet;
-use tokio::sync::Mutex;
-
-let visited = Arc::new(Mutex::new(HashSet::new()));
-
-// En el loop de crawl:
-{
-    let mut set = visited.lock().await;
-    if set.contains(&url) {
-        continue;
-    }
-    set.insert(url.clone());
-}
-```
+**La parte difícil es terminar.** El crawl acaba cuando la cola está vacía y no hay requests en curso. Si llevas un contador de pendientes, un request fallido también debe descontarse; si no, el programa espera para siempre.
 
 ## 🧪 Testing
 
-Para testing, considera:
-
-1. **Mock Server**: Usar `wiremock` para simular respuestas
-2. **URLs locales**: Crear servidor local con páginas de prueba
-3. **Límites conocidos**: Probar con depth=1, max_concurrent=1
-
-```rust
-#[tokio::test]
-async fn test_crawler_depth() {
-    // Configurar mock server
-    // Verificar que no excede profundidad
-}
+```bash
+cargo test -p project-crawler
 ```
+
+Los tests levantan un servidor local con `wiremock`: no usan internet. Comprueban profundidad, duplicados y ciclos, errores, concurrencia, rate limiting y `max_pages`.
 
 ## 🚀 Extensiones Opcionales
 
-- [ ] Filtrar URLs por dominio (solo mismo dominio)
+- [ ] Reintentos con espera creciente en errores temporales
 - [ ] Respetar robots.txt
 - [ ] Guardar páginas a disco
 - [ ] Extraer texto además de enlaces

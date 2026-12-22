@@ -15,7 +15,7 @@
 
 Son **marker traits** que indican al compilador si un tipo es seguro para usar con threads:
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    SEND Y SYNC                              │
 ├─────────────────────────────────────────────────────────────┤
@@ -51,7 +51,7 @@ Son **marker traits** que indican al compilador si un tipo es seguro para usar c
 
 ### Definición Formal
 
-```rust
+```rust,ignore
 // Si T es Send, ownership de T puede moverse entre threads
 pub unsafe auto trait Send { }
 
@@ -64,7 +64,7 @@ pub unsafe auto trait Sync { }
 
 ### Tipos que son Send + Sync
 
-```rust
+```text
 // Primitivos
 i32, u64, f64, bool, char  // ✅ Send + Sync
 
@@ -85,7 +85,7 @@ Box<T>                     // ✅ Send si T: Send, Sync si T: Sync
 
 ### Tipos que NO son Send ni Sync
 
-```rust
+```text
 // Reference counting no atómico
 Rc<T>                      // ❌ No es Send ni Sync
 
@@ -101,7 +101,7 @@ RefCell<T>                 // ❌ No es Sync (sí es Send si T: Send)
 
 ### Por qué Rc no es Send
 
-```rust
+```rust,compile_fail
 use std::rc::Rc;
 use std::thread;
 
@@ -136,7 +136,7 @@ fn main() {
 
 ### Por qué RefCell no es Sync
 
-```rust
+```rust,compile_fail
 use std::cell::RefCell;
 use std::thread;
 use std::sync::Arc;

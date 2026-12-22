@@ -36,7 +36,7 @@ Al finalizar esta semana, serás capaz de:
 
 ### Modelo de Concurrencia de Rust
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │              CONCURRENCIA SEGURA EN RUST                    │
 ├─────────────────────────────────────────────────────────────┤
@@ -72,7 +72,7 @@ Al finalizar esta semana, serás capaz de:
 
 ### Send y Sync
 
-```rust
+```text
 // Send: Puede transferirse entre threads
 // Sync: Puede compartirse entre threads (via &T)
 
@@ -80,9 +80,11 @@ Al finalizar esta semana, serás capaz de:
 Arc<Mutex<T>>  // T: Send
 
 // ❌ No son Send ni Sync
-Rc<T>          // No thread-safe
-RefCell<T>     // No thread-safe
+Rc<T>          // Contador no atómico
 *mut T         // Raw pointers
+
+// ⚠️ Es Send, pero no Sync
+RefCell<T>     // Puede moverse a otro thread, no compartirse
 ```
 
 ## 📋 Ejercicio Rápido
@@ -116,7 +118,7 @@ fn main() {
 
 ### 1. Olvidar `move` en closures
 
-```rust
+```rust,ignore
 // ❌ Error: closure may outlive the current function
 let data = vec![1, 2, 3];
 thread::spawn(|| println!("{:?}", data));
@@ -127,7 +129,7 @@ thread::spawn(move || println!("{:?}", data));
 
 ### 2. Usar Rc en lugar de Arc
 
-```rust
+```rust,ignore
 // ❌ Error: Rc<T> cannot be sent between threads safely
 let rc = Rc::new(5);
 thread::spawn(move || println!("{}", rc));
@@ -140,6 +142,8 @@ thread::spawn(move || println!("{}", arc));
 ### 3. Deadlock con múltiples Mutex
 
 ```rust
+use std::sync::{Arc, Mutex};
+
 // ❌ Posible deadlock
 let a = Arc::new(Mutex::new(1));
 let b = Arc::new(Mutex::new(2));

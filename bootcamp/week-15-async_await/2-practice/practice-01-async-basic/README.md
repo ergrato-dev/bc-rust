@@ -12,11 +12,11 @@ Crea una función async que simule una operación lenta.
 
 ```rust
 // TODO: Implementar
-async fn operacion_lenta(nombre: &str, segundos: u64) -> String {
-    // 1. Imprimir "Iniciando {nombre}..."
-    // 2. Esperar `segundos` usando tokio::time::sleep
-    // 3. Imprimir "{nombre} completada"
-    // 4. Retornar "{nombre} OK"
+async fn slow_operation(name: &str, seconds: u64) -> String {
+    // 1. Imprimir "Iniciando {name}..."
+    // 2. Esperar `seconds` usando tokio::time::sleep
+    // 3. Imprimir "{name} completada"
+    // 4. Retornar "{name} OK"
     todo!()
 }
 ```
@@ -27,12 +27,12 @@ Implementa dos funciones que ejecuten múltiples operaciones:
 
 ```rust
 // Ejecuta operaciones una después de otra
-async fn secuencial() -> Duration {
+async fn sequential() -> Duration {
     todo!()
 }
 
 // Ejecuta operaciones concurrentemente con join!
-async fn concurrente() -> Duration {
+async fn concurrent() -> Duration {
     todo!()
 }
 ```
@@ -56,7 +56,7 @@ async fn spawn_tasks(n: u32) -> Vec<String> {
 Implementa un timeout usando select!:
 
 ```rust
-async fn con_timeout<T>(
+async fn with_timeout<T>(
     future: impl Future<Output = T>,
     timeout_ms: u64,
 ) -> Option<T> {
@@ -75,10 +75,10 @@ cargo test
 
 | Criterio | Puntos |
 |----------|--------|
-| operacion_lenta funciona correctamente | 25 |
+| slow_operation funciona correctamente | 25 |
 | Diferencia medible entre secuencial y concurrente | 25 |
 | spawn_tasks crea y espera todas las tasks | 25 |
-| con_timeout retorna None en timeout | 25 |
+| with_timeout retorna None en timeout | 25 |
 
 ## 💡 Pistas
 

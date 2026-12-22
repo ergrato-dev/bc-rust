@@ -16,7 +16,7 @@
 
 En lenguajes sin gestión automática de memoria, es fácil crear **referencias colgantes**:
 
-```rust
+```rust,compile_fail
 // ❌ Esto NO compila en Rust
 fn main() {
     let referencia;
@@ -28,7 +28,7 @@ fn main() {
 }
 ```
 
-```
+```text
 error[E0597]: `valor` does not live long enough
  --> src/main.rs:5:21
   |
@@ -87,7 +87,7 @@ fn main() {
 
 El **borrow checker** es el componente del compilador que verifica lifetimes:
 
-```rust
+```rust,compile_fail
 fn main() {
     let string1 = String::from("hola");
     let string2 = String::from("mundo más largo");
@@ -106,7 +106,7 @@ fn longest(x: &str, y: &str) -> &str {
 }
 ```
 
-```
+```text
 error[E0106]: missing lifetime specifier
  --> src/main.rs:10:33
    |
@@ -129,7 +129,7 @@ El compilador no sabe:
 
 ### Nomenclatura
 
-```rust
+```text
 &i32        // una referencia
 &'a i32     // una referencia con lifetime explícito 'a
 &'a mut i32 // una referencia mutable con lifetime 'a
@@ -151,7 +151,7 @@ El compilador no sabe:
 
 Piensa en lifetimes como préstamos en una biblioteca:
 
-```
+```text
 ┌─────────────────────────────────────────┐
 │          BIBLIOTECA (Programa)          │
 ├─────────────────────────────────────────┤
@@ -177,7 +177,7 @@ Piensa en lifetimes como préstamos en una biblioteca:
 ### Pregunta 1
 ¿Por qué este código no compila?
 
-```rust
+```rust,compile_fail
 fn main() {
     let r;
     {
@@ -188,22 +188,8 @@ fn main() {
 }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-`x` se destruye al final del bloque interno, pero `r` intenta usarlo después. El lifetime de la referencia excede el lifetime del valor.
-
-</details>
-
 ### Pregunta 2
 ¿Qué garantizan los lifetimes?
-
-<details>
-<summary>Ver respuesta</summary>
-
-Que las referencias siempre apuntan a datos válidos. Nunca tendrás una referencia colgante (dangling reference) en Rust seguro.
-
-</details>
 
 ---
 

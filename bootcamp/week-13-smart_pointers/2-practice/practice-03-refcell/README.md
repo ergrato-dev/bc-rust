@@ -10,43 +10,34 @@
 
 ### Ejercicio 1: RefCell Básico
 
-Practica `borrow()` y `borrow_mut()`:
+`append_all` modifica el vector aunque recibe `&RefCell`. `try_push` devuelve `false` en lugar de causar un panic cuando los datos ya están prestados:
 
 ```rust
-let datos = RefCell::new(vec![1, 2, 3]);
-
-// Lectura
-let r = datos.borrow();
-
-// Escritura
-let mut r = datos.borrow_mut();
-r.push(4);
+fn append_all(data: &RefCell<Vec<i32>>, values: &[i32])
+fn try_push(data: &RefCell<Vec<i32>>, value: i32) -> bool
 ```
 
 ### Ejercicio 2: Contador Compartido
 
-Implementa un contador que múltiples referencias pueden modificar:
+Implementa `new`, `increment` y `get_value` de un contador que varias referencias pueden modificar:
 
 ```rust
-let contador = Contador::new("Principal");
-let ref1 = Rc::clone(&contador);
+let counter = Counter::new("Principal");
+let ref1 = Rc::clone(&counter);
 
-Contador::incrementar(&ref1);
-Contador::incrementar(&contador);
+Counter::increment(&ref1);
+Counter::increment(&counter);
 ```
 
 ### Ejercicio 3: Cache con Interior Mutability
 
-Implementa una calculadora con cache interno:
+Implementa una calculadora con cache interno. `expensive_calculate` recibe `&self` y aun así guarda el resultado:
 
 ```rust
-struct Calculadora {
+struct Calculator {
     cache: RefCell<Option<i32>>,
     base: i32,
 }
-
-// Método &self que modifica cache internamente
-fn calcular_costoso(&self) -> i32 { ... }
 ```
 
 ## 🔧 Ejecución

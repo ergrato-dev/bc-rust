@@ -3,12 +3,11 @@
 //! Un crawler que explora páginas web de forma concurrente.
 
 use scraper::{Html, Selector};
-use std::collections::HashSet;
-use std::sync::Arc;
+use std::collections::{HashSet, VecDeque};
 use std::time::{Duration, Instant};
 use thiserror::Error;
-use tokio::sync::{mpsc, Mutex, Semaphore};
-use tokio::time::{interval, timeout};
+use tokio::task::JoinSet;
+use tokio::time::interval;
 use url::Url;
 
 // =============================================================================
@@ -23,12 +22,6 @@ pub enum CrawlerError {
 
     #[error("URL inválida: {0}")]
     InvalidUrl(#[from] url::ParseError),
-
-    #[error("Timeout")]
-    Timeout,
-
-    #[error("Profundidad máxima alcanzada")]
-    MaxDepth,
 }
 
 /// Configuración del crawler.
@@ -40,8 +33,10 @@ pub struct CrawlerConfig {
     pub max_concurrent: usize,
     /// Timeout por request en milisegundos.
     pub timeout_ms: u64,
-    /// Delay mínimo entre requests (rate limiting).
+    /// Delay mínimo entre requests, mayor que 0 (rate limiting).
     pub rate_limit_ms: u64,
+    /// Número máximo de páginas a pedir en total.
+    pub max_pages: usize,
 }
 
 impl Default for CrawlerConfig {
@@ -51,6 +46,7 @@ impl Default for CrawlerConfig {
             max_concurrent: 5,
             timeout_ms: 5000,
             rate_limit_ms: 100,
+            max_pages: 100,
         }
     }
 }
@@ -89,8 +85,6 @@ struct CrawlTask {
 pub struct Crawler {
     config: CrawlerConfig,
     client: reqwest::Client,
-    visited: Arc<Mutex<HashSet<String>>>,
-    semaphore: Arc<Semaphore>,
 }
 
 impl Crawler {
@@ -102,194 +96,27 @@ impl Crawler {
             .build()
             .expect("Error creando cliente HTTP");
 
-        let semaphore = Arc::new(Semaphore::new(config.max_concurrent));
-
-        Crawler {
-            config,
-            client,
-            visited: Arc::new(Mutex::new(HashSet::new())),
-            semaphore,
-        }
+        Crawler { config, client }
     }
 
     /// Inicia el crawling desde una URL semilla.
+    ///
+    /// Termina cuando no quedan tareas en la cola ni requests en curso.
     pub async fn crawl(&self, seed_url: &str) -> CrawlResult {
-        let start = Instant::now();
-
-        // TODO: Implementar el crawling
-        //
-        // Algoritmo sugerido:
-        // 1. Crear channel para tareas pendientes
-        // 2. Crear channel para resultados
-        // 3. Agregar URL semilla como primera tarea
-        // 4. Loop mientras haya tareas:
-        //    a. Tomar tarea del channel
-        //    b. Verificar si ya fue visitada
-        //    c. Verificar profundidad
-        //    d. Spawn task para procesar la URL
-        //    e. Recolectar resultado
-        //    f. Agregar nuevos enlaces como tareas
-        // 5. Recolectar estadísticas
-
-        // Placeholder - reemplazar con implementación real
-        let pages = self.crawl_internal(seed_url).await;
-
-        let links_found: usize = pages.iter().map(|p| p.links.len()).sum();
-
-        CrawlResult {
-            pages_visited: pages.len(),
-            links_found,
-            errors: 0, // TODO: Contar errores reales
-            duration: start.elapsed(),
-            pages,
-        }
-    }
-
-    /// Implementación interna del crawling.
-    async fn crawl_internal(&self, seed_url: &str) -> Vec<PageResult> {
-        let mut results = Vec::new();
-        let (task_tx, mut task_rx) = mpsc::channel::<CrawlTask>(1000);
-        let (result_tx, mut result_rx) = mpsc::channel::<PageResult>(1000);
-
-        // Enviar tarea inicial
-        task_tx
-            .send(CrawlTask {
-                url: seed_url.to_string(),
-                depth: 0,
-            })
-            .await
-            .ok();
-
-        let mut pending_tasks = 1;
-        let mut rate_limiter = interval(Duration::from_millis(self.config.rate_limit_ms));
-
-        while pending_tasks > 0 {
-            tokio::select! {
-                // Recibir nueva tarea
-                Some(task) = task_rx.recv() => {
-                    // Verificar si ya visitamos esta URL
-                    {
-                        let mut visited = self.visited.lock().await;
-                        if visited.contains(&task.url) {
-                            pending_tasks -= 1;
-                            continue;
-                        }
-                        visited.insert(task.url.clone());
-                    }
-
-                    // Verificar profundidad
-                    if task.depth > self.config.max_depth {
-                        pending_tasks -= 1;
-                        continue;
-                    }
-
-                    // Rate limiting
-                    rate_limiter.tick().await;
-
-                    // Procesar URL
-                    let client = self.client.clone();
-                    let semaphore = self.semaphore.clone();
-                    let result_tx = result_tx.clone();
-                    let task_tx = task_tx.clone();
-                    let max_depth = self.config.max_depth;
-                    let timeout_ms = self.config.timeout_ms;
-
-                    tokio::spawn(async move {
-                        let _permit = semaphore.acquire().await.unwrap();
-
-                        match Self::fetch_page(&client, &task.url, timeout_ms).await {
-                            Ok(page_result) => {
-                                let result = PageResult {
-                                    url: task.url.clone(),
-                                    status: page_result.0,
-                                    links: page_result.1.clone(),
-                                    depth: task.depth,
-                                };
-
-                                // Enviar resultado
-                                result_tx.send(result).await.ok();
-
-                                // Agregar nuevas tareas si no excedemos profundidad
-                                if task.depth < max_depth {
-                                    for link in page_result.1 {
-                                        task_tx.send(CrawlTask {
-                                            url: link,
-                                            depth: task.depth + 1,
-                                        }).await.ok();
-                                    }
-                                }
-                            }
-                            Err(e) => {
-                                eprintln!("Error procesando {}: {}", task.url, e);
-                            }
-                        }
-                    });
-                }
-
-                // Recibir resultado
-                Some(result) = result_rx.recv() => {
-                    pending_tasks += result.links.len();
-                    pending_tasks -= 1;
-                    results.push(result);
-                }
-
-                else => break,
-            }
-
-            // Timeout global para evitar loop infinito
-            if results.len() > 100 {
-                break;
-            }
-        }
-
-        results
+        todo!("Cola + JoinSet + select!; termina cuando no quedan tareas ni requests en curso")
     }
 
     /// Descarga una página y extrae sus enlaces.
     async fn fetch_page(
-        client: &reqwest::Client,
-        url: &str,
-        timeout_ms: u64,
-    ) -> Result<(u16, Vec<String>), CrawlerError> {
-        let fetch_future = async {
-            let response = client.get(url).send().await?;
-            let status = response.status().as_u16();
-            let body = response.text().await?;
-
-            let base_url = Url::parse(url)?;
-            let links = Self::extract_links(&body, &base_url);
-
-            Ok::<(u16, Vec<String>), CrawlerError>((status, links))
-        };
-
-        match timeout(Duration::from_millis(timeout_ms), fetch_future).await {
-            Ok(result) => result,
-            Err(_) => Err(CrawlerError::Timeout),
-        }
+        client: reqwest::Client,
+        task: CrawlTask,
+    ) -> Result<PageResult, CrawlerError> {
+        todo!("GET, status, URL final y cuerpo; luego extract_links")
     }
 
-    /// Extrae enlaces de un documento HTML.
+    /// Extrae los enlaces HTTP(S) del mismo dominio, absolutos y sin fragmento.
     fn extract_links(html: &str, base_url: &Url) -> Vec<String> {
-        let document = Html::parse_document(html);
-        let selector = Selector::parse("a[href]").unwrap();
-
-        document
-            .select(&selector)
-            .filter_map(|el| el.value().attr("href"))
-            .filter_map(|href| {
-                // Resolver URLs relativas
-                base_url.join(href).ok()
-            })
-            .filter(|url| {
-                // Solo HTTP/HTTPS
-                url.scheme() == "http" || url.scheme() == "https"
-            })
-            .filter(|url| {
-                // Opcional: Solo mismo dominio
-                url.host_str() == base_url.host_str()
-            })
-            .map(|url| url.to_string())
-            .collect()
+        todo!("Selector a[href], join con base_url, mismo host y sin fragmento")
     }
 }
 
@@ -306,6 +133,7 @@ async fn main() {
         max_concurrent: 3,
         timeout_ms: 10000,
         rate_limit_ms: 500,
+        ..Default::default()
     };
 
     println!("Configuración:");
@@ -416,37 +244,139 @@ mod tests {
         assert_eq!(config.rate_limit_ms, 100);
     }
 
-    #[tokio::test]
-    async fn test_crawler_creation() {
-        let config = CrawlerConfig::default();
-        let crawler = Crawler::new(config);
-
-        // Verificar que se creó correctamente
-        assert!(crawler.visited.lock().await.is_empty());
+    #[test]
+    fn test_extract_links_removes_fragment() {
+        let base = Url::parse("https://example.com/").unwrap();
+        let links = Crawler::extract_links(r##"<a href="/a#intro">A</a>"##, &base);
+        assert_eq!(links, ["https://example.com/a"]);
     }
 
-    // Test con mock server (requiere wiremock)
-    // #[tokio::test]
-    // async fn test_crawler_with_mock() {
-    //     use wiremock::{MockServer, Mock, ResponseTemplate};
-    //     use wiremock::matchers::path;
-    //
-    //     let mock_server = MockServer::start().await;
-    //
-    //     Mock::given(path("/"))
-    //         .respond_with(ResponseTemplate::new(200)
-    //             .set_body_string("<html><a href=\"/page1\">Link</a></html>"))
-    //         .mount(&mock_server)
-    //         .await;
-    //
-    //     let config = CrawlerConfig {
-    //         max_depth: 1,
-    //         ..Default::default()
-    //     };
-    //
-    //     let crawler = Crawler::new(config);
-    //     let result = crawler.crawl(&mock_server.uri()).await;
-    //
-    //     assert!(result.pages_visited >= 1);
-    // }
+    // ---------------------------------------------------------------------
+    // Crawling contra un servidor local simulado con wiremock
+    // ---------------------------------------------------------------------
+
+    use wiremock::matchers::path;
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    /// Sirve cada (ruta, html) con la latencia indicada; lo demás es 404.
+    async fn serve(pages: &[(&str, &str)], delay_ms: u64) -> MockServer {
+        let server = MockServer::start().await;
+        for (route, html) in pages {
+            Mock::given(path(*route))
+                .respond_with(
+                    ResponseTemplate::new(200)
+                        .set_body_string(*html)
+                        .set_delay(Duration::from_millis(delay_ms)),
+                )
+                .mount(&server)
+                .await;
+        }
+        server
+    }
+
+    fn fast_config() -> CrawlerConfig {
+        CrawlerConfig {
+            rate_limit_ms: 1,
+            ..Default::default()
+        }
+    }
+
+    /// Un crawl que no termina falla en lugar de bloquear los tests.
+    async fn crawl(config: CrawlerConfig, url: &str) -> CrawlResult {
+        tokio::time::timeout(Duration::from_secs(10), Crawler::new(config).crawl(url))
+            .await
+            .expect("el crawl no terminó")
+    }
+
+    #[tokio::test]
+    async fn test_crawl_respects_max_depth() {
+        let pages = [
+            ("/", r#"<a href="/1">1</a>"#),
+            ("/1", r#"<a href="/2">2</a>"#),
+            ("/2", r#"<a href="/3">3</a>"#),
+            ("/3", ""),
+        ];
+        let server = serve(&pages, 0).await;
+        let config = CrawlerConfig { max_depth: 1, ..fast_config() };
+
+        let result = crawl(config, &server.uri()).await;
+
+        assert_eq!(result.pages_visited, 2);
+        assert_eq!(result.links_found, 2);
+        assert!(result.pages.iter().all(|p| p.depth <= 1 && p.status == 200));
+    }
+
+    #[tokio::test]
+    async fn test_crawl_skips_duplicates_and_cycles() {
+        let pages = [
+            ("/", r#"<a href="/a">A</a><a href="/a">A</a><a href="/b">B</a>"#),
+            ("/a", r#"<a href="/">Inicio</a><a href="/b">B</a>"#),
+            ("/b", r#"<a href="/a">A</a>"#),
+        ];
+        let server = serve(&pages, 0).await;
+        let config = CrawlerConfig { max_depth: 10, ..fast_config() };
+
+        let result = crawl(config, &server.uri()).await;
+
+        assert_eq!(result.pages_visited, 3);
+        assert_eq!(server.received_requests().await.unwrap().len(), 3);
+    }
+
+    #[tokio::test]
+    async fn test_crawl_counts_errors_and_finishes() {
+        let server = serve(&[("/", "")], 300).await;
+        let config = CrawlerConfig { timeout_ms: 50, ..fast_config() };
+
+        let result = crawl(config, &server.uri()).await;
+
+        assert_eq!((result.pages_visited, result.errors), (0, 1));
+    }
+
+    #[tokio::test]
+    async fn test_crawl_invalid_seed() {
+        let result = crawl(fast_config(), "no es una url").await;
+        assert_eq!((result.pages_visited, result.errors), (0, 1));
+    }
+
+    #[tokio::test]
+    async fn test_crawl_limits_concurrency() {
+        let pages = [
+            ("/", r#"<a href="/1">1</a><a href="/2">2</a><a href="/3">3</a>"#),
+            ("/1", ""),
+            ("/2", ""),
+            ("/3", ""),
+        ];
+        let server = serve(&pages, 200).await;
+
+        let config = CrawlerConfig { max_concurrent: 1, ..fast_config() };
+        let one = crawl(config, &server.uri()).await;
+        let config = CrawlerConfig { max_concurrent: 3, ..fast_config() };
+        let three = crawl(config, &server.uri()).await;
+
+        // De una en una: 4 x 200 ms. De tres en tres: 2 x 200 ms
+        assert!(one.duration >= Duration::from_millis(800));
+        assert!(three.duration < one.duration);
+    }
+
+    #[tokio::test]
+    async fn test_crawl_rate_limit_and_max_pages() {
+        let pages = [
+            ("/", r#"<a href="/1">1</a><a href="/2">2</a><a href="/3">3</a>"#),
+            ("/1", ""),
+            ("/2", ""),
+            ("/3", ""),
+        ];
+        let server = serve(&pages, 0).await;
+        let config = CrawlerConfig {
+            rate_limit_ms: 150,
+            max_pages: 3,
+            ..Default::default()
+        };
+
+        let result = crawl(config, &server.uri()).await;
+
+        assert_eq!(result.pages_visited, 3);
+        // El primer request sale de inmediato; los otros dos esperan
+        assert!(result.duration >= Duration::from_millis(300));
+    }
 }

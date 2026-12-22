@@ -4,7 +4,7 @@
 
 Implementar un **Cache LRU (Least Recently Used)** usando smart pointers:
 
-- `Rc<RefCell<T>>` para nodos mutables compartidos
+- `Rc<T>` con campos `RefCell<T>` para nodos mutables compartidos
 - `Weak<T>` para referencias bidireccionales (prev)
 - `HashMap` para acceso O(1)
 
@@ -25,20 +25,30 @@ HEAD ←→ Nodo ←→ Nodo ←→ Nodo ←→ TAIL
 ## 🏗️ Estructura
 
 ```rust
-struct Nodo<K, V> {
+struct Node<K, V> {
     key: K,
     value: V,
-    prev: RefCell<Weak<Nodo<K, V>>>,      // ← Weak!
-    next: RefCell<Option<Rc<Nodo<K, V>>>>, // ← Strong
+    prev: RefCell<Weak<Node<K, V>>>,      // ← Weak!
+    next: RefCell<Option<Rc<Node<K, V>>>>, // ← Strong
 }
 
 struct LruCache<K, V> {
-    capacidad: usize,
-    mapa: RefCell<HashMap<K, Rc<Nodo<K, V>>>>,
-    head: RefCell<Option<Rc<Nodo<K, V>>>>,
-    tail: RefCell<Weak<Nodo<K, V>>>,
+    capacity: usize,
+    map: RefCell<HashMap<K, Rc<Node<K, V>>>>,
+    head: RefCell<Option<Rc<Node<K, V>>>>,
+    tail: RefCell<Weak<Node<K, V>>>,
+    hits: RefCell<usize>,
+    misses: RefCell<usize>,
 }
 ```
+
+Los tipos, las demos y los tests ya están. Completa los `todo!()` en este orden:
+
+1. `add_to_front` y `remove_node`: las dos operaciones de la lista
+2. `move_to_front` y `remove_lru`: se apoyan en las anteriores
+3. `get`, `put` y `stats`
+
+**Cuidado con los préstamos**: `if let Some(x) = self.tail.borrow().upgrade()` mantiene el `borrow()` activo durante todo el bloque. Si dentro necesitas `borrow_mut()`, guarda antes el valor en una variable.
 
 ## 🔧 Ejecución
 
@@ -78,7 +88,7 @@ cache.put("d", 4);   // Elimina 'b' (LRU)
 
 ## 💡 Conceptos Aplicados
 
-- **Rc<RefCell<T>>**: Nodos mutables con múltiples owners
+- **Rc<T> + RefCell<T>**: Nodos compartidos con enlaces mutables
 - **Weak<T>**: Referencias prev sin ciclos
 - **Interior Mutability**: Modificar lista con &self
 - **HashMap**: Acceso O(1) a nodos

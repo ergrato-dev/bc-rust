@@ -111,7 +111,7 @@ async fn main() {
 
 ### Patrón con Channel
 
-```rust
+```rust,no_run
 use tokio::sync::mpsc;
 use tokio::signal;
 
@@ -150,7 +150,7 @@ async fn hacer_trabajo() {
 
 ### Con CancellationToken
 
-```rust
+```rust,ignore
 use tokio_util::sync::CancellationToken;
 
 #[tokio::main]
@@ -252,6 +252,7 @@ async fn main() {
 ## Retry Pattern
 
 ```rust
+use std::sync::atomic::{AtomicU32, Ordering};
 use tokio::time::{sleep, Duration};
 
 async fn con_retry<T, E, F, Fut>(
@@ -281,14 +282,11 @@ where
 
 // Uso
 async fn operacion_fallible() -> Result<String, &'static str> {
-    static mut COUNTER: u32 = 0;
-    unsafe {
-        COUNTER += 1;
-        if COUNTER < 3 {
-            Err("Error temporal")
-        } else {
-            Ok("Éxito!".to_string())
-        }
+    static COUNTER: AtomicU32 = AtomicU32::new(0);
+    if COUNTER.fetch_add(1, Ordering::Relaxed) < 2 {
+        Err("Error temporal")
+    } else {
+        Ok("Éxito!".to_string())
     }
 }
 
@@ -310,7 +308,7 @@ async fn main() {
 
 ### Procesar Items en Paralelo
 
-```rust
+```rust,ignore
 use futures::stream::{self, StreamExt};
 
 async fn procesar_item(item: i32) -> i32 {

@@ -85,11 +85,7 @@ pub async fn spawn_tasks(n: u32) -> Vec<String> {
 /// - Si el timeout expira primero, retorna None
 pub async fn with_timeout<T>(future: impl Future<Output = T>, timeout_ms: u64) -> Option<T> {
     // TODO: Implementar usando tokio::select!
-    // Pista:
-    // tokio::select! {
-    //     result = future => Some(result),
-    //     _ = sleep(Duration::from_millis(timeout_ms)) => None,
-    // }
+    // Una rama espera el future; la otra, un sleep. Gana la primera que termine
     todo!("Implementar with_timeout")
 }
 

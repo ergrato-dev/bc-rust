@@ -21,7 +21,7 @@ project-parser/
     ├── main.rs      # Demo y ejecución
     ├── lib.rs       # Módulo principal
     ├── lexer.rs     # Tokenizador
-    ├── parser.rs    # Parser de expresiones
+    ├── parser.rs    # Pares clave-valor, CSV e INI
     └── ast.rs       # Árbol de sintaxis abstracta
 ```
 
@@ -62,7 +62,11 @@ pub struct Parser<'a> {
 1. **Tokenización**: Dividir texto en tokens sin copiar
 2. **Parsing key=value**: Parsear pares clave-valor
 3. **Parsing CSV básico**: Parsear líneas CSV
-4. **Expresiones**: Parsear expresiones simples
+4. **Parsing INI**: Agrupar pares por `[sección]`
+5. **Extracción**: Palabras y texto entre delimitadores
+
+Los tipos, las firmas y los tests ya están. Completa cada `todo!()` en este orden:
+`ast.rs`, `lexer.rs` y `parser.rs`.
 
 ## 🏃 Ejecución
 

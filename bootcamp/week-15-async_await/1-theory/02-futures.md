@@ -12,7 +12,7 @@
 
 ### El trait Future
 
-```rust
+```rust,ignore
 pub trait Future {
     type Output;
     
@@ -37,7 +37,7 @@ pub enum Poll<T> {
 }
 ```
 
-```rust
+```rust,ignore
 // Ejemplo conceptual de cómo funciona poll
 fn ejecutar_future<F: Future>(mut future: F) -> F::Output {
     loop {
@@ -60,7 +60,7 @@ fn ejecutar_future<F: Future>(mut future: F) -> F::Output {
 
 Los futures pueden contener referencias a sí mismos:
 
-```rust
+```rust,ignore
 async fn ejemplo() {
     let data = vec![1, 2, 3];
     let referencia = &data[0];  // referencia apunta a data
@@ -75,7 +75,7 @@ async fn ejemplo() {
 
 `Pin` garantiza que un valor no se moverá en memoria:
 
-```rust
+```rust,ignore
 use std::pin::Pin;
 
 // Pin<&mut T> = referencia mutable que garantiza que T no se moverá
@@ -86,7 +86,7 @@ fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output>
 
 Tipos que pueden moverse libremente implementan `Unpin`:
 
-```rust
+```rust,ignore
 // La mayoría de tipos son Unpin
 impl Unpin for i32 {}
 impl Unpin for String {}
@@ -98,7 +98,7 @@ impl<T: Unpin> Unpin for Vec<T> {}
 
 ### Crear un Pin
 
-```rust
+```rust,ignore
 use std::pin::pin;
 
 // Método 1: Macro pin! (stack)
@@ -116,7 +116,7 @@ let future: Pin<Box<dyn Future<Output = ()>>> = Box::pin(mi_future());
 
 El **Waker** es el mecanismo para notificar al runtime que un future puede progresar:
 
-```rust
+```rust,ignore
 pub struct Context<'a> {
     waker: &'a Waker,
 }
@@ -130,7 +130,7 @@ impl Context<'_> {
 
 ### Flujo de Ejecución
 
-```
+```text
 1. Executor llama poll() en el future
 2. Future retorna Pending, guarda una copia del Waker
 3. Executor pone el future a dormir
@@ -139,7 +139,7 @@ impl Context<'_> {
 6. Future retorna Ready(valor)
 ```
 
-```
+```text
 ┌──────────┐         ┌──────────┐         ┌──────────┐
 │ Executor │ poll()  │  Future  │ espera  │ Reactor  │
 │          │────────►│          │────────►│  (I/O)   │
@@ -205,9 +205,12 @@ impl Future for Timer {
 ### Future que Retorna un Valor
 
 ```rust
+use std::pin::Pin;
+use std::task::{Context, Poll};
+
 struct ReadyFuture<T>(Option<T>);
 
-impl<T> Future for ReadyFuture<T> {
+impl<T: Unpin> Future for ReadyFuture<T> {
     type Output = T;
     
     fn poll(mut self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<T> {
@@ -238,7 +241,7 @@ futures = "0.3"
 
 ### join! - Ejecutar en Paralelo
 
-```rust
+```rust,ignore
 use futures::join;
 
 async fn ejemplo() {
@@ -253,7 +256,7 @@ async fn ejemplo() {
 
 ### select! - Carrera de Futures
 
-```rust
+```rust,ignore
 use futures::select;
 
 async fn ejemplo() {
@@ -271,7 +274,7 @@ async fn ejemplo() {
 
 ### try_join! - Con Manejo de Errores
 
-```rust
+```rust,ignore
 use futures::try_join;
 
 async fn ejemplo() -> Result<(), Error> {
@@ -288,7 +291,7 @@ async fn ejemplo() -> Result<(), Error> {
 
 ## FutureExt - Métodos de Extensión
 
-```rust
+```rust,ignore
 use futures::future::FutureExt;
 
 async fn ejemplo() {
@@ -338,15 +341,42 @@ async fn ejemplo() {
 
 ---
 
+## 🧩 Closures Async
+
+Un closure `async` devuelve un future que puede tomar prestadas sus capturas. Para recibirlo como parámetro se usan `AsyncFn`, `AsyncFnMut` y `AsyncFnOnce`, estables desde Rust 1.85:
+
+```rust
+async fn repeat(times: u32, mut action: impl AsyncFnMut(u32)) {
+    for i in 0..times {
+        action(i).await;
+    }
+}
+
+#[tokio::main]
+async fn main() {
+    let mut seen = Vec::new();
+
+    repeat(3, async |i| {
+        tokio::task::yield_now().await;
+        seen.push(i); // Modifica una variable del entorno
+    })
+    .await;
+
+    assert_eq!(seen, [0, 1, 2]);
+}
+```
+
+La forma anterior, `F: FnMut(u32) -> Fut` con `Fut: Future`, no admite este ejemplo: su future no puede tomar prestado `seen` del closure. Sigue siendo útil cuando necesitas nombrar el tipo del future, por ejemplo para exigir `Fut: Send` antes de `tokio::spawn`.
+
 ## Errores Comunes
 
 ### 1. Future No Es Send
 
-```rust
+```rust,ignore
 // MAL: Rc no es Send
 async fn malo() {
     let rc = std::rc::Rc::new(5);
-    alguna_operacion().await;  // Error: future no es Send
+    alguna_operacion().await;  // El future deja de ser Send: tokio::spawn lo rechaza
     println!("{}", rc);
 }
 
@@ -360,7 +390,7 @@ async fn bueno() {
 
 ### 2. Mutex std en Async
 
-```rust
+```rust,ignore
 // MAL: std::sync::Mutex bloquea
 async fn malo() {
     let mutex = std::sync::Mutex::new(0);
@@ -378,7 +408,7 @@ async fn bueno() {
 
 ### 3. Olvidar .await
 
-```rust
+```rust,ignore
 // MAL
 async fn malo() {
     let future = fetch_data();  // Esto es un Future, no datos!

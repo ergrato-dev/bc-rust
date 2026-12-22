@@ -118,7 +118,7 @@ fn example_move_closure() {
 /// ## Ejemplo:
 /// ```
 /// let numeros = vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-/// let resultado = suma_paralela(&numeros, 2);
+/// let resultado = parallel_sum(&numeros, 2);
 /// assert_eq!(resultado, 55);
 /// ```
 #[allow(dead_code)]
@@ -139,7 +139,8 @@ fn parallel_sum(numbers: &[i32], num_threads: usize) -> i32 {
     // TODO: Implementa la suma paralela
     //
     // Pasos sugeridos:
-    // 1. Calcular el tamaño de cada chunk: numbers.len() / num_threads
+    // 1. Calcular el tamaño de cada chunk: numbers.len().div_ceil(num_threads).max(1)
+    //    (chunks(0) causa un panic)
     // 2. Usar chunks() para dividir el slice
     // 3. Para cada chunk, crear un thread que calcule la suma
     // 4. Recolectar los handles en un Vec
@@ -164,7 +165,7 @@ fn parallel_sum(numbers: &[i32], num_threads: usize) -> i32 {
 /// ## Ejemplo:
 /// ```
 /// let datos = vec![5, 2, 8, 1, 9, 3, 7, 4, 6];
-/// let resultado = busqueda_paralela(&datos, 7, 3);
+/// let resultado = parallel_search(&datos, 7, 3);
 /// assert_eq!(resultado, Some(6));
 /// ```
 #[allow(dead_code)]
@@ -215,7 +216,7 @@ fn parallel_search(data: &[i32], target: i32, num_threads: usize) -> Option<usiz
 /// ## Ejemplo:
 /// ```
 /// let datos = vec![1, 2, 3, 4];
-/// let resultado = procesar_paralelo(&datos, |x| x * x, 2);
+/// let resultado = process_parallel(&datos, |x| x * x, 2);
 /// assert_eq!(resultado, vec![1, 4, 9, 16]);
 /// ```
 #[allow(dead_code)]
@@ -283,6 +284,12 @@ mod tests {
         let numbers: Vec<i32> = (1..=100).collect();
         let result = parallel_sum(&numbers, 1);
         assert_eq!(result, 5050);
+    }
+
+    #[test]
+    fn test_parallel_sum_more_threads_than_data() {
+        assert_eq!(parallel_sum(&[1, 2], 8), 3);
+        assert_eq!(parallel_sum(&[], 4), 0);
     }
 
     #[test]

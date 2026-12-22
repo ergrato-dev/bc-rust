@@ -18,14 +18,14 @@ Cuando un struct contiene referencias, Rust necesita saber:
 - ¿Cuánto tiempo vivirán los datos referenciados?
 - ¿El struct puede outlive sus referencias?
 
-```rust
+```rust,compile_fail
 // ❌ NO compila - falta lifetime
 struct Excerpt {
     part: &str,
 }
 ```
 
-```
+```text
 error[E0106]: missing lifetime specifier
  --> src/main.rs:2:11
   |
@@ -48,7 +48,7 @@ struct Excerpt<'a> {
 
 ## 📊 Visualización del Lifetime
 
-```
+```text
 fn main() {
     let novela = String::from("Llámame Ishmael. Hace años...");
     //           ├──────────────────────────────────────────┤
@@ -93,7 +93,7 @@ impl<'a> Excerpt<'a> {
 
 ### Métodos que Retornan Referencias
 
-```rust
+```rust,ignore
 impl<'a> Excerpt<'a> {
     // Retorna parte del contenido
     fn first_word(&self) -> &str {
@@ -215,7 +215,7 @@ impl<'a> LineBuffer<'a> {
 
 ### Error 1: Struct que Outlive su Referencia
 
-```rust
+```rust,compile_fail
 // ❌ NO compila
 fn create_excerpt() -> Excerpt {
     let text = String::from("hola mundo");
@@ -227,7 +227,7 @@ fn create_excerpt() -> Excerpt {
 
 ### Error 2: Olvidar Lifetime en impl
 
-```rust
+```rust,ignore
 // ❌ NO compila
 impl Excerpt<'a> {  // 'a no está declarado
     fn len(&self) -> usize { self.part.len() }
@@ -266,7 +266,7 @@ impl<'a> Article<'a> {
 ### Ejercicio 1
 ¿Por qué este código no compila?
 
-```rust
+```rust,compile_fail
 struct Holder<'a> {
     value: &'a i32,
 }
@@ -281,39 +281,15 @@ fn main() {
 }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-`x` se destruye al final del bloque interno, pero `holder` intenta usar `holder.value` después. El struct no puede outlive la referencia que contiene.
-
-</details>
-
 ### Ejercicio 2
 Completa los lifetimes:
 
-```rust
+```rust,compile_fail
 struct Config {
     name: &str,
     value: &str,
 }
 ```
-
-<details>
-<summary>Ver respuesta</summary>
-
-```rust
-struct Config<'a> {
-    name: &'a str,
-    value: &'a str,
-}
-// O con diferentes lifetimes:
-struct Config<'a, 'b> {
-    name: &'a str,
-    value: &'b str,
-}
-```
-
-</details>
 
 ---
 

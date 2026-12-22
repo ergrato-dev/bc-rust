@@ -36,7 +36,7 @@ let resultado = sumar(2, 3);  // 5
 
 ### Forma Básica
 
-```rust
+```text
 |parámetros| expresión
 ```
 
@@ -47,13 +47,13 @@ let resultado = sumar(2, 3);  // 5
 let saludar = || println!("¡Hola!");
 
 // Un parámetro
-let doble = |x| x * 2;
+let doble = |x: i32| x * 2;
 
 // Múltiples parámetros
-let suma = |a, b| a + b;
+let suma = |a: i32, b: i32| a + b;
 
 // Con bloque de código
-let procesar = |x| {
+let procesar = |x: i32| {
     let temp = x * 2;
     temp + 1
 };
@@ -97,7 +97,7 @@ fn multiplicar_por_dos(x: i32) -> i32 {
 
 // Closure: PUEDE capturar entorno
 let factor = 3;
-let multiplicar_por_factor = |x| x * factor;  // Captura 'factor'
+let multiplicar_por_factor = |x: i32| x * factor;  // Captura 'factor'
 ```
 
 ---

@@ -54,23 +54,23 @@ let resultados: Vec<_> = handles
 
 ### Ejercicio 1: Suma Paralela
 
-Implementa `suma_paralela` que divida un vector en partes y calcule la suma en paralelo.
+Implementa `parallel_sum` que divida un vector en partes y calcule la suma en paralelo.
 
 ```rust
-fn suma_paralela(numeros: &[i32], num_threads: usize) -> i32
+fn parallel_sum(numbers: &[i32], num_threads: usize) -> i32
 ```
 
 **Pistas:**
-- Usa `chunks()` para dividir el slice
-- Clona cada chunk a un `Vec` para moverlo al thread
+- Usa `chunks()` para dividir el slice. El tamaño no puede ser 0: `len.div_ceil(num_threads).max(1)`
+- Clona cada chunk a un `Vec` para moverlo al thread, o usa `thread::scope` y evita la copia
 - Suma los resultados parciales
 
 ### Ejercicio 2: Búsqueda Paralela
 
-Implementa `busqueda_paralela` que busque un elemento usando múltiples threads.
+Implementa `parallel_search` que busque un elemento usando múltiples threads.
 
 ```rust
-fn busqueda_paralela(datos: &[i32], objetivo: i32, num_threads: usize) -> Option<usize>
+fn parallel_search(data: &[i32], target: i32, num_threads: usize) -> Option<usize>
 ```
 
 **Pistas:**
@@ -79,10 +79,10 @@ fn busqueda_paralela(datos: &[i32], objetivo: i32, num_threads: usize) -> Option
 
 ### Ejercicio 3: Procesador de Datos
 
-Implementa `procesar_paralelo` que aplique una transformación en paralelo manteniendo el orden.
+Implementa `process_parallel` que aplique una transformación en paralelo manteniendo el orden.
 
 ```rust
-fn procesar_paralelo<F>(datos: &[i32], transformar: F, num_threads: usize) -> Vec<i32>
+fn process_parallel<F>(data: &[i32], transform: F, num_threads: usize) -> Vec<i32>
 where
     F: Fn(i32) -> i32 + Send + Sync + Clone + 'static
 ```
@@ -108,9 +108,9 @@ cargo test -- --nocapture
 
 | Criterio | Puntos |
 |----------|--------|
-| `suma_paralela` funciona correctamente | 30 |
-| `busqueda_paralela` retorna índice correcto | 30 |
-| `procesar_paralelo` mantiene orden | 30 |
+| `parallel_sum` funciona correctamente | 30 |
+| `parallel_search` retorna índice correcto | 30 |
+| `process_parallel` mantiene orden | 30 |
 | Código limpio y documentado | 10 |
 
 ## 🔗 Recursos

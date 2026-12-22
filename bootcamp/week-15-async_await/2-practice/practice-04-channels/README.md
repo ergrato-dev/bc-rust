@@ -32,12 +32,12 @@ struct Request {
 }
 
 /// Servidor que procesa requests.
-async fn servidor(mut rx: mpsc::Receiver<Request>) {
+async fn server(mut rx: mpsc::Receiver<Request>) {
     todo!()
 }
 
 /// Cliente que envía request y espera response.
-async fn cliente(tx: mpsc::Sender<Request>, data: String) -> String {
+async fn client(tx: mpsc::Sender<Request>, data: String) -> String {
     todo!()
 }
 ```
@@ -48,9 +48,9 @@ Implementa un sistema de notificaciones:
 
 ```rust
 /// Publica mensajes a múltiples suscriptores.
-async fn sistema_notificaciones(
-    num_suscriptores: usize,
-    mensajes: Vec<String>,
+async fn notification_system(
+    num_subscribers: usize,
+    messages: Vec<String>,
 ) -> Vec<Vec<String>> {
     todo!()
 }
@@ -67,10 +67,10 @@ struct Config {
 }
 
 /// Worker que observa cambios de configuración.
-async fn worker_con_config(
+async fn worker_with_config(
     mut config_rx: watch::Receiver<Config>,
     shutdown: oneshot::Receiver<()>,
-) {
+) -> Vec<Config> {
     todo!()
 }
 ```

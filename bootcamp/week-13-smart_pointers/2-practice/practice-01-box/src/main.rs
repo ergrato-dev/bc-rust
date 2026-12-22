@@ -46,31 +46,19 @@ enum List {
 
 impl List {
     fn new() -> Self {
-        // ↓ Implementa: retorna una lista vacía
-        List::Nil
+        todo!("Lista vacía")
     }
 
     fn prepend(self, value: i32) -> Self {
-        // ↓ Implementa: agrega un elemento al inicio
-        // Pista: List::Cons(value, Box::new(self))
-        List::Cons(value, Box::new(self))
+        todo!("El nodo nuevo guarda la lista anterior en un Box")
     }
 
     fn len(&self) -> usize {
-        // ↓ Implementa: retorna la longitud de la lista
-        // Pista: usa match y recursión
-        match self {
-            List::Nil => 0,
-            List::Cons(_, _tail) => 1, // ← Cambiar por: 1 + tail.len()
-        }
+        todo!("match con recursión sobre la cola")
     }
 
     fn sum(&self) -> i32 {
-        // ↓ Implementa: retorna la suma de todos los elementos
-        match self {
-            List::Nil => 0,
-            List::Cons(val, _tail) => *val, // ← Cambiar por: *val + tail.sum()
-        }
+        todo!("Igual que len, sumando valores")
     }
 }
 
@@ -87,33 +75,19 @@ struct TreeNode {
 
 impl TreeNode {
     fn new(value: i32) -> Self {
-        // ↓ Implementa: crea un nodo hoja (sin hijos)
-        TreeNode {
-            value,
-            left: None,
-            right: None,
-        }
+        todo!("Nodo hoja, sin hijos")
     }
 
     fn with_children(value: i32, left: Option<TreeNode>, right: Option<TreeNode>) -> Self {
-        // ↓ Implementa: crea un nodo con hijos opcionales
-        // Pista: usa .map(Box::new) para convertir Option<TreeNode> a Option<Box<TreeNode>>
-        TreeNode {
-            value,
-            left: None,  // ← Cambiar por: left.map(Box::new)
-            right: None, // ← Cambiar por: right.map(Box::new)
-        }
+        todo!("Option::map convierte Option<TreeNode> en Option<Box<TreeNode>>")
     }
 
     fn depth(&self) -> usize {
-        // ↓ Implementa: retorna la profundidad del árbol
-        // Pista: max de profundidad izquierda y derecha + 1
-        1 // ← Implementar recursivamente
+        todo!("1 más la mayor profundidad de los hijos")
     }
 
     fn sum(&self) -> i32 {
-        // ↓ Implementa: retorna la suma de todos los valores
-        self.value // ← Sumar también los hijos
+        todo!("Valor propio más la suma de los hijos")
     }
 }
 
@@ -147,12 +121,7 @@ enum Expr {
 
 impl Expr {
     fn eval(&self) -> i32 {
-        // ↓ Implementa: evalúa la expresión
-        match self {
-            Expr::Num(n) => *n,
-            Expr::Add(_left, _right) => 0, // ← Cambiar por: left.eval() + right.eval()
-            Expr::Mul(_left, _right) => 0, // ← Cambiar por: left.eval() * right.eval()
-        }
+        todo!("match recursivo: Num, Add y Mul")
     }
 }
 

@@ -46,7 +46,7 @@ fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
 
 ## 📊 Visualizando Lifetimes
 
-```
+```text
 fn main() {
     let string1 = String::from("largo");     // ────┬─── 'a
     {                                        //     │
@@ -66,7 +66,7 @@ El resultado tiene lifetime `'b` (el más corto), por eso solo puede usarse dent
 
 ### Error 1: Retornar referencia que excede lifetime
 
-```rust
+```rust,compile_fail
 // ❌ NO compila
 fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
     let string1 = String::from("largo");
@@ -81,7 +81,7 @@ fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
 
 ### Error 2: Diferentes lifetimes cuando deberían ser iguales
 
-```rust
+```rust,compile_fail
 // ❌ NO compila - El retorno no dice de dónde viene
 fn longest<'a, 'b>(x: &'a str, y: &'b str) -> &str {
     if x.len() > y.len() { x } else { y }
@@ -192,41 +192,21 @@ where
 ### Ejercicio 1
 ¿Por qué este código no compila?
 
-```rust
+```rust,compile_fail
 fn get_str<'a>() -> &'a str {
     let s = String::from("hola");
     &s
 }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-`s` se crea dentro de la función y se destruye al salir. No podemos retornar una referencia a algo que no existirá.
-
-**Solución:** Retornar `String` en lugar de `&str`, o usar `&'static str`.
-
-</details>
-
 ### Ejercicio 2
 Anota los lifetimes correctamente:
 
-```rust
+```rust,compile_fail
 fn first_or_second(first: &str, second: &str, use_first: bool) -> &str {
     if use_first { first } else { second }
 }
 ```
-
-<details>
-<summary>Ver respuesta</summary>
-
-```rust
-fn first_or_second<'a>(first: &'a str, second: &'a str, use_first: bool) -> &'a str {
-    if use_first { first } else { second }
-}
-```
-
-</details>
 
 ---
 

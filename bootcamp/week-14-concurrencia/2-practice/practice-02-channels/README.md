@@ -44,7 +44,7 @@ for msg in rx {
 ### Iterando Mensajes
 
 ```rust
-// rx implementa Iterator
+// rx implementa IntoIterator
 for mensaje in rx {
     procesar(mensaje);
 }
@@ -72,17 +72,17 @@ fn pipeline(n: i32) -> Vec<i32>
 Sistema donde workers procesan tareas y envían resultados:
 
 ```rust
-fn agregador(tareas: &[i32], num_workers: usize) -> i32
+fn aggregator(tasks: &[i32], num_workers: usize) -> i32
 ```
 
-**Ejemplo:** `agregador(&[1,2,3], 2)` → `14` (suma de cuadrados)
+**Ejemplo:** `aggregator(&[1,2,3], 2)` → `14` (suma de cuadrados)
 
 ### Ejercicio 3: Broadcast
 
 Un productor envía a múltiples consumidores:
 
 ```rust
-fn broadcast(num_mensajes: usize, num_consumidores: usize) -> Vec<usize>
+fn broadcast(num_messages: usize, num_consumers: usize) -> Vec<usize>
 ```
 
 **Ejemplo:** `broadcast(5, 3)` → `[5, 5, 5]`

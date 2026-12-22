@@ -110,7 +110,7 @@ pub async fn worker_with_config(
     mut shutdown: oneshot::Receiver<()>,
 ) -> Vec<Config> {
     // TODO: Implementar
-    // 1. Vector para guardar configs vistas
+    // 1. Vector con las configs vistas; empieza con la inicial (config_rx.borrow())
     // 2. Loop con select!:
     //    - Si config cambia (config_rx.changed()), guardar nueva config
     //    - Si shutdown, retornar configs

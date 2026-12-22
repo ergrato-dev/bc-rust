@@ -36,7 +36,7 @@ Al finalizar esta semana, serás capaz de:
 
 ### Async vs Sync
 
-```rust
+```rust,ignore
 // Síncrono: bloquea el thread
 fn fetch_sync(url: &str) -> String {
     // El thread espera aquí
@@ -52,7 +52,7 @@ async fn fetch_async(url: &str) -> String {
 
 ### El trait Future
 
-```rust
+```rust,ignore
 pub trait Future {
     type Output;
     
@@ -67,7 +67,7 @@ pub enum Poll<T> {
 
 ### Async/Await
 
-```rust
+```rust,ignore
 async fn procesar_datos() -> Result<(), Error> {
     let datos = fetch_datos().await?;      // Espera sin bloquear
     let resultado = calcular(&datos).await?;
@@ -78,7 +78,7 @@ async fn procesar_datos() -> Result<(), Error> {
 
 ### Runtime Tokio
 
-```rust
+```rust,ignore
 #[tokio::main]
 async fn main() {
     // Spawn tasks concurrentes
@@ -103,7 +103,7 @@ async fn main() {
 
 ## 🏗️ Modelo Mental
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │                     RUNTIME (Tokio)                      │
 │  ┌─────────────────────────────────────────────────────┐│
@@ -141,7 +141,7 @@ reqwest = { version = "0.12", features = ["json"] }
 
 ### 1. Olvidar `.await`
 
-```rust
+```rust,ignore
 // MAL: fetch_data() retorna un Future, no datos
 let datos = fetch_data();  // datos es Future, no String
 
@@ -152,6 +152,8 @@ let datos = fetch_data().await;
 ### 2. Bloquear en contexto async
 
 ```rust
+use std::time::Duration;
+
 // MAL: std::thread::sleep bloquea el runtime
 async fn malo() {
     std::thread::sleep(Duration::from_secs(1)); // ¡NO!
@@ -165,7 +167,7 @@ async fn bueno() {
 
 ### 3. No usar spawn para tareas independientes
 
-```rust
+```rust,ignore
 // MAL: secuencial
 let a = tarea_a().await;
 let b = tarea_b().await;  // Espera a que termine a

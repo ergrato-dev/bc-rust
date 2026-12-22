@@ -280,11 +280,11 @@ where
 /// Implementa un banco con cuentas y transferencias thread-safe.
 ///
 /// ## Requisitos:
-/// - `crear_cuenta()` crea una cuenta con saldo inicial
-/// - `depositar()` agrega dinero a una cuenta
-/// - `retirar()` quita dinero (retorna false si no hay suficiente)
-/// - `transferir()` mueve dinero entre cuentas atómicamente
-/// - `saldo()` retorna el saldo de una cuenta
+/// - `create_account()` crea una cuenta con saldo inicial
+/// - `deposit()` agrega dinero a una cuenta
+/// - `withdraw()` quita dinero (retorna false si no hay suficiente)
+/// - `transfer()` mueve dinero entre cuentas atómicamente
+/// - `balance()` retorna el saldo de una cuenta
 #[allow(dead_code)]
 fn exercise_3_bank() {
     println!("--- Ejercicio 3: Sistema Bancario ---");

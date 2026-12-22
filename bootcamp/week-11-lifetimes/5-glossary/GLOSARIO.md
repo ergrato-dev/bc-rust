@@ -5,7 +5,7 @@
 ### Lifetime (Tiempo de Vida)
 El período durante el cual una referencia es válida. En Rust, los lifetimes aseguran que las referencias no sobrevivan a los datos a los que apuntan.
 
-```rust
+```rust,ignore
 // 'a es un parámetro de lifetime
 fn longest<'a>(x: &'a str, y: &'a str) -> &'a str
 ```
@@ -13,7 +13,7 @@ fn longest<'a>(x: &'a str, y: &'a str) -> &'a str
 ### Borrow (Préstamo)
 El acto de tomar una referencia a un valor sin tomar ownership. Puede ser inmutable (`&`) o mutable (`&mut`).
 
-```rust
+```rust,compile_fail
 let s = String::from("hello");
 let r = &s;        // préstamo inmutable
 let m = &mut s;    // préstamo mutable (requiere mut)
@@ -22,7 +22,7 @@ let m = &mut s;    // préstamo mutable (requiere mut)
 ### Dangling Reference (Referencia Colgante)
 Una referencia que apunta a memoria que ya ha sido liberada. Rust previene esto en tiempo de compilación.
 
-```rust
+```rust,compile_fail
 // ❌ Error: dangling reference
 fn dangling() -> &String {
     let s = String::from("hello");
@@ -37,7 +37,7 @@ fn dangling() -> &String {
 ### Lifetime Parameter (Parámetro de Lifetime)
 Un nombre genérico que representa un lifetime, siempre comienza con apóstrofe (`'`).
 
-```rust
+```rust,ignore
 fn foo<'a, 'b>(x: &'a str, y: &'b str) -> &'a str
 //     ^^  ^^  parámetros de lifetime
 ```
@@ -45,7 +45,7 @@ fn foo<'a, 'b>(x: &'a str, y: &'b str) -> &'a str
 ### Lifetime Annotation (Anotación de Lifetime)
 Sintaxis explícita para especificar el lifetime de una referencia.
 
-```rust
+```text
 &'a str      // referencia con lifetime 'a
 &'a mut str  // referencia mutable con lifetime 'a
 ```
@@ -53,7 +53,7 @@ Sintaxis explícita para especificar el lifetime de una referencia.
 ### Named Lifetime (Lifetime con Nombre)
 Un lifetime que tiene un nombre específico asignado por el programador.
 
-```rust
+```rust,ignore
 fn compare<'long, 'short>(
     x: &'long str,
     y: &'short str
@@ -67,7 +67,7 @@ fn compare<'long, 'short>(
 ### 'static
 El lifetime más largo posible. Los datos con lifetime `'static` viven durante toda la ejecución del programa.
 
-```rust
+```rust,ignore
 // String literal tiene lifetime 'static
 let s: &'static str = "hello world";
 
@@ -78,7 +78,7 @@ fn print_it(s: impl Display + 'static)
 ### Anonymous Lifetime ('_)
 Un lifetime que el compilador infiere automáticamente.
 
-```rust
+```rust,ignore
 // Equivalentes:
 fn foo(s: &str) -> &str
 fn foo<'a>(s: &'a str) -> &'a str
@@ -92,7 +92,7 @@ fn foo(s: &'_ str) -> &'_ str
 ### Lifetime Elision (Elisión de Lifetimes)
 Reglas que permiten omitir anotaciones de lifetime en casos comunes.
 
-```rust
+```rust,ignore
 // Con elisión (común)
 fn first_word(s: &str) -> &str
 
@@ -149,7 +149,7 @@ Cómo los lifetimes se relacionan en términos de subtipado.
 ### Subtyping (Subtipado)
 `'longer: 'shorter` significa que `'longer` es un subtipo de `'shorter` (vive más tiempo).
 
-```rust
+```rust,ignore
 fn example<'long: 'short, 'short>(
     long_ref: &'long str,
     short_ref: &'short str,
@@ -159,7 +159,7 @@ fn example<'long: 'short, 'short>(
 ### HRTB (Higher-Ranked Trait Bounds)
 Bounds de traits que funcionan para cualquier lifetime.
 
-```rust
+```rust,ignore
 // F funciona para CUALQUIER lifetime
 fn apply<F>(f: F)
 where

@@ -92,7 +92,7 @@ for item in vec.into_iter() {
 
 El `for` loop usa `into_iter()` implícitamente:
 
-```rust
+```rust,ignore
 let vec = vec![1, 2, 3];
 
 // Estas dos formas son equivalentes:
@@ -365,6 +365,8 @@ let nombres: Vec<&str> = personas.iter()
 ## 📊 Iteradores vs Loops
 
 ```rust
+let numeros = [3, -1, 4];
+
 // Estilo imperativo
 let mut suma = 0;
 for num in &numeros {

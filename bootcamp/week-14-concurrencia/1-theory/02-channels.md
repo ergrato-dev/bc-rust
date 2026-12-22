@@ -38,7 +38,7 @@ fn main() {
 
 ### Anatomía del Channel
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                      MPSC CHANNEL                           │
 ├─────────────────────────────────────────────────────────────┤
@@ -75,7 +75,7 @@ let (tx, rx) = mpsc::sync_channel::<String>(10);
 
 ### Enviar Mensajes
 
-```rust
+```rust,ignore
 // send() - Puede fallar si el receiver se cerró
 tx.send(valor).unwrap();
 
@@ -88,7 +88,7 @@ match tx.send(valor) {
 
 ### Recibir Mensajes
 
-```rust
+```rust,ignore
 // recv() - Bloquea hasta recibir
 let msg = rx.recv().unwrap();
 
@@ -167,6 +167,8 @@ fn main() {
 ### Channel Asíncrono (Ilimitado)
 
 ```rust
+use std::sync::mpsc;
+
 let (tx, rx) = mpsc::channel();
 
 // El sender NUNCA bloquea
@@ -180,6 +182,8 @@ tx.send(3).unwrap();
 ### Channel Síncrono (Limitado)
 
 ```rust
+use std::sync::mpsc;
+
 let (tx, rx) = mpsc::sync_channel(2); // Buffer de 2
 
 tx.send(1).unwrap();  // No bloquea
@@ -238,7 +242,7 @@ fn main() {
 
 ### Fan-Out / Fan-In
 
-```rust
+```rust,compile_fail
 use std::sync::mpsc;
 use std::thread;
 
@@ -261,6 +265,9 @@ fn main() {
 ### 1. No dropear tx original
 
 ```rust
+use std::sync::mpsc;
+use std::thread;
+
 let (tx, rx) = mpsc::channel();
 let tx2 = tx.clone();
 
@@ -278,7 +285,7 @@ for msg in rx {
 
 ### 2. Deadlock por orden de operaciones
 
-```rust
+```rust,ignore
 // ❌ Deadlock: send bloquea esperando recv, pero recv nunca se llama
 let (tx, rx) = mpsc::sync_channel(0);
 tx.send(1).unwrap();  // Bloquea para siempre
@@ -312,12 +319,13 @@ let (tx, rx) = mpsc::channel();
 let tx2 = tx.clone();
 
 // Enviar
-tx.send(valor).unwrap();
+tx.send(1).unwrap();
 
 // Recibir
 let msg = rx.recv().unwrap();
 
-// Iterar
+// Iterar: termina cuando se cierran todos los senders
+drop((tx, tx2));
 for msg in rx { /* ... */ }
 ```
 

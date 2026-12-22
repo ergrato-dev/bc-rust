@@ -54,7 +54,7 @@ Al finalizar esta semana, serás capaz de:
 
 ## 🗺️ Mapa Conceptual
 
-```
+```text
                     CLOSURES E ITERADORES
                            │
            ┌───────────────┴───────────────┐
@@ -83,14 +83,14 @@ Al finalizar esta semana, serás capaz de:
 
 ```rust
 // Sintaxis básica
-let suma = |a, b| a + b;
+let suma = |a: i32, b: i32| a + b;
 
 // Con tipos explícitos
 let suma: fn(i32, i32) -> i32 = |a, b| a + b;
 
 // Capturando entorno
 let factor = 2;
-let multiplicar = |x| x * factor;  // Captura 'factor'
+let multiplicar = |x: i32| x * factor;  // Captura 'factor'
 ```
 
 ### Los Tres Traits Fn
@@ -128,6 +128,8 @@ let resultado: Vec<i32> = nums.iter()
 ## 📊 Comparación: Loops vs Iteradores
 
 ```rust
+let numeros = [3, -1, 4];
+
 // Estilo imperativo (loop)
 let mut suma = 0;
 for num in &numeros {
@@ -155,7 +157,7 @@ let suma: i32 = numeros.iter()
 
 ### 1. Confundir FnOnce con Fn
 
-```rust
+```rust,ignore
 // ❌ Error: closure es FnOnce
 fn llamar_dos_veces<F: Fn()>(f: F) {
     f(); f();
@@ -181,7 +183,7 @@ vec![1, 2, 3].iter().for_each(|x| println!("{}", x));
 
 ### 3. Olvidar move en threads
 
-```rust
+```rust,ignore
 // ❌ Error: closure puede outlive datos
 let data = vec![1, 2, 3];
 std::thread::spawn(|| println!("{:?}", data));
@@ -223,7 +225,7 @@ std::thread::spawn(move || println!("{:?}", data));
 
 ## 📁 Estructura de la Semana
 
-```
+```text
 week-12-closures_e_iteradores/
 ├── README.md
 ├── RUBRICA_EVALUACION.md

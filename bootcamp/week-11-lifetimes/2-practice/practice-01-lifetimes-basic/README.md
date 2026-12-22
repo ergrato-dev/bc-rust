@@ -39,9 +39,6 @@ cargo run
 
 # Ejecutar tests
 cargo test
-
-# Ver la solución
-cargo run --bin solucion
 ```
 
 ## 💡 Pistas

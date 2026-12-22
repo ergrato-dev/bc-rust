@@ -33,7 +33,7 @@ fn main() {
 // El closure debe leer el valor sin modificarlo.
 // Después del closure, el valor original debe seguir disponible.
 //
-// TODO: Crea un closure que lea 'mensaje' y lo imprima
+// TODO: Crea un closure que lea 'message' y lo imprima
 // ============================================================
 
 fn exercise_1_reference() {
@@ -94,10 +94,11 @@ fn exercise_3_move() {
     
     // TODO: Crea un closure con 'move' que tome ownership de 'data'
     // y retorne la suma de sus elementos
-    let calculate_sum: fn() -> i32 = || todo!("Implementa closure con move");
+    let calculate_sum = || -> i32 { todo!("Implementa closure con move") };
     
     let sum = calculate_sum();
     println!("Ejercicio 3 - Suma: {}", sum);
+    assert_eq!(sum, 15);
     
     // data ya no debe estar disponible (comentado intencionalmente)
     // println!("{:?}", data); // ERROR: data fue movido
@@ -133,6 +134,7 @@ fn exercise_4_multiple() {
     
     println!("Ejercicio 4 - Resultados: {}, {}", r1, r2);
     println!("Ejercicio 4 - Contador final: {}", counter);
+    assert_eq!((r1, r2, counter), (11, 12, 2));
 }
 
 // ============================================================
@@ -147,7 +149,9 @@ fn exercise_5_move_copy() {
     let number = 42; // i32 implementa Copy
     
     // TODO: Crea un closure con move que use 'number'
-    let show: fn() = || todo!("Implementa closure con move para tipo Copy");
+    let show = || {
+        todo!("Implementa closure con move para tipo Copy")
+    };
     
     show();
     
@@ -161,6 +165,35 @@ fn exercise_5_move_copy() {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    // Tus ejercicios
+    #[test]
+    fn test_exercise_1() {
+        exercise_1_reference();
+    }
+
+    #[test]
+    fn test_exercise_2() {
+        exercise_2_mut_reference();
+    }
+
+    #[test]
+    fn test_exercise_3() {
+        exercise_3_move();
+    }
+
+    #[test]
+    fn test_exercise_4() {
+        exercise_4_multiple();
+    }
+
+    #[test]
+    fn test_exercise_5() {
+        exercise_5_move_copy();
+    }
+
+    // Ejemplos resueltos de cada modo de captura
     #[test]
     fn test_capture_reference() {
         let s = String::from("test");

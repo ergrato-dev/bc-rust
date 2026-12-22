@@ -14,7 +14,7 @@
 
 **Elision** = omisión de anotaciones de lifetime cuando Rust puede inferirlas.
 
-```rust
+```rust,ignore
 // Con anotaciones explícitas
 fn first_word<'a>(s: &'a str) -> &'a str { ... }
 
@@ -35,7 +35,7 @@ Las reglas de elision hacen el código más legible sin perder seguridad.
 
 ### Regla 1: Cada Referencia de Entrada Obtiene su Propio Lifetime
 
-```rust
+```rust,ignore
 // Lo que escribes:
 fn foo(x: &str, y: &str) { }
 
@@ -45,7 +45,7 @@ fn foo<'a, 'b>(x: &'a str, y: &'b str) { }
 
 ### Regla 2: Si Hay Exactamente Un Input Lifetime, Se Aplica a Todos los Outputs
 
-```rust
+```rust,ignore
 // Lo que escribes:
 fn foo(x: &str) -> &str { }
 
@@ -55,7 +55,7 @@ fn foo<'a>(x: &'a str) -> &'a str { }
 
 ### Regla 3: Si Hay `&self` o `&mut self`, Su Lifetime Se Aplica a Outputs
 
-```rust
+```rust,ignore
 impl Foo {
     // Lo que escribes:
     fn method(&self, x: &str) -> &str { }
@@ -71,7 +71,7 @@ impl Foo {
 
 ### Ejemplo 1: Una Referencia de Entrada
 
-```rust
+```rust,ignore
 fn first_word(s: &str) -> &str
 ```
 
@@ -84,7 +84,7 @@ fn first_word(s: &str) -> &str
 
 ### Ejemplo 2: Dos Referencias de Entrada
 
-```rust
+```rust,ignore
 fn longest(x: &str, y: &str) -> &str
 ```
 
@@ -98,7 +98,7 @@ fn longest(x: &str, y: &str) -> &str
 
 ### Ejemplo 3: Método con &self
 
-```rust
+```rust,ignore
 impl Parser {
     fn parse(&self, input: &str) -> &str
 }
@@ -118,7 +118,7 @@ impl Parser {
 
 ### Caso 1: Múltiples Inputs, Retorno Podría Venir de Cualquiera
 
-```rust
+```rust,ignore
 // ❌ Elision no puede determinar el lifetime
 fn choose(a: &str, b: &str, pick_first: bool) -> &str {
     if pick_first { a } else { b }
@@ -132,7 +132,7 @@ fn choose<'a>(a: &'a str, b: &'a str, pick_first: bool) -> &'a str {
 
 ### Caso 2: Retorno de Referencia Diferente a &self
 
-```rust
+```rust,ignore
 impl<'a> Parser<'a> {
     // ❌ Elision asignaría lifetime de &self
     fn get_input(&self) -> &str { self.input }
@@ -144,7 +144,7 @@ impl<'a> Parser<'a> {
 
 ### Caso 3: Structs con Referencias
 
-```rust
+```rust,ignore
 // ❌ Structs SIEMPRE requieren lifetimes explícitos
 struct Excerpt {
     part: &str,  // Error!
@@ -175,7 +175,7 @@ struct Excerpt<'a> {
 
 ### Funciones que NO Necesitan Anotación
 
-```rust
+```rust,ignore
 // Una referencia de entrada
 fn trim(s: &str) -> &str {
     s.trim()
@@ -197,7 +197,7 @@ fn process(data: &[u8], _config: &Config) -> &[u8] {
 
 ### Funciones que SÍ Necesitan Anotación
 
-```rust
+```rust,ignore
 // Múltiples referencias, ambas pueden retornarse
 fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {
     if a.len() > b.len() { a } else { b }
@@ -217,7 +217,7 @@ impl<'a> Container<'a> {
 
 > **Empieza sin anotaciones.** Si el compilador se queja, agrégalas.
 
-```rust
+```rust,ignore
 // 1. Prueba sin anotaciones
 fn process(input: &str) -> &str { ... }
 
@@ -241,26 +241,12 @@ fn get_first(items: &[String]) -> &String {
 }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-**No**, la elision funciona. Regla 2: una referencia de entrada, su lifetime se aplica a la salida.
-
-</details>
-
 ### Ejercicio 2
 ¿Por qué esta función necesita anotaciones?
 
-```rust
+```rust,ignore
 fn pick(a: &str, b: &str, first: bool) -> &str
 ```
-
-<details>
-<summary>Ver respuesta</summary>
-
-Porque hay dos referencias de entrada (`a` y `b`) y el retorno podría venir de cualquiera. Regla 2 no aplica, y no hay `&self` para Regla 3.
-
-</details>
 
 ---
 

@@ -57,7 +57,7 @@ struct Holder<'a, T: 'a> {
 }
 
 // 'a debe vivir al menos tanto como 'b
-fn f<'a, 'b>(x: &'a str) -> &'b str
+fn f<'a: 'b, 'b>(x: &'a str) -> &'b str
 where 'a: 'b
 {
     x

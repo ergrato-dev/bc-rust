@@ -7,10 +7,21 @@ cd "$(dirname "$0")/.."
 python3 scripts/check-links.py
 
 # Bloques de código de la teoría. Etiquetas: compile_fail = error a propósito;
-# ignore = fragmento suelto. Las semanas se añaden aquí al revisarlas.
-for semana in 01 02 03 04 05 06 07 08 09 10; do
-  for md in bootcamp/week-"$semana"-*/{README.md,1-theory/*.md,5-glossary/*.md}; do
-    salida=$(rustdoc --test --edition 2024 "$md" 2>&1) || { echo "$salida"; exit 1; }
+# ignore = fragmento suelto; no_run = compila, pero no termina o usa red o archivos. Las semanas se añaden aquí al revisarlas.
+# La semana 15 usa tokio: se enlaza el que compila cargo.
+EXTERNOS=(-L "dependency=${CARGO_TARGET_DIR:-target}/debug/deps")
+tokio=$(cargo build --locked -p project-crawler --message-format=json |
+  sed -nE '/"name":"tokio"/s/.*"([^"]*libtokio-[^"]*\.rlib)".*/\1/p' | head -1)
+EXTERNOS+=(--extern "tokio=$tokio")
+thiserror=$(cargo build --locked -p project-crawler --message-format=json |
+  sed -nE '/thiserror@2/s/.*"([^"]*libthiserror-[^"]*\.rlib)".*/\1/p' | head -1)
+EXTERNOS+=(--extern "thiserror=$thiserror")
+
+shopt -s nullglob
+for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15; do
+  # Desde la semana 13 el glosario está en 4-resources
+  for md in bootcamp/week-"$semana"-*/{README.md,1-theory/*.md,5-glossary/*.md,4-resources/GLOSARIO.md}; do
+    salida=$(timeout 120 rustdoc --test --edition 2024 "${EXTERNOS[@]}" "$md" 2>&1) || { echo "$salida"; exit 1; }
   done
 done
 

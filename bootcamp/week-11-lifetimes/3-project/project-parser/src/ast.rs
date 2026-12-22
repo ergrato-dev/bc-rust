@@ -24,28 +24,22 @@ pub enum Token<'a> {
 impl<'a> Token<'a> {
     /// Retorna el texto del token, o "" si es EOF
     pub fn text(&self) -> &'a str {
-        match self {
-            Token::Word(s) => s,
-            Token::Number(s) => s,
-            Token::Symbol(s) => s,
-            Token::Whitespace(s) => s,
-            Token::Eof => "",
-        }
+        todo!("Devuelve el &'a str de cada variante; Eof devuelve \"\"")
     }
 
     /// Retorna true si es un token de palabra
     pub fn is_word(&self) -> bool {
-        matches!(self, Token::Word(_))
+        todo!("Usa matches!")
     }
 
     /// Retorna true si es un token numérico
     pub fn is_number(&self) -> bool {
-        matches!(self, Token::Number(_))
+        todo!("Usa matches!")
     }
 
     /// Retorna true si es un símbolo específico
     pub fn is_symbol(&self, expected: &str) -> bool {
-        matches!(self, Token::Symbol(s) if *s == expected)
+        todo!("matches! con una guarda")
     }
 }
 
@@ -74,7 +68,7 @@ impl<'a> CsvRow<'a> {
     }
 
     pub fn get(&self, index: usize) -> Option<&'a str> {
-        self.fields.get(index).copied()
+        todo!("Option<&&'a str> a Option<&'a str>: copied()")
     }
 
     pub fn len(&self) -> usize {

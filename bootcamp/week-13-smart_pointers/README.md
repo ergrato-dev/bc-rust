@@ -45,6 +45,10 @@ Al finalizar esta semana, serás capaz de:
 Un **smart pointer** es un tipo que actúa como un puntero pero tiene metadatos y capacidades adicionales:
 
 ```rust
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::sync::Arc;
+
 // Box<T> - Datos en el heap
 let b = Box::new(5);
 
@@ -69,11 +73,12 @@ let cell = RefCell::new(42);
 | `Arc<T>` | Múltiples propietarios (multi-thread) |
 | `RefCell<T>` | Mutabilidad interior (single-thread) |
 | `Mutex<T>` | Mutabilidad interior (multi-thread) |
+| `LazyLock<T>`, `OnceLock<T>` | Inicializar una vez, también en un `static` |
 | `Weak<T>` | Referencias no-propietarias, romper ciclos |
 
 ### Los Traits Deref y Drop
 
-```rust
+```rust,ignore
 use std::ops::Deref;
 
 // Deref permite usar * y auto-dereferencing
@@ -92,7 +97,7 @@ impl<T> Drop for Box<T> {
 
 ## 📊 Diagrama de Smart Pointers
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                     SMART POINTERS EN RUST                       │
 ├─────────────────────────────────────────────────────────────────┤
@@ -142,11 +147,17 @@ struct SafeNode {
 
 ### 2. Panic en RefCell
 
-```rust
+```rust,should_panic
+use std::cell::RefCell;
+
 // ❌ Dos borrows mutables = panic en runtime
 let cell = RefCell::new(5);
 let borrow1 = cell.borrow_mut();
 let borrow2 = cell.borrow_mut(); // PANIC!
+```
+
+```rust
+use std::cell::RefCell;
 
 // ✅ Liberar el borrow antes
 let cell = RefCell::new(5);
@@ -160,6 +171,8 @@ let value = cell.borrow(); // OK
 ### 3. Arc sin Mutex
 
 ```rust
+use std::sync::{Arc, Mutex};
+
 // ❌ Arc solo no permite mutación
 let data = Arc::new(vec![1, 2, 3]);
 // data.push(4); // Error: cannot borrow as mutable

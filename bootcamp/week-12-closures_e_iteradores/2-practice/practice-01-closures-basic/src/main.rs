@@ -30,7 +30,7 @@ fn main() {
 
     // Ejercicio 5: Closure que retorna closure
     let multiplier = make_multiplier(3);
-    println!("Ejercicio 5 - 7 * 3 = {}", multiplier(7));;
+    println!("Ejercicio 5 - 7 * 3 = {}", multiplier(7));
 
     println!("\n✅ Todos los ejercicios completados!");
 }
@@ -45,8 +45,7 @@ fn main() {
 
 fn make_doubler() -> impl Fn(i32) -> i32 {
     // TODO: Retorna un closure que multiplique x por 2
-    // ↓ Cambia esto por: |x| x * 2
-    |x| x
+    |x| todo!("Duplica x")
 }
 
 // ============================================================
@@ -59,8 +58,7 @@ fn make_doubler() -> impl Fn(i32) -> i32 {
 
 fn make_adder() -> impl Fn(i32, i32) -> i32 {
     // TODO: Retorna un closure que sume dos números
-    // ↓ Cambia esto por: |a, b| a + b
-    |a, _b| a
+    |a, b| todo!("Suma a y b")
 }
 
 /// Aplica una operación a dos números
@@ -83,8 +81,7 @@ where
 
 fn make_transformer() -> impl Fn(i32) -> i32 {
     // TODO: Retorna closure que transforma según la regla
-    // ↓ Cambia esto por: |x| if x % 2 == 0 { x * 2 } else { x + 1 }
-    |x| x
+    |x| todo!("Un if/else como expresión")
 }
 
 /// Procesa una lista aplicando una función a cada elemento
@@ -105,8 +102,7 @@ where
 
 fn make_even_filter() -> impl Fn(&&i32) -> bool {
     // TODO: Retorna closure que retorne true si es par
-    // ↓ Cambia esto por: |x| *x % 2 == 0
-    |_x| true
+    |x| todo!("Compara el resto de dividir entre 2")
 }
 
 // ============================================================
@@ -121,9 +117,7 @@ fn make_even_filter() -> impl Fn(&&i32) -> bool {
 fn make_multiplier(factor: i32) -> impl Fn(i32) -> i32 {
     // TODO: Retorna closure que multiplique por 'factor'
     // Pista: Necesitas usar 'move'
-    // ↓ Cambia esto por: move |x| x * factor
-    let _ = factor;
-    move |x| x
+    move |x| todo!("Usa factor dentro del closure")
 }
 
 // ============================================================

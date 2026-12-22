@@ -10,39 +10,36 @@
 
 ### Ejercicio 1: Weak Básico
 
-Practica `Rc::downgrade()` y `Weak::upgrade()`:
+`describe` devuelve `"vivo: 42"` o `"eliminado"` según lo que responda `upgrade()`:
 
 ```rust
-let fuerte = Rc::new(42);
-let debil = Rc::downgrade(&fuerte);
-
-// upgrade() retorna Option<Rc<T>>
-if let Some(valor) = debil.upgrade() {
-    println!("Valor: {}", valor);
-}
+fn describe(weak: &Weak<i32>) -> String
 ```
 
 ### Ejercicio 2: Árbol con Parent
 
-Implementa un árbol donde los hijos tienen referencia al padre:
+Implementa `add_child` y `get_parent` en un árbol donde los hijos conocen a su padre:
 
 ```rust
-struct Nodo {
-    valor: i32,
-    parent: RefCell<Weak<Nodo>>,      // ← Weak!
-    children: RefCell<Vec<Rc<Nodo>>>, // ← Strong
+struct Node {
+    value: i32,
+    parent: RefCell<Weak<Node>>,      // Weak
+    children: RefCell<Vec<Rc<Node>>>, // Strong
 }
 ```
 
 ### Ejercicio 3: Observer Pattern
 
-Implementa el patrón Observer con referencias débiles:
+Implementa `subscribe`, `notify` y `cleanup_dead`. El publicador no mantiene vivos a sus observadores:
 
 ```rust
-struct Publicador {
-    observadores: RefCell<Vec<Weak<Observador>>>,
+struct Publisher {
+    observers: RefCell<Vec<Weak<Observer>>>,
+    value: RefCell<String>,
 }
 ```
+
+`notify` devuelve cuántos observadores siguen vivos y cuántos se eliminaron.
 
 ## 🔧 Ejecución
 

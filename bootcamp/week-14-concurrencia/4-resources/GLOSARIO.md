@@ -19,7 +19,7 @@ Crear un nuevo thread. En Rust, `thread::spawn` inicia un thread y retorna un `J
 ### Join
 Esperar a que un thread termine su ejecución. `handle.join()` bloquea hasta que el thread finaliza.
 
-```rust
+```rust,ignore
 let resultado = handle.join().unwrap();
 ```
 
@@ -27,6 +27,8 @@ let resultado = handle.join().unwrap();
 Closure que toma ownership de las variables capturadas. Necesario para pasar datos a threads.
 
 ```rust
+use std::thread;
+
 let datos = vec![1, 2, 3];
 thread::spawn(move || {
     // `datos` ahora pertenece a este thread
@@ -46,13 +48,13 @@ Tipo de channel donde múltiples threads pueden enviar pero solo uno recibe.
 
 ```rust
 use std::sync::mpsc;
-let (tx, rx) = mpsc::channel();
+let (tx, rx) = mpsc::channel::<i32>();
 ```
 
 ### Sender (Transmisor)
 Extremo del channel que envía mensajes. Puede clonarse para múltiples productores.
 
-```rust
+```rust,ignore
 tx.send(mensaje).unwrap();
 let tx2 = tx.clone(); // Múltiples senders
 ```
@@ -60,7 +62,7 @@ let tx2 = tx.clone(); // Múltiples senders
 ### Receiver (Receptor)
 Extremo del channel que recibe mensajes. No puede clonarse (single consumer).
 
-```rust
+```rust,ignore
 let msg = rx.recv().unwrap();  // Bloqueante
 let msg = rx.try_recv();       // No bloqueante
 ```
@@ -87,16 +89,16 @@ Lock que permite múltiples lectores simultáneos O un único escritor.
 
 ```rust
 use std::sync::RwLock;
-let datos = RwLock::new(vec![]);
-let r = datos.read().unwrap();   // Múltiples lectores OK
-let w = datos.write().unwrap();  // Escritor exclusivo
+let datos = RwLock::new(vec![1]);
+println!("{:?}", *datos.read().unwrap()); // Múltiples lectores OK
+datos.write().unwrap().push(2);           // Escritor exclusivo
 ```
 
 ### Arc (Atomic Reference Counting)
 Smart pointer thread-safe para compartir ownership entre threads.
 
 ```rust
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 let datos = Arc::new(Mutex::new(0));
 let datos_clone = Arc::clone(&datos);
 ```
@@ -117,7 +119,7 @@ Situación donde dos o más threads se bloquean mutuamente esperando recursos qu
 ### Send
 Marker trait que indica que un tipo puede transferirse entre threads (ownership).
 
-```rust
+```rust,ignore
 // Tipos Send pueden moverse a otro thread
 thread::spawn(move || {
     let x: SendType = valor; // OK
@@ -163,7 +165,7 @@ Cadena de etapas de procesamiento, cada una en su thread, conectadas por channel
 ## Funciones y Métodos Comunes
 
 ### thread::spawn
-```rust
+```rust,ignore
 pub fn spawn<F, T>(f: F) -> JoinHandle<T>
 where
     F: FnOnce() -> T + Send + 'static,
@@ -171,32 +173,32 @@ where
 ```
 
 ### JoinHandle::join
-```rust
+```rust,ignore
 pub fn join(self) -> Result<T>
 ```
 
 ### mpsc::channel
-```rust
+```rust,ignore
 pub fn channel<T>() -> (Sender<T>, Receiver<T>)
 ```
 
 ### Sender::send
-```rust
+```rust,ignore
 pub fn send(&self, t: T) -> Result<(), SendError<T>>
 ```
 
 ### Receiver::recv
-```rust
+```rust,ignore
 pub fn recv(&self) -> Result<T, RecvError>
 ```
 
 ### Mutex::lock
-```rust
+```rust,ignore
 pub fn lock(&self) -> LockResult<MutexGuard<T>>
 ```
 
 ### Arc::clone
-```rust
+```rust,ignore
 pub fn clone(this: &Arc<T>) -> Arc<T>
 ```
 
@@ -207,7 +209,7 @@ pub fn clone(this: &Arc<T>) -> Arc<T>
 ### PoisonError
 Ocurre cuando un thread hace panic mientras tiene un lock. El Mutex queda "envenenado".
 
-```rust
+```rust,ignore
 // Manejar mutex envenenado
 let guard = mutex.lock().unwrap_or_else(|e| e.into_inner());
 ```

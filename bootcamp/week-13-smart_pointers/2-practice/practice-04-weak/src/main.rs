@@ -30,29 +30,21 @@ fn main() {
 // EJERCICIO 1: Weak Básico
 // ============================================================
 
+/// Devuelve "vivo: <valor>" o "eliminado"
+fn describe(weak: &Weak<i32>) -> String {
+    todo!("upgrade() devuelve Option<Rc<i32>>")
+}
+
 fn exercise_weak_basic() {
-    // Crear Rc y obtener Weak
     let strong_ref = Rc::new(42);
     let weak_ref = Rc::downgrade(&strong_ref);
-    
-    println!("Valor con Rc: {}", strong_ref);
+
     println!("Strong count: {}", Rc::strong_count(&strong_ref));
     println!("Weak count: {}", Rc::weak_count(&strong_ref));
-    
-    // Usar upgrade() para acceder al valor
-    match weak_ref.upgrade() {
-        Some(value) => println!("Valor via Weak: {}", value),
-        None => println!("El valor ya no existe"),
-    }
-    
-    // Simular que el Rc se dropea
+    println!("Antes del drop: {}", describe(&weak_ref));
+
     drop(strong_ref);
-    
-    // ↓ Ahora upgrade() retorna None
-    match weak_ref.upgrade() {
-        Some(value) => println!("Valor: {}", value),
-        None => println!("Weak::upgrade() retornó None (correcto!)"),
-    }
+    println!("Después del drop: {}", describe(&weak_ref));
 }
 
 // ============================================================
@@ -62,8 +54,8 @@ fn exercise_weak_basic() {
 #[derive(Debug)]
 struct Node {
     value: i32,
-    parent: RefCell<Weak<Node>>,           // ← Weak para evitar ciclo
-    children: RefCell<Vec<Rc<Node>>>,       // ← Strong para los hijos
+    parent: RefCell<Weak<Node>>,           // Weak para evitar ciclo
+    children: RefCell<Vec<Rc<Node>>>,       // Strong para los hijos
 }
 
 impl Node {
@@ -76,16 +68,11 @@ impl Node {
     }
     
     fn add_child(parent: &Rc<Node>, child: &Rc<Node>) {
-        // ↓ Implementa: agrega hijo a children del parent
-        parent.children.borrow_mut().push(Rc::clone(child));
-        
-        // ↓ Implementa: establece el parent del hijo
-        *child.parent.borrow_mut() = Rc::downgrade(parent);
+        todo!("El padre guarda un Rc del hijo; el hijo, un Weak del padre")
     }
     
     fn get_parent(&self) -> Option<Rc<Node>> {
-        // ↓ Implementa: retorna el parent si existe
-        self.parent.borrow().upgrade()
+        todo!("Convierte el Weak en Option<Rc<Node>>")
     }
 }
 
@@ -137,36 +124,17 @@ impl Publisher {
     }
     
     fn subscribe(&self, obs: &Rc<Observer>) {
-        // ↓ Guarda Weak reference al observador
-        self.observers.borrow_mut().push(Rc::downgrade(obs));
+        todo!("Guarda un Weak, no un Rc")
     }
     
-    fn notify(&self, message: &str) {
-        // ↓ Implementa: notifica a todos los observadores vivos
-        *self.value.borrow_mut() = message.to_string();
-        
-        let obs = self.observers.borrow();
-        let mut alive = 0;
-        let mut dead = 0;
-        
-        for weak_obs in obs.iter() {
-            match weak_obs.upgrade() {
-                Some(obs) => {
-                    println!("  → {} recibió: '{}'", obs.name, message);
-                    alive += 1;
-                }
-                None => {
-                    dead += 1;
-                }
-            }
-        }
-        
-        println!("  Observadores: {} vivos, {} eliminados", alive, dead);
+    /// Guarda el mensaje, lo muestra por cada observador vivo y devuelve
+    /// (vivos, eliminados)
+    fn notify(&self, message: &str) -> (usize, usize) {
+        todo!("Guarda el mensaje, recorre los observadores y cuenta los vivos")
     }
-    
+
     fn cleanup_dead(&self) {
-        // ↓ Elimina observadores que ya no existen
-        self.observers.borrow_mut().retain(|weak| weak.upgrade().is_some());
+        todo!("Vec::retain con los que aún existen")
     }
 }
 
@@ -188,13 +156,15 @@ fn exercise_observer() {
     publisher.subscribe(&obs2);
     
     println!("Notificación 1:");
-    publisher.notify("Hola a todos");
+    let (alive, dead) = publisher.notify("Hola a todos");
+    println!("  Observadores: {alive} vivos, {dead} eliminados");
     
     // Eliminar un observador
     drop(obs2);
     
     println!("\nNotificación 2 (después de drop obs2):");
-    publisher.notify("Solo Alice recibirá esto");
+    let (alive, dead) = publisher.notify("Solo Alice recibirá esto");
+    println!("  Observadores: {alive} vivos, {dead} eliminados");
     
     // Limpiar observadores muertos
     publisher.cleanup_dead();
@@ -214,10 +184,10 @@ mod tests {
     fn test_weak_upgrade() {
         let rc = Rc::new(100);
         let weak = Rc::downgrade(&rc);
-        
-        assert!(weak.upgrade().is_some());
+
+        assert_eq!(describe(&weak), "vivo: 100");
         drop(rc);
-        assert!(weak.upgrade().is_none());
+        assert_eq!(describe(&weak), "eliminado");
     }
 
     #[test]
@@ -247,6 +217,19 @@ mod tests {
         
         // root tiene 1 weak ref (del child)
         assert_eq!(Rc::weak_count(&root), 1);
+    }
+
+    #[test]
+    fn test_notify_counts() {
+        let publisher = Publisher::new();
+        let alice = Observer::new("Alice");
+        let bob = Observer::new("Bob");
+        publisher.subscribe(&alice);
+        publisher.subscribe(&bob);
+
+        drop(bob);
+        assert_eq!(publisher.notify("hola"), (1, 1));
+        assert_eq!(*publisher.value.borrow(), "hola");
     }
 
     #[test]

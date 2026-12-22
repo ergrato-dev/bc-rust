@@ -3,7 +3,7 @@
 ## 🎯 Objetivos
 
 - Comprender el patrón de interior mutability
-- Conocer las variantes: Cell, RefCell, Mutex, RwLock
+- Conocer las variantes: Cell, RefCell, Mutex, RwLock, OnceLock y LazyLock
 - Elegir la herramienta correcta para cada caso
 - Entender UnsafeCell como base
 
@@ -15,7 +15,7 @@
 
 Permite mutar datos a través de una referencia inmutable (`&T`):
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                   INTERIOR MUTABILITY                        │
 ├─────────────────────────────────────────────────────────────┤
@@ -35,9 +35,9 @@ Permite mutar datos a través de una referencia inmutable (`&T`):
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## 🔧 Cell<T> - Para Tipos Copy
+## 🔧 Cell<T> - Mover Valores
 
-`Cell<T>` permite mutar valores `Copy` sin borrowing:
+`Cell<T>` nunca presta su contenido: lo copia o lo mueve. Es ideal para tipos `Copy`:
 
 ```rust
 use std::cell::Cell;
@@ -64,8 +64,8 @@ fn main() {
 
 | Característica | Cell<T> | RefCell<T> |
 |----------------|---------|------------|
-| Requiere | T: Copy | Cualquier T |
-| Método lectura | `get()` (copia) | `borrow()` (referencia) |
+| Requiere | `T: Copy` solo para `get()` | Cualquier T |
+| Método lectura | `get()` (copia), `take()`, `replace()` (mueven) | `borrow()` (referencia) |
 | Método escritura | `set()` | `borrow_mut()` |
 | Puede panic | ❌ Nunca | ✅ Sí |
 | Overhead | Cero | Pequeño |
@@ -156,14 +156,43 @@ fn main() {
 }
 ```
 
+## 🦥 OnceLock y LazyLock - Inicializar una Vez
+
+Guardan un valor que se calcula una sola vez y después solo se lee. Sustituyen a los crates
+`lazy_static` y `once_cell`, y a `static mut`:
+
+```rust
+use std::collections::HashMap;
+use std::sync::{LazyLock, OnceLock};
+
+// LazyLock: el cálculo se declara junto al static y corre en el primer acceso
+static HTTP_STATUS: LazyLock<HashMap<u16, &str>> =
+    LazyLock::new(|| HashMap::from([(200, "OK"), (404, "Not Found")]));
+
+// OnceLock: el valor llega más tarde, desde el código
+static APP_NAME: OnceLock<String> = OnceLock::new();
+
+fn main() {
+    println!("{}", HTTP_STATUS[&404]);
+
+    APP_NAME.set("bootcamp".to_string()).unwrap();
+    // Un segundo set() devuelve Err con el valor rechazado
+    assert!(APP_NAME.set("otro".to_string()).is_err());
+    println!("{}", APP_NAME.get().unwrap());
+}
+```
+
+Dentro de un solo thread existen `LazyCell` y `OnceCell` (`std::cell`), sin coste de sincronización.
+
 ## 📊 Comparación Completa
 
 | Tipo | Thread-Safe | Panic | Múltiples Lectores | Uso |
 |------|-------------|-------|-------------------|-----|
-| Cell<T> | ❌ | ❌ | N/A (copia) | Tipos Copy simples |
+| Cell<T> | ❌ | ❌ | N/A (copia o mueve) | Tipos Copy simples |
 | RefCell<T> | ❌ | ✅ | ✅ | Single-thread mutable |
 | Mutex<T> | ✅ | ❌* | ❌ | Multi-thread exclusivo |
 | RwLock<T> | ✅ | ❌* | ✅ | Multi-thread lectura pesada |
+| OnceLock<T> / LazyLock<T> | ✅ | ❌* | ✅ | Se escribe una vez, luego solo lectura |
 
 *Puede panic si el lock está envenenado (poisoned)
 
@@ -192,8 +221,13 @@ impl<T> MyCell<T> {
         }
     }
     
-    fn get(&self) -> &T {
-        unsafe { &*self.value.get() }
+    // Devuelve una copia, no un &T: con una referencia viva,
+    // set() modificaría un dato prestado (comportamiento indefinido)
+    fn get(&self) -> T
+    where
+        T: Copy,
+    {
+        unsafe { *self.value.get() }
     }
 }
 ```
@@ -258,9 +292,10 @@ impl MutexCounter {
 use std::cell::RefCell;
 use std::thread;
 
-let data = RefCell::new(5);
-// ❌ RefCell no es Send
-// thread::spawn(move || { data.borrow_mut(); });
+// RefCell es Send (puede moverse a otro thread), pero no Sync
+// (no puede compartirse), así que Arc<RefCell<T>> no es Send
+let data = Arc::new(RefCell::new(5));
+// ❌ thread::spawn(move || { *data.borrow_mut() += 1; });
 
 // ✅ Usar Mutex
 use std::sync::{Arc, Mutex};
@@ -292,7 +327,7 @@ let b = Mutex::new(2);
 
 ## 🎯 Guía de Selección
 
-```
+```text
 ¿Necesitas thread-safety?
 ├── NO
 │   ├── ¿El tipo es Copy?
@@ -300,6 +335,8 @@ let b = Mutex::new(2);
 │   │   └── NO → RefCell<T>
 │   └── 
 └── SÍ
+    ├── ¿Se escribe una sola vez?
+    │   └── SÍ → OnceLock<T> o LazyLock<T>
     ├── ¿Muchas lecturas, pocas escrituras?
     │   ├── SÍ → RwLock<T>
     │   └── NO → Mutex<T>

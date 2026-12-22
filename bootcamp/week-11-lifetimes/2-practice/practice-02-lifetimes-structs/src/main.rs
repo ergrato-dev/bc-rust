@@ -49,26 +49,25 @@ fn main() {
 // ============================================================
 // Un struct simple que contiene una referencia a una porción de texto.
 //
-// TODO: Agrega el lifetime parameter al struct y al campo
+// Fíjate en dónde aparece 'a: struct, campo e impl.
+// TODO: Implementa los tres métodos
 // ============================================================
 
 struct Excerpt<'a> {
-    // TODO: Agrega 'a al struct y al campo part
     part: &'a str,
 }
 
 impl<'a> Excerpt<'a> {
-    // TODO: Agrega lifetime a impl y a los métodos si es necesario
     fn new(part: &'a str) -> Excerpt<'a> {
-        Excerpt { part }
+        todo!("Guarda la referencia en el struct")
     }
 
     fn part(&self) -> &str {
-        self.part
+        todo!("Devuelve el campo part")
     }
 
     fn len(&self) -> usize {
-        self.part.len()
+        todo!("Longitud de part en bytes")
     }
 }
 
@@ -77,19 +76,17 @@ impl<'a> Excerpt<'a> {
 // ============================================================
 // Struct de configuración con clave y valor como referencias.
 //
-// TODO: Anota los lifetimes. ¿Usas uno o dos lifetimes?
+// TODO: Implementa new. Después prueba con dos lifetimes: ¿qué cambia?
 // ============================================================
 
 struct Config<'a> {
-    // TODO: Agrega lifetimes
     key: &'a str,
     value: &'a str,
 }
 
 impl<'a> Config<'a> {
-    // TODO: Implementa con los lifetimes correctos
     fn new(key: &'a str, value: &'a str) -> Config<'a> {
-        Config { key, value }
+        todo!("Construye Config")
     }
 
     fn key(&self) -> &str {
@@ -107,41 +104,21 @@ impl<'a> Config<'a> {
 // Un iterador manual sobre líneas de texto.
 // Mantiene una referencia al texto original y la posición actual.
 //
-// TODO: Agrega el lifetime y completa la implementación
+// TODO: Implementa new y next_line
 // ============================================================
 
 struct LineIterator<'a> {
-    // TODO: Agrega lifetime
     content: &'a str,
     position: usize,
 }
 
 impl<'a> LineIterator<'a> {
-    // TODO: Agrega lifetime al impl
     fn new(content: &'a str) -> LineIterator<'a> {
-        LineIterator {
-            content,
-            position: 0,
-        }
+        todo!("Empieza en la posición 0")
     }
 
     fn next_line(&mut self) -> Option<&str> {
-        if self.position >= self.content.len() {
-            return None;
-        }
-
-        let remaining = &self.content[self.position..];
-        match remaining.find('\n') {
-            Some(pos) => {
-                let line = &remaining[..pos];
-                self.position += pos + 1;
-                Some(line)
-            }
-            None => {
-                self.position = self.content.len();
-                Some(remaining)
-            }
-        }
+        todo!("Busca el siguiente salto de línea desde position")
     }
 }
 
@@ -150,25 +127,17 @@ impl<'a> LineIterator<'a> {
 // ============================================================
 // Representa una cadena dividida en dos partes.
 //
-// TODO: Implementa el struct con lifetimes y métodos
+// TODO: Implementa at_char
 // ============================================================
 
 struct Split<'a> {
-    // TODO: Agrega lifetime y campos
     left: &'a str,
     right: &'a str,
 }
 
 impl<'a> Split<'a> {
-    // TODO: Implementa at_char que divide por un carácter
     fn at_char(s: &'a str, c: char) -> Split<'a> {
-        match s.find(c) {
-            Some(pos) => Split {
-                left: &s[..pos],
-                right: &s[pos + c.len_utf8()..],
-            },
-            None => Split { left: s, right: "" },
-        }
+        todo!("Divide en el primer c; sin separador, right es \"\"")
     }
 
     fn left(&self) -> &str {
@@ -185,19 +154,18 @@ impl<'a> Split<'a> {
 // ============================================================
 // Un struct que mezcla datos propios (String) y referencias.
 //
-// TODO: Solo category es referencia, title es owned
+// Solo category es referencia; title es owned.
+// TODO: Implementa new
 // ============================================================
 
 struct Article<'a> {
-    // TODO: Agrega lifetime solo para category
     title: String,    // owned
     category: &'a str,   // referencia
 }
 
 impl<'a> Article<'a> {
-    // TODO: Implementa con el lifetime correcto
     fn new(title: String, category: &'a str) -> Article<'a> {
-        Article { title, category }
+        todo!("title se mueve, category se presta")
     }
 
     fn title(&self) -> &str {

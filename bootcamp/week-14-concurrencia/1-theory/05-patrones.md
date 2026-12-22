@@ -135,16 +135,16 @@ fn map_reduce<T, U, R, M, Re>(
     reduce_fn: Re,
 ) -> R
 where
-    T: Send + 'static,
+    T: Clone + Send + 'static,
     U: Send + 'static,
     R: Send + 'static,
     M: Fn(T) -> U + Send + Sync + Copy + 'static,
     Re: Fn(Vec<U>) -> R,
 {
-    let chunk_size = (data.len() + num_threads - 1) / num_threads;
+    let chunk_size = data.len().div_ceil(num_threads).max(1);
     let mut handles = vec![];
 
-    for chunk in data.into_iter().collect::<Vec<_>>().chunks(chunk_size) {
+    for chunk in data.chunks(chunk_size) {
         let chunk = chunk.to_vec();
         let handle = thread::spawn(move || {
             chunk.into_iter().map(map_fn).collect::<Vec<_>>()
@@ -167,7 +167,7 @@ fn main() {
         numeros,
         4,
         |x| x * x,                    // Map: elevar al cuadrado
-        |results| results.iter().sum() // Reduce: sumar todo
+        |results: Vec<i32>| results.iter().sum::<i32>() // Reduce: sumar todo
     );
 
     println!("Suma de cuadrados: {}", suma);
@@ -284,40 +284,21 @@ fn main() {
 }
 ```
 
-### 7. Once (Inicialización Única)
+### 7. OnceLock y LazyLock (Inicialización Única)
 
-Ejecutar código solo una vez de forma thread-safe:
-
-```rust
-use std::sync::Once;
-
-static INIT: Once = Once::new();
-static mut CONFIG: Option<String> = None;
-
-fn get_config() -> &'static str {
-    INIT.call_once(|| {
-        println!("Inicializando config...");
-        unsafe {
-            CONFIG = Some("valor configurado".to_string());
-        }
-    });
-    
-    unsafe { CONFIG.as_ref().unwrap() }
-}
-
-fn main() {
-    // Solo se inicializa una vez
-    println!("{}", get_config());
-    println!("{}", get_config());
-    println!("{}", get_config());
-}
-```
-
-O mejor, usar `OnceLock` (Rust 1.70+):
+Calculan un valor una sola vez, aunque varios threads lo pidan a la vez. Los demás esperan al primero:
 
 ```rust
-use std::sync::OnceLock;
+use std::sync::{LazyLock, OnceLock};
+use std::thread;
 
+// LazyLock: el cálculo está junto al static
+static WORKERS: LazyLock<usize> = LazyLock::new(|| {
+    println!("Consultando CPUs...");
+    thread::available_parallelism().map_or(1, |n| n.get())
+});
+
+// OnceLock: el valor depende de datos que llegan en ejecución
 static CONFIG: OnceLock<String> = OnceLock::new();
 
 fn get_config() -> &'static str {
@@ -326,7 +307,20 @@ fn get_config() -> &'static str {
         "valor configurado".to_string()
     })
 }
+
+fn main() {
+    let handles: Vec<_> = (0..4)
+        .map(|_| thread::spawn(|| (get_config(), *WORKERS)))
+        .collect();
+
+    // Cada mensaje de inicialización aparece una sola vez
+    for h in handles {
+        println!("{:?}", h.join().unwrap());
+    }
+}
 ```
+
+**No uses `static mut`** para esto: exige `unsafe`, permite data races y, desde la edición 2024, crear una referencia a uno es un error.
 
 ## 📊 Comparación de Patrones
 
@@ -344,6 +338,8 @@ fn get_config() -> &'static str {
 ### 1. Lock Granular Excesivo
 
 ```rust
+use std::sync::Mutex;
+
 // ❌ Demasiados locks pequeños = overhead
 struct Malo {
     a: Mutex<i32>,
@@ -360,18 +356,20 @@ struct Mejor {
 ### 2. Compartir cuando Comunicar es Mejor
 
 ```rust
+use std::sync::{Arc, Mutex, mpsc};
+
 // ❌ Compartir estado mutable
 let counter = Arc::new(Mutex::new(0));
 // Múltiples threads incrementando...
 
 // ✅ Comunicar resultados
-let (tx, rx) = mpsc::channel();
+let (tx, rx) = mpsc::channel::<i32>();
 // Cada thread envía su resultado, uno suma todo
 ```
 
 ### 3. Busy Waiting
 
-```rust
+```rust,ignore
 // ❌ Consume CPU innecesariamente
 while !flag.load(Ordering::SeqCst) {
     // Espera activa

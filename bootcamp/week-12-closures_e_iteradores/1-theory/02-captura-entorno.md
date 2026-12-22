@@ -59,7 +59,7 @@ fn main() {
 
 ### Visualización
 
-```
+```text
 Antes del closure:
 ┌─────────┐
 │  x = 10 │
@@ -189,7 +189,7 @@ let consume = || drop(s);
 
 ### Diagrama de Decisión
 
-```
+```text
 ¿El closure...?
      │
      ├── Solo lee la variable
@@ -265,7 +265,7 @@ fn main() {
 
 ```rust
 let mut data = vec![1, 2, 3];
-let closure = || data.push(4);  // &mut data
+let mut closure = || data.push(4);  // &mut data
 
 // ❌ No puedes leer data mientras closure existe
 // println!("{:?}", data);
@@ -277,31 +277,31 @@ println!("{:?}", data);  // ✅ OK ahora
 
 ### 2. Captura Parcial de Structs
 
+Desde la edición 2021, un closure captura solo los campos que usa, no el struct entero:
+
 ```rust
 struct Punto { x: i32, y: i32 }
 
 let mut p = Punto { x: 0, y: 0 };
 
-// Rust captura todo el struct, no solo p.x
-let closure = || p.x += 1;
+// Captura &mut p.x, no &mut p
+let mut mover = || p.x += 1;
 
-// ❌ No puedes acceder a ningún campo
-// println!("{}", p.y);
+println!("{}", p.y);  // ✅ OK: p.y no está prestado
+mover();
+println!("{}", p.x);  // ✅ OK: el closure ya no se usa
 ```
 
-### Solución: Capturar Solo lo Necesario
+El campo capturado sí queda prestado mientras el closure siga en uso:
 
-```rust
+```rust,compile_fail
+struct Punto { x: i32, y: i32 }
+
 let mut p = Punto { x: 0, y: 0 };
+let mut mover = || p.x += 1;
 
-// Crear referencia antes
-let x_ref = &mut p.x;
-let closure = || *x_ref += 1;
-
-// O mover campos específicos
-let x = p.x;
-let closure = move || println!("{}", x);
-println!("{}", p.y);  // ✅ OK
+println!("{}", p.x);  // ❌ p.x está prestado como mutable
+mover();
 ```
 
 ---
@@ -311,6 +311,8 @@ println!("{}", p.y);  // ✅ OK
 ### Forzar Captura por Valor de Un Campo
 
 ```rust
+struct Config { timeout: u32, retries: u32 }
+
 let config = Config { timeout: 30, retries: 3 };
 
 // Captura solo timeout por valor

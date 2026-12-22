@@ -12,7 +12,7 @@ Implementa un contador que imprima cada segundo:
 
 ```rust
 /// Imprime un contador cada segundo durante `n` segundos.
-async fn contador_intervalo(n: u32) {
+async fn interval_counter(n: u32) {
     // Usar tokio::time::interval
     todo!()
 }
@@ -23,11 +23,11 @@ async fn contador_intervalo(n: u32) {
 Implementa una función que ejecute una operación con timeout y reintentos:
 
 ```rust
-/// Ejecuta `operacion` con timeout. Si falla, reintenta hasta `max_intentos`.
-async fn con_reintentos<T, F, Fut>(
-    max_intentos: u32,
+/// Ejecuta `operation` con timeout. Si falla, reintenta hasta `max_attempts`.
+async fn with_retries<T, F, Fut>(
+    max_attempts: u32,
     timeout_ms: u64,
-    operacion: F,
+    operation: F,
 ) -> Option<T>
 where
     F: Fn() -> Fut,
@@ -49,8 +49,8 @@ enum Event {
 }
 
 /// Espera múltiples fuentes de eventos y retorna el primero.
-async fn esperar_evento(
-    rx_usuario: &mut mpsc::Receiver<String>,
+async fn wait_for_event(
+    rx_user: &mut mpsc::Receiver<String>,
     rx_shutdown: &mut oneshot::Receiver<()>,
     timeout_ms: u64,
 ) -> Event {
@@ -64,7 +64,7 @@ Usa JoinSet para ejecutar y recolectar tareas dinámicamente:
 
 ```rust
 /// Ejecuta `urls` concurrentemente (simulado) y retorna los primeros `n` resultados.
-async fn fetch_primeros(urls: Vec<String>, n: usize) -> Vec<String> {
+async fn fetch_first(urls: Vec<String>, n: usize) -> Vec<String> {
     // Usar tokio::task::JoinSet
     todo!()
 }
@@ -80,7 +80,7 @@ cargo test
 
 | Criterio | Puntos |
 |----------|--------|
-| contador_intervalo funciona correctamente | 25 |
-| con_reintentos maneja timeouts y retries | 25 |
-| esperar_evento responde al primer evento | 25 |
-| fetch_primeros usa JoinSet correctamente | 25 |
+| interval_counter funciona correctamente | 25 |
+| with_retries maneja timeouts y retries | 25 |
+| wait_for_event responde al primer evento | 25 |
+| fetch_first usa JoinSet correctamente | 25 |

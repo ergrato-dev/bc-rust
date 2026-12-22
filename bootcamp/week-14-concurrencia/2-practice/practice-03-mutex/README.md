@@ -56,11 +56,11 @@ w.push(4);
 
 ### Ejercicio 1: Contador Concurrente
 
-Implementa `ContadorConcurrente` con:
+Implementa `ConcurrentCounter` con:
 
 ```rust
-impl ContadorConcurrente {
-    fn new(inicial: i32) -> Self
+impl ConcurrentCounter {
+    fn new(initial: i32) -> Self
     fn increment(&self)
     fn decrement(&self)
     fn get(&self) -> i32
@@ -69,10 +69,10 @@ impl ContadorConcurrente {
 
 ### Ejercicio 2: Cache Concurrente
 
-Implementa `CacheConcurrente<K, V>` usando RwLock:
+Implementa `ConcurrentCache<K, V>` usando RwLock:
 
 ```rust
-impl<K, V> CacheConcurrente<K, V> {
+impl<K, V> ConcurrentCache<K, V> {
     fn new() -> Self
     fn get(&self, key: &K) -> Option<V>
     fn set(&self, key: K, value: V)
@@ -82,16 +82,16 @@ impl<K, V> CacheConcurrente<K, V> {
 
 ### Ejercicio 3: Sistema Bancario
 
-Implementa `Banco` con transferencias atómicas:
+Implementa `Bank` con transferencias atómicas:
 
 ```rust
-impl Banco {
+impl Bank {
     fn new() -> Self
-    fn crear_cuenta(&self, nombre: &str, saldo: i32)
-    fn depositar(&self, nombre: &str, cantidad: i32) -> bool
-    fn retirar(&self, nombre: &str, cantidad: i32) -> bool
-    fn transferir(&self, desde: &str, hacia: &str, cantidad: i32) -> bool
-    fn saldo(&self, nombre: &str) -> Option<i32>
+    fn create_account(&self, name: &str, initial_balance: i32)
+    fn deposit(&self, name: &str, amount: i32) -> bool
+    fn withdraw(&self, name: &str, amount: i32) -> bool
+    fn transfer(&self, from: &str, to: &str, amount: i32) -> bool
+    fn balance(&self, name: &str) -> Option<i32>
 }
 ```
 
@@ -107,7 +107,7 @@ let b = mutex_b.lock(); // Deadlock!
 let a = mutex_a.lock();
 
 // BIEN: Un solo lock o siempre mismo orden
-let mut cuentas = self.cuentas.lock().unwrap();
+let mut accounts = self.accounts.lock().unwrap();
 // Operar sobre ambas cuentas con el mismo lock
 ```
 
@@ -123,9 +123,9 @@ cargo test -- --nocapture
 
 | Criterio | Puntos |
 |----------|--------|
-| ContadorConcurrente thread-safe | 25 |
-| CacheConcurrente con RwLock | 30 |
-| Banco con transferencias atómicas | 35 |
+| ConcurrentCounter thread-safe | 25 |
+| ConcurrentCache con RwLock | 30 |
+| Bank con transferencias atómicas | 35 |
 | Sin deadlocks | 10 |
 
 ## 🔗 Recursos

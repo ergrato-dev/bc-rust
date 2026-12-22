@@ -20,37 +20,23 @@
 
 Crea un closure que lea una variable sin modificarla.
 
-```rust
-let message = String::from("Hola");
-let print = || println!("{}", message);
-print();
-print();
-println!("{}", message); // Debe seguir disponible
-```
+Debe poder llamarse dos veces y `message` debe seguir disponible después.
 
 ### Ejercicio 2: Captura por Referencia Mutable (4 puntos)
 
 Crea un closure que modifique un buffer.
 
-```rust
-let mut buffer = String::new();
-let mut add = |s| buffer.push_str(s);
-add("Hola");
-add(" Mundo");
-```
+Al terminar, `buffer` debe contener `"Hola Mundo"`.
 
 ### Ejercicio 3: Captura con Move (3 puntos)
 
 Usa `move` para transferir ownership.
 
-```rust
-let data = vec![1, 2, 3];
-let sum = move || data.iter().sum();
-```
+El closure toma `data` y devuelve la suma de sus elementos.
 
 ### Ejercicio 4: Múltiples Capturas (3 puntos)
 
-Un closure que capture múltiples variables.
+Un closure que capture múltiples variables: incrementa `counter`, imprime `message` y devuelve `constant + counter`.
 
 ### Ejercicio 5: Move con Tipos Copy (2 puntos)
 

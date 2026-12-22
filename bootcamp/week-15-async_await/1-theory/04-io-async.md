@@ -20,7 +20,7 @@ tokio = { version = "1", features = ["fs", "io-util"] }
 
 ### Leer Archivos
 
-```rust
+```rust,no_run
 use tokio::fs;
 use tokio::io::AsyncReadExt;
 
@@ -45,7 +45,7 @@ async fn main() -> std::io::Result<()> {
 
 ### Escribir Archivos
 
-```rust
+```rust,no_run
 use tokio::fs;
 use tokio::io::AsyncWriteExt;
 
@@ -66,7 +66,7 @@ async fn main() -> std::io::Result<()> {
 
 ### Operaciones de Directorio
 
-```rust
+```rust,no_run
 use tokio::fs;
 
 #[tokio::main]
@@ -133,7 +133,7 @@ async fn copiar_archivo(origen: &str, destino: &str) -> io::Result<u64> {
 
 ### TCP Client
 
-```rust
+```rust,no_run
 use tokio::net::TcpStream;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -157,7 +157,7 @@ async fn main() -> std::io::Result<()> {
 
 ### TCP Server
 
-```rust
+```rust,no_run
 use tokio::net::TcpListener;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -224,7 +224,7 @@ async fn handle_connection(stream: TcpStream) {
 
 ## UDP
 
-```rust
+```rust,no_run
 use tokio::net::UdpSocket;
 
 #[tokio::main]
@@ -264,7 +264,7 @@ async fn cliente() -> std::io::Result<()> {
 
 ### Buffering para Mejor Rendimiento
 
-```rust
+```rust,no_run
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, BufWriter};
 use tokio::fs::File;
 
@@ -351,7 +351,7 @@ async fn leer_con_timeout() -> std::io::Result<Vec<u8>> {
 tokio-stream = "0.1"
 ```
 
-```rust
+```rust,ignore
 use tokio_stream::StreamExt;
 use tokio::fs;
 
@@ -372,7 +372,7 @@ async fn procesar_directorio() -> std::io::Result<()> {
 
 ## Ejemplo: Servidor de Chat Simple
 
-```rust
+```rust,no_run
 use tokio::net::{TcpListener, TcpStream};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::sync::broadcast;

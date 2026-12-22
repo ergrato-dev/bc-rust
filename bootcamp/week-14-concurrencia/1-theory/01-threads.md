@@ -114,7 +114,7 @@ fn main() {
 
 ### `thread::spawn`
 
-```rust
+```rust,ignore
 pub fn spawn<F, T>(f: F) -> JoinHandle<T>
 where
     F: FnOnce() -> T + Send + 'static,
@@ -128,7 +128,7 @@ Requisitos:
 
 ### `JoinHandle`
 
-```rust
+```rust,ignore
 let handle = thread::spawn(|| { /* ... */ });
 
 // Esperar y obtener resultado
@@ -206,11 +206,33 @@ fn main() {
 }
 ```
 
+### Threads con Scope
+
+`thread::scope` garantiza que sus threads terminan antes de devolver el control. Por eso pueden usar referencias locales, sin `Arc`, sin `move` y sin clonar:
+
+```rust
+use std::thread;
+
+fn main() {
+    let words = vec!["uno", "dos", "tres", "cuatro"];
+    let (left, right) = words.split_at(2);
+
+    // Letras totales, una mitad por thread
+    let letters = thread::scope(|s| {
+        let a = s.spawn(|| left.iter().map(|w| w.len()).sum::<usize>());
+        let b = s.spawn(|| right.iter().map(|w| w.len()).sum::<usize>());
+        a.join().unwrap() + b.join().unwrap()
+    });
+
+    println!("{} palabras, {} letras", words.len(), letters);
+}
+```
+
 ## ⚠️ Errores Comunes
 
 ### 1. No usar `move` cuando es necesario
 
-```rust
+```rust,ignore
 // ❌ Error: `data` borrowed in closure which may outlive function
 let data = String::from("hello");
 thread::spawn(|| println!("{}", data));
@@ -221,7 +243,7 @@ thread::spawn(move || println!("{}", data));
 
 ### 2. Olvidar `join()`
 
-```rust
+```rust,ignore
 fn main() {
     thread::spawn(|| {
         println!("Puede que no se imprima!");
@@ -240,13 +262,13 @@ fn main() {
 
 ### 3. Intentar compartir referencias
 
-```rust
+```rust,ignore
 // ❌ Error: referencias no cumplen 'static
 let data = vec![1, 2, 3];
 let reference = &data;
 thread::spawn(move || println!("{:?}", reference)); // Error!
 
-// ✅ Usar Arc para compartir
+// ✅ Usar Arc para compartir (o thread::scope, si no hace falta que sobreviva)
 use std::sync::Arc;
 let data = Arc::new(vec![1, 2, 3]);
 let data_clone = Arc::clone(&data);

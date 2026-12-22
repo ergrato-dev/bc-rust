@@ -63,7 +63,7 @@ fn main() {
 
 ### Anatomía del Lock
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    MUTEX LIFECYCLE                          │
 ├─────────────────────────────────────────────────────────────┤
@@ -118,6 +118,8 @@ match m.try_lock() {
 ### MutexGuard
 
 ```rust
+use std::sync::Mutex;
+
 let m = Mutex::new(vec![1, 2, 3]);
 
 {
@@ -224,7 +226,7 @@ fn main() {
 
 ### Ejemplo de Deadlock
 
-```rust
+```rust,no_run
 use std::sync::{Arc, Mutex};
 use std::thread;
 
@@ -255,12 +257,12 @@ fn main() {
 
 ### Prevención de Deadlocks
 
-```rust
+```rust,ignore
 // 1. Siempre adquirir locks en el mismo orden
 let _a = a.lock().unwrap();
 let _b = b.lock().unwrap();
 
-// 2. Usar try_lock con timeout
+// 2. Usar try_lock y reintentar sin retener otros locks
 use std::time::Duration;
 loop {
     if let Ok(guard) = mutex.try_lock() {
@@ -370,9 +372,12 @@ let m = Arc::new(Mutex::new(0));
 }
 
 // RwLock: múltiples lectores
-let rw = Arc::new(RwLock::new(vec![]));
-let r = rw.read().unwrap();   // Lectura
-let w = rw.write().unwrap();  // Escritura
+let rw = Arc::new(RwLock::new(vec![1]));
+{
+    let r = rw.read().unwrap(); // Lectura
+    println!("{:?}", *r);
+} // Sin este bloque, write() esperaría para siempre
+rw.write().unwrap().push(2);  // Escritura
 ```
 
 ## 📖 Siguiente

@@ -49,7 +49,7 @@ Al finalizar esta semana, serás capaz de:
 
 ## 🗺️ Mapa Conceptual
 
-```
+```text
                     LIFETIMES
                         │
         ┌───────────────┼───────────────┐

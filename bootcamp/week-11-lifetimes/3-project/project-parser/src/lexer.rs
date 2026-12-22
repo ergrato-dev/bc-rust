@@ -22,110 +22,52 @@ impl<'a> Lexer<'a> {
 
     /// Retorna el texto restante por procesar
     pub fn remaining(&self) -> &'a str {
-        &self.input[self.position..]
+        todo!("Slice del input desde position")
     }
 
     /// Retorna true si no hay más input
     pub fn is_at_end(&self) -> bool {
-        self.position >= self.input.len()
+        todo!("Compara position con la longitud")
     }
 
     /// Avanza la posición y retorna el caracter actual
     fn advance(&mut self) -> Option<char> {
-        let remaining = self.remaining();
-        let ch = remaining.chars().next()?;
-        self.position += ch.len_utf8();
-        Some(ch)
+        todo!("Avanza len_utf8() bytes, no 1")
     }
 
     /// Mira el caracter actual sin avanzar
     fn peek(&self) -> Option<char> {
-        self.remaining().chars().next()
+        todo!("Primer carácter de remaining()")
     }
 
     /// Produce el siguiente token
     pub fn next_token(&mut self) -> Token<'a> {
-        if self.is_at_end() {
-            return Token::Eof;
-        }
-
-        let start = self.position;
-        let ch = self.peek().unwrap();
-
-        if ch.is_whitespace() {
-            self.consume_whitespace();
-            return Token::Whitespace(&self.input[start..self.position]);
-        }
-
-        if ch.is_alphabetic() || ch == '_' {
-            self.consume_word();
-            return Token::Word(&self.input[start..self.position]);
-        }
-
-        if ch.is_ascii_digit() {
-            self.consume_number();
-            return Token::Number(&self.input[start..self.position]);
-        }
-
-        // Símbolo (un caracter)
-        self.advance();
-        Token::Symbol(&self.input[start..self.position])
+        todo!("Mira el carácter con peek() y delega en consume_*")
     }
 
     /// Consume espacios en blanco
     fn consume_whitespace(&mut self) {
-        while let Some(ch) = self.peek() {
-            if !ch.is_whitespace() {
-                break;
-            }
-            self.advance();
-        }
+        todo!("Avanza mientras haya espacios")
     }
 
     /// Consume una palabra (letras, dígitos, guiones bajos)
     fn consume_word(&mut self) {
-        while let Some(ch) = self.peek() {
-            if !ch.is_alphanumeric() && ch != '_' {
-                break;
-            }
-            self.advance();
-        }
+        todo!("Letras, dígitos y guion bajo")
     }
 
     /// Consume un número (dígitos y punto decimal)
     fn consume_number(&mut self) {
-        let mut has_dot = false;
-        while let Some(ch) = self.peek() {
-            if ch == '.' && !has_dot {
-                has_dot = true;
-                self.advance();
-            } else if ch.is_ascii_digit() {
-                self.advance();
-            } else {
-                break;
-            }
-        }
+        todo!("Dígitos con un solo punto decimal")
     }
 
     /// Tokeniza todo el input y retorna un vector de tokens
     pub fn tokenize_all(&mut self) -> Vec<Token<'a>> {
-        let mut tokens = Vec::new();
-        loop {
-            let token = self.next_token();
-            if matches!(token, Token::Eof) {
-                break;
-            }
-            tokens.push(token);
-        }
-        tokens
+        todo!("Llama a next_token() hasta Eof, sin incluirlo")
     }
 
     /// Tokeniza excluyendo espacios en blanco
     pub fn tokenize_no_whitespace(&mut self) -> Vec<Token<'a>> {
-        self.tokenize_all()
-            .into_iter()
-            .filter(|t| !matches!(t, Token::Whitespace(_)))
-            .collect()
+        todo!("Filtra los Token::Whitespace")
     }
 }
 

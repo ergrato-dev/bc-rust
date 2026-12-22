@@ -15,7 +15,7 @@
 
 En Rust, cada valor tiene un único propietario. Pero a veces necesitamos múltiples propietarios:
 
-```rust
+```rust,ignore
 // ❌ No compila: solo puede haber un owner
 let s = String::from("hello");
 let a = s;
@@ -31,7 +31,7 @@ let b = Rc::clone(&s);
 
 ### Cómo Funciona Rc
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    REFERENCE COUNTING                        │
 ├─────────────────────────────────────────────────────────────┤

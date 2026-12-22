@@ -10,38 +10,31 @@
 
 ### Ejercicio 1: Rc Básico
 
-Practica crear y clonar `Rc`:
+`share` devuelve `n` punteros al mismo vector. Al soltarlos, el contador vuelve a 1:
 
 ```rust
-let datos = Rc::new(vec![1, 2, 3]);
-let clone1 = Rc::clone(&datos);
-println!("Count: {}", Rc::strong_count(&datos));
+fn share(data: &Rc<Vec<i32>>, n: usize) -> Vec<Rc<Vec<i32>>>
 ```
 
 ### Ejercicio 2: Grafo con Nodos Compartidos
 
-Implementa un grafo donde múltiples nodos pueden apuntar al mismo nodo:
+Implementa `Node::new` y `Node::connect`. Varios nodos pueden apuntar al mismo destino:
 
 ```rust
-struct Nodo {
-    nombre: String,
-    conexiones: Vec<Rc<Nodo>>,
+struct Node {
+    name: String,
+    connections: Vec<Rc<Node>>,
 }
 ```
 
+`connect` devuelve `false` si el nodo de origen ya tiene más de un dueño: `Rc` no permite mutar datos compartidos. La práctica 03 resuelve ese caso con `RefCell`.
+
 ### Ejercicio 3: Arc en Multi-threading
 
-Usa `Arc` para compartir datos entre threads:
+`sum_in_threads` lanza varios threads que leen los mismos datos y devuelve el resultado de cada uno:
 
 ```rust
-let datos = Arc::new(vec![1, 2, 3]);
-
-for i in 0..3 {
-    let datos_clone = Arc::clone(&datos);
-    thread::spawn(move || {
-        // Usar datos_clone
-    });
-}
+fn sum_in_threads(data: &Arc<Vec<i32>>, threads: usize) -> Vec<i32>
 ```
 
 ## 🔧 Ejecución
@@ -56,11 +49,13 @@ cargo test -p practice-02-rc-arc
 
 ## ✅ Tests Esperados
 
-- `test_rc_clone_increments_count`: Clonar incrementa el contador
-- `test_rc_drop_decrements_count`: Drop decrementa el contador
+- `test_share_increments_count`: Clonar incrementa el contador y no copia los datos
+- `test_drop_decrements_count`: Drop decrementa el contador
+- `test_node_creation`: El nodo se crea sin conexiones
+- `test_shared_node`: Varios nodos comparten destino
+- `test_connect_keeps_previous_connections`: Conectar no borra lo anterior
+- `test_connect_rejects_shared_node`: No se muta un nodo compartido
 - `test_arc_across_threads`: Arc funciona entre threads
-- `test_nodo_creation`: Nodo se crea correctamente
-- `test_shared_nodo`: Múltiples nodos comparten referencia
 
 ## 💡 Pistas
 

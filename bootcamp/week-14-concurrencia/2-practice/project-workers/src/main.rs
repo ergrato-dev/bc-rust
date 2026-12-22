@@ -90,7 +90,7 @@ fn demo_statistics() {
 }
 
 // ============================================================================
-// IMPLEMENTACIÓN - COMPLETA LOS TODOs
+// IMPLEMENTACIÓN - COMPLETA LOS todo!()
 // ============================================================================
 
 /// Mensaje que se envía a los workers
@@ -126,43 +126,16 @@ impl ThreadPool {
     /// # Panics
     /// Panics si size es 0
     pub fn new(size: usize) -> Self {
-        assert!(size > 0, "El pool debe tener al menos 1 worker");
-
-        let (sender, receiver) = mpsc::channel();
-        let receiver = Arc::new(Mutex::new(receiver));
-
-        let mut workers = Vec::with_capacity(size);
-        for id in 0..size {
-            workers.push(Worker::new(id, Arc::clone(&receiver), None));
-        }
-
-        ThreadPool {
-            workers,
-            sender: Some(sender),
-            stats: None,
-            start_time: Instant::now(),
-        }
+        Self::build(size, None)
     }
 
     /// Crea un ThreadPool con tracking de estadísticas
     pub fn with_stats(size: usize) -> Self {
-        assert!(size > 0, "El pool debe tener al menos 1 worker");
+        Self::build(size, Some(Arc::default()))
+    }
 
-        let (sender, receiver) = mpsc::channel();
-        let receiver = Arc::new(Mutex::new(receiver));
-        let stats = Arc::new(Mutex::new(PoolStats::default()));
-
-        let mut workers = Vec::with_capacity(size);
-        for id in 0..size {
-            workers.push(Worker::new(id, Arc::clone(&receiver), Some(Arc::clone(&stats))));
-        }
-
-        ThreadPool {
-            workers,
-            sender: Some(sender),
-            stats: Some(stats),
-            start_time: Instant::now(),
-        }
+    fn build(size: usize, stats: Option<Arc<Mutex<PoolStats>>>) -> Self {
+        todo!("Panic si size es 0; un channel, su receiver en Arc<Mutex<_>> y size workers")
     }
 
     /// Ejecuta un job en el pool
@@ -170,17 +143,7 @@ impl ThreadPool {
     where
         F: FnOnce() + Send + 'static,
     {
-        let job = Box::new(f);
-
-        if let Some(ref sender) = self.sender {
-            // Incrementar pending si hay stats
-            if let Some(ref stats) = self.stats {
-                let mut s = stats.lock().unwrap();
-                s.jobs_pending += 1;
-            }
-
-            sender.send(Message::Job(job)).expect("Error enviando job");
-        }
+        todo!("Suma 1 a jobs_pending si hay stats y envía Message::Job")
     }
 
     /// Ejecuta un job y retorna un receiver para obtener el resultado
@@ -189,45 +152,17 @@ impl ThreadPool {
         F: FnOnce() -> T + Send + 'static,
         T: Send + 'static,
     {
-        let (tx, rx) = mpsc::channel();
-
-        self.execute(move || {
-            let result = f();
-            let _ = tx.send(result);
-        });
-
-        rx
+        todo!("Envuelve f en un job que manda su resultado por un channel nuevo")
     }
 
     /// Obtiene las estadísticas actuales
     pub fn stats(&self) -> PoolStats {
-        if let Some(ref stats) = self.stats {
-            let mut s = stats.lock().unwrap().clone();
-            s.total_time = self.start_time.elapsed();
-            s
-        } else {
-            PoolStats {
-                total_time: self.start_time.elapsed(),
-                ..Default::default()
-            }
-        }
+        todo!("Copia las estadísticas y calcula total_time con start_time")
     }
 
     /// Cierra el pool esperando a que terminen todos los jobs
     pub fn shutdown(mut self) {
-        // Enviar señal de terminación a todos los workers
-        if let Some(sender) = self.sender.take() {
-            for _ in &self.workers {
-                sender.send(Message::Terminate).expect("Error enviando Terminate");
-            }
-        }
-
-        // Esperar a que terminen todos los workers
-        for worker in self.workers.drain(..) {
-            if let Some(thread) = worker.thread {
-                thread.join().expect("Error en join de worker");
-            }
-        }
+        todo!("Un Terminate por worker y después join de todos")
     }
 
     /// Retorna el número de workers
@@ -249,37 +184,7 @@ impl Worker {
         receiver: Arc<Mutex<Receiver<Message>>>,
         stats: Option<Arc<Mutex<PoolStats>>>,
     ) -> Self {
-        let thread = thread::spawn(move || loop {
-            // Obtener mensaje (lock solo durante recv)
-            let message = {
-                let rx = receiver.lock().expect("Lock poisoned");
-                rx.recv()
-            };
-
-            match message {
-                Ok(Message::Job(job)) => {
-                    // Ejecutar el job
-                    job();
-
-                    // Actualizar estadísticas
-                    if let Some(ref stats) = stats {
-                        let mut s = stats.lock().unwrap();
-                        s.jobs_completed += 1;
-                        if s.jobs_pending > 0 {
-                            s.jobs_pending -= 1;
-                        }
-                    }
-                }
-                Ok(Message::Terminate) | Err(_) => {
-                    break;
-                }
-            }
-        });
-
-        Worker {
-            id,
-            thread: Some(thread),
-        }
+        todo!("Loop: lock solo durante recv(), ejecuta el job y actualiza stats")
     }
 }
 
@@ -397,6 +302,28 @@ mod tests {
         pool.shutdown();
 
         assert_eq!(stats.jobs_completed, 5);
+    }
+
+    #[test]
+    fn test_jobs_run_in_parallel() {
+        let pool = ThreadPool::new(2);
+        let barrier = Arc::new(std::sync::Barrier::new(2));
+
+        // Cada job espera al otro: con un solo worker activo no terminarían
+        let receivers: Vec<_> = (0..2)
+            .map(|_| {
+                let b = Arc::clone(&barrier);
+                pool.execute_with_result(move || {
+                    b.wait();
+                })
+            })
+            .collect();
+
+        for rx in receivers {
+            rx.recv_timeout(Duration::from_secs(2))
+                .expect("los jobs no corren en paralelo");
+        }
+        pool.shutdown();
     }
 
     #[test]

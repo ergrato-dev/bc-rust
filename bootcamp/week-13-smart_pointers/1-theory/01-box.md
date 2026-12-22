@@ -12,7 +12,7 @@
 
 ### Stack vs Heap
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    MEMORIA EN RUST                          │
 ├─────────────────────────────────────────────────────────────┤
@@ -66,7 +66,7 @@ fn main() {
 
 Sin Box, los tipos recursivos no compilan:
 
-```rust
+```rust,compile_fail
 // ❌ ERROR: tamaño infinito
 enum List {
     Cons(i32, List),  // List contiene List que contiene List...
@@ -74,7 +74,7 @@ enum List {
 }
 ```
 
-```
+```text
 error[E0072]: recursive type `List` has infinite size
  --> src/main.rs:1:1
   |
@@ -101,7 +101,7 @@ fn main() {
 }
 ```
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    LISTA ENLAZADA CON BOX                   │
 ├─────────────────────────────────────────────────────────────┤
@@ -264,7 +264,7 @@ fn main() {
 
 ### 1. Intentar Modificar Box Inmutable
 
-```rust
+```rust,ignore
 // ❌ Error
 let b = Box::new(5);
 *b = 10;  // cannot assign to `*b`, as `b` is not declared as mutable
@@ -276,7 +276,7 @@ let mut b = Box::new(5);
 
 ### 2. Box No Implementa Copy
 
-```rust
+```rust,ignore
 // ❌ Error
 let b1 = Box::new(5);
 let b2 = b1;

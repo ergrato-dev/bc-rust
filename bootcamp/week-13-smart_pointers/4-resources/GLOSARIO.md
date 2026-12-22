@@ -13,6 +13,8 @@ let b = Box::new(5); // 5 está en el heap
 Smart pointer que permite múltiples owners del mismo dato mediante conteo de referencias. Solo para uso single-threaded.
 
 ```rust
+use std::rc::Rc;
+
 let a = Rc::new(5);
 let b = Rc::clone(&a); // Incrementa el contador
 ```
@@ -21,6 +23,8 @@ let b = Rc::clone(&a); // Incrementa el contador
 Versión thread-safe de `Rc<T>`. Usa operaciones atómicas para el conteo de referencias.
 
 ```rust
+use std::sync::Arc;
+
 let a = Arc::new(5);
 let b = Arc::clone(&a); // Thread-safe
 ```
@@ -29,14 +33,18 @@ let b = Arc::clone(&a); // Thread-safe
 Proporciona interior mutability con verificación de borrowing en runtime.
 
 ```rust
+use std::cell::RefCell;
+
 let cell = RefCell::new(5);
 *cell.borrow_mut() = 10; // Borrow mutable en runtime
 ```
 
 ### Cell<T>
-Interior mutability para tipos `Copy`. No tiene borrowing, solo get/set.
+Interior mutability sin préstamos: copia (`get`, solo tipos `Copy`) o mueve (`set`, `take`, `replace`) el valor.
 
 ```rust
+use std::cell::Cell;
+
 let cell = Cell::new(5);
 cell.set(10);
 ```
@@ -45,9 +53,17 @@ cell.set(10);
 Referencia no-owning a datos manejados por `Rc<T>`. No incrementa el strong count.
 
 ```rust
+use std::rc::Rc;
+
+let rc = Rc::new(5);
 let weak = Rc::downgrade(&rc);
-if let Some(val) = weak.upgrade() { ... }
+if let Some(val) = weak.upgrade() {
+    println!("{val}");
+}
 ```
+
+### LazyLock<T> y OnceLock<T>
+Valores que se inicializan una sola vez y luego solo se leen, también en un `static`. `LazyLock` declara el cálculo junto al valor; `OnceLock` lo recibe más tarde con `set` o `get_or_init`.
 
 ### Interior Mutability
 Patrón que permite mutar datos incluso con referencias inmutables, moviendo la verificación al runtime.
@@ -82,6 +98,7 @@ Algoritmo de cache que elimina los elementos menos recientemente usados cuando s
 | `Box<T>` | ✅ | ❌ | Normal |
 | `Rc<T>` | ❌ | ✅ | Inmutable |
 | `Arc<T>` | ✅ | ✅ | Inmutable |
-| `Cell<T>` | ❌ | ❌ | Interior (Copy) |
+| `Cell<T>` | ❌ | ❌ | Interior (copia o mueve) |
 | `RefCell<T>` | ❌ | ❌ | Interior (runtime) |
 | `Mutex<T>` | ✅ | - | Interior (blocking) |
+| `LazyLock<T>` / `OnceLock<T>` | ✅ | - | Una sola escritura |

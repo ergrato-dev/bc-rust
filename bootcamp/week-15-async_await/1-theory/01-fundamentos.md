@@ -14,7 +14,7 @@
 
 La programación asíncrona permite que un programa **no se bloquee** mientras espera operaciones lentas (I/O de red, disco, etc.).
 
-```
+```text
 SÍNCRONO                      ASÍNCRONO
 ─────────                     ──────────
 Thread ────┐                  Thread ────┐
@@ -46,10 +46,10 @@ Thread ────┐                  Thread ────┐
 
 #### El Problema con Threads
 
-```rust
+```rust,ignore
 // 10,000 conexiones = 10,000 threads
-// Cada thread ~ 8KB de stack
-// Total: 80MB solo en stacks!
+// Cada thread reserva 2 MB de stack (valor por defecto en Rust)
+// Total: ~20 GB de memoria virtual solo en stacks
 
 for _ in 0..10_000 {
     std::thread::spawn(|| {
@@ -60,7 +60,7 @@ for _ in 0..10_000 {
 
 #### La Solución Async
 
-```rust
+```rust,ignore
 // 10,000 conexiones = 10,000 futures
 // Cada future ~ pocos bytes
 // Total: ~1MB
@@ -78,7 +78,7 @@ for _ in 0..10_000 {
 
 ### async y await
 
-```rust
+```rust,ignore
 // La palabra clave `async` convierte una función en un Future
 async fn fetch_data(url: &str) -> String {
     // .await suspende la ejecución hasta que el Future esté listo
@@ -91,7 +91,7 @@ async fn fetch_data(url: &str) -> String {
 
 Un **Future** representa un valor que estará disponible en el futuro.
 
-```rust
+```rust,ignore
 pub trait Future {
     type Output;
     
@@ -129,7 +129,7 @@ fn main() {
 
 El compilador transforma funciones async en **state machines**:
 
-```rust
+```rust,ignore
 // Lo que escribes:
 async fn ejemplo() -> i32 {
     let a = paso1().await;
@@ -176,7 +176,7 @@ impl Future for EjemploFuture {
 
 Cada `.await` es un **punto de suspensión** donde la ejecución puede pausarse:
 
-```rust
+```rust,ignore
 async fn proceso() {
     println!("Inicio");          // Ejecuta inmediatamente
     operacion1().await;          // ⏸️ Puede pausar aquí
@@ -194,7 +194,7 @@ async fn proceso() {
 
 El runtime es el **ejecutor** de futures. Rust no incluye uno por defecto.
 
-```
+```text
 ┌─────────────────────────────────────┐
 │            RUNTIME                   │
 │  ┌─────────────────────────────────┐│
@@ -262,7 +262,7 @@ async fn mi_funcion_async() -> i32 {
 
 ### Regla General
 
-```
+```text
 Si esperas I/O más del 50% del tiempo → Async
 Si calculas más del 50% del tiempo → Threads
 ```
@@ -299,7 +299,7 @@ async fn tarea_asincrona(nombre: &str, segundos: u64) -> String {
 ```
 
 **Output:**
-```
+```text
 Iniciando...
 Tarea 1: Iniciando
 Tarea 2: Iniciando
