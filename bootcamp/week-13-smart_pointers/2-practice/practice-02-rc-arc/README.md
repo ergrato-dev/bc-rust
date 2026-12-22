@@ -48,10 +48,10 @@ for i in 0..3 {
 
 ```bash
 # Ejecutar
-cargo run -p practica-02-rc-arc
+cargo run -p practice-02-rc-arc
 
 # Ejecutar tests
-cargo test -p practica-02-rc-arc
+cargo test -p practice-02-rc-arc
 ```
 
 ## ✅ Tests Esperados

@@ -65,10 +65,10 @@ impl Expr {
 
 ```bash
 # Ejecutar
-cargo run -p practica-01-box
+cargo run -p practice-01-box
 
 # Ejecutar tests
-cargo test -p practica-01-box
+cargo test -p practice-01-box
 ```
 
 ## ✅ Tests Esperados

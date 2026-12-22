@@ -30,16 +30,16 @@ Al finalizar esta semana, serás capaz de:
 
 | Ejercicio | Descripción | Dificultad |
 |-----------|-------------|------------|
-| [Práctica 01](2-practica/practica-01-enums-basicos/) | Enums simples y con datos | ⭐ |
-| [Práctica 02](2-practica/practica-02-match/) | Pattern matching exhaustivo | ⭐⭐ |
-| [Práctica 03](2-practica/practica-03-option/) | Trabajar con Option | ⭐⭐ |
-| [Práctica 04](2-practica/practica-04-patrones-avanzados/) | Guards, bindings, destructuring | ⭐⭐⭐ |
+| [Práctica 01](2-practica/practice-01-basic-enums/) | Enums simples y con datos | ⭐ |
+| [Práctica 02](2-practica/practice-02-pattern-matching/) | Pattern matching exhaustivo | ⭐⭐ |
+| [Práctica 03](2-practica/practice-03-option/) | Trabajar con Option | ⭐⭐ |
+| [Práctica 04](2-practica/practice-04-advanced-patterns/) | Guards, bindings, destructuring | ⭐⭐⭐ |
 
 ### 3. Proyecto Semanal
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [Máquina de Estados](3-proyecto/proyecto-maquina-estados/) | Sistema de pedidos con estados tipados |
+| [Máquina de Estados](3-proyecto/project-state-machine/) | Sistema de pedidos con estados tipados |
 
 ### 4. Recursos
 
@@ -124,4 +124,4 @@ match direccion {
 
 | ← Anterior | Inicio | Siguiente → |
 |------------|--------|-------------|
-| [Semana 04: Ownership](../semana-04/README.md) | [Bootcamp](../README.md) | [Semana 06: Error Handling](../semana-06/README.md) |
+| [Semana 04: Structs](../week-04-structs_y_metodos/README.md) | [Bootcamp](../README.md) | [Semana 06: Error Handling](../semana-06/README.md) |

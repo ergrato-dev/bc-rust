@@ -32,7 +32,7 @@ En `project-macro-toolkit-derive/src/lib.rs`, función `impl_log_call_toolkit`:
 
 ```rust
 fn impl_log_call_toolkit(func: ItemFn) -> TokenStream2 {
-    let nombre_str = func.sig.ident.to_string();
+    let name_str = func.sig.ident.to_string();
     let bloque     = &func.block;
     let attrs      = &func.attrs;
     let vis        = &func.vis;
@@ -40,9 +40,9 @@ fn impl_log_call_toolkit(func: ItemFn) -> TokenStream2 {
 
     quote! {
         #(#attrs)* #vis #sig {
-            println!("[TOOLKIT] → {}()", #nombre_str);
+            println!("[TOOLKIT] → {}()", #name_str);
             let __result = #bloque;
-            println!("[TOOLKIT] ← {}() retornó {:?}", #nombre_str, __result);
+            println!("[TOOLKIT] ← {}() retornó {:?}", #name_str, __result);
             __result
         }
     }
@@ -55,14 +55,14 @@ En `project-macro-toolkit-derive/src/lib.rs`, función `impl_builder`:
 
 ```rust
 fn impl_builder(ast: &DeriveInput) -> TokenStream2 {
-    let nombre = &ast.ident;
-    let builder_nombre = format_ident!("{}Builder", nombre);
+    let name = &ast.ident;
+    let builder_name = format_ident!("{}Builder", name);
     // (extraer fields como en el código existente)
 
     let builder_fields: Vec<_> = fields.iter().map(|f| {
         let campo = &f.ident;
-        let tipo  = &f.ty;
-        quote! { #campo: Option<#tipo> }
+        let ty  = &f.ty;
+        quote! { #campo: Option<#ty> }
     }).collect();
 
     let builder_defaults: Vec<_> = fields.iter().map(|f| {
@@ -72,9 +72,9 @@ fn impl_builder(ast: &DeriveInput) -> TokenStream2 {
 
     let setters: Vec<_> = fields.iter().map(|f| {
         let campo = &f.ident;
-        let tipo  = &f.ty;
+        let ty  = &f.ty;
         quote! {
-            pub fn #campo(mut self, val: #tipo) -> Self {
+            pub fn #campo(mut self, val: #ty) -> Self {
                 self.#campo = Some(val);
                 self
             }
@@ -91,17 +91,17 @@ fn impl_builder(ast: &DeriveInput) -> TokenStream2 {
     quote! {
         #ast  // mantener el struct original
 
-        pub struct #builder_nombre {
+        pub struct #builder_name {
             #(#builder_fields),*
         }
 
-        impl #builder_nombre {
+        impl #builder_name {
             pub fn new() -> Self {
                 Self { #(#builder_defaults),* }
             }
             #(#setters)*
-            pub fn build(self) -> Result<#nombre, String> {
-                Ok(#nombre { #(#build_assigns),* })
+            pub fn build(self) -> Result<#name, String> {
+                Ok(#name { #(#build_assigns),* })
             }
         }
     }

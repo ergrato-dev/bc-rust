@@ -20,13 +20,13 @@ practica-02-integration/
 +-- tests/
     +-- common/
     |   +-- mod.rs
-    +-- usuarios_test.rs
+    +-- users_test.rs
 ```
 
 ## Ejecutar
 
 ```bash
 cargo test
-cargo test --test usuarios_test
+cargo test --test users_test
 cargo test --lib
 ```

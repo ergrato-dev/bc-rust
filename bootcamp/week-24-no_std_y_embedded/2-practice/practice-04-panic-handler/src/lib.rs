@@ -26,7 +26,7 @@ pub type EmbResult<T> = Result<T, ErrorCode>;
 
 /// Registrador de eventos sin heap (capacidad máxima 8 eventos).
 pub struct EventLog {
-    eventos: [Option<ErrorCode>; 8],
+    events: [Option<ErrorCode>; 8],
     count: usize,
 }
 
@@ -34,17 +34,17 @@ impl EventLog {
     /// Crea un registro vacío.
     pub const fn new() -> Self {
         EventLog {
-            eventos: [None; 8],
+            events: [None; 8],
             count: 0,
         }
     }
 
     /// Registra un evento. Retorna `Err(BufferFull)` si está lleno.
-    pub fn registrar(&mut self, code: ErrorCode) -> EmbResult<()> {
+    pub fn record(&mut self, code: ErrorCode) -> EmbResult<()> {
         if self.count >= 8 {
             return Err(ErrorCode::BufferFull);
         }
-        self.eventos[self.count] = Some(code);
+        self.events[self.count] = Some(code);
         self.count += 1;
         Ok(())
     }
@@ -60,11 +60,11 @@ impl EventLog {
     }
 
     /// Retorna el último evento registrado.
-    pub fn ultimo(&self) -> Option<ErrorCode> {
+    pub fn last(&self) -> Option<ErrorCode> {
         if self.count == 0 {
             return None;
         }
-        self.eventos[self.count - 1]
+        self.events[self.count - 1]
     }
 }
 
@@ -88,20 +88,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn event_log_registra() {
+    fn event_log_records() {
         let mut log = EventLog::new();
-        assert!(log.registrar(ErrorCode::Ok).is_ok());
-        assert!(log.registrar(ErrorCode::Timeout).is_ok());
+        assert!(log.record(ErrorCode::Ok).is_ok());
+        assert!(log.record(ErrorCode::Timeout).is_ok());
         assert_eq!(log.len(), 2);
-        assert_eq!(log.ultimo(), Some(ErrorCode::Timeout));
+        assert_eq!(log.last(), Some(ErrorCode::Timeout));
     }
 
     #[test]
-    fn event_log_lleno() {
+    fn event_log_full() {
         let mut log = EventLog::new();
         for _ in 0..8 {
-            log.registrar(ErrorCode::Ok).unwrap();
+            log.record(ErrorCode::Ok).unwrap();
         }
-        assert_eq!(log.registrar(ErrorCode::HardwareFault), Err(ErrorCode::BufferFull));
+        assert_eq!(log.record(ErrorCode::HardwareFault), Err(ErrorCode::BufferFull));
     }
 }

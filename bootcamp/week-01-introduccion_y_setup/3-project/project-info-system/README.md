@@ -60,7 +60,7 @@ Al completar este proyecto, habrás practicado:
 ## 🏗️ Estructura del Proyecto
 
 ```
-proyecto-info-system/
+project-info-system/
 ├── Cargo.toml
 ├── src/
 │   └── main.rs
@@ -74,8 +74,8 @@ proyecto-info-system/
 ### Paso 1: Crear el proyecto
 
 ```bash
-cargo new proyecto-info-system
-cd proyecto-info-system
+cargo new project-info-system
+cd project-info-system
 ```
 
 ### Paso 2: Planificar las funciones

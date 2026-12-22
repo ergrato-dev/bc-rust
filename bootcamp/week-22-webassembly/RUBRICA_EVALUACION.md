@@ -51,7 +51,7 @@
 
 ## 🏗️ Evaluación de Producto (30 pts)
 
-### Proyecto: `project-calculadora-wasm` (30 pts)
+### Proyecto: `project-wasm-calculator` (30 pts)
 
 | Criterio | Puntos |
 |----------|--------|

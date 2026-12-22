@@ -1,0 +1,11 @@
+[package]
+name    = "practice-01-criterion-basic"
+version = "0.1.0"
+edition = "2024"
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name    = "fibonacci_bench"
+harness = false

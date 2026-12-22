@@ -1,25 +1,25 @@
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use practice_04_simd_intro::{dot_product, suma_escalar, suma_iteradores};
+use practice_04_simd_intro::{dot_product, scalar_sum, iterator_sum};
 
-fn generar_f32(n: usize) -> Vec<f32> {
+fn generate_f32(n: usize) -> Vec<f32> {
     (0..n).map(|i| (i as f32) * 0.001).collect()
 }
 
-fn bench_suma(c: &mut Criterion) {
+fn bench_sum(c: &mut Criterion) {
     let n = 10_000;
-    let a = generar_f32(n);
-    let b = generar_f32(n);
+    let a = generate_f32(n);
+    let b = generate_f32(n);
 
     let mut group = c.benchmark_group("suma_vectores");
 
     group.bench_function("escalar", |bench| {
         let mut out = vec![0.0f32; n];
-        bench.iter(|| suma_escalar(black_box(&a), black_box(&b), &mut out));
+        bench.iter(|| scalar_sum(black_box(&a), black_box(&b), &mut out));
     });
 
     group.bench_function("iteradores", |bench| {
         let mut out = vec![0.0f32; n];
-        bench.iter(|| suma_iteradores(black_box(&a), black_box(&b), &mut out));
+        bench.iter(|| iterator_sum(black_box(&a), black_box(&b), &mut out));
     });
 
     group.finish();
@@ -31,5 +31,5 @@ fn bench_suma(c: &mut Criterion) {
     dot_group.finish();
 }
 
-criterion_group!(benches, bench_suma);
+criterion_group!(benches, bench_sum);
 criterion_main!(benches);

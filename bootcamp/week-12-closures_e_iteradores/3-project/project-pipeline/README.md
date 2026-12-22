@@ -13,14 +13,14 @@ Implementa un sistema de **pipeline configurable** que procese datos usando clos
 
 ### Parte 1: Pipeline de Números (8 puntos)
 
-Implementa `procesar_numeros` que:
+Implementa `process_numbers` que:
 1. Filtre números pares
 2. Multiplique cada uno por 2
 3. Sume 10 a cada resultado
 
 ```rust
-fn procesar_numeros(numeros: &[i32]) -> Vec<i32> {
-    numeros.iter()
+fn process_numbers(numbers: &[i32]) -> Vec<i32> {
+    numbers.iter()
         .filter(...)
         .map(...)
         .map(...)
@@ -30,48 +30,48 @@ fn procesar_numeros(numeros: &[i32]) -> Vec<i32> {
 
 ### Parte 2: Pipeline de Strings (8 puntos)
 
-Implementa `limpiar_textos` que:
+Implementa `clean_texts` que:
 1. Aplique `trim()` a cada string
 2. Filtre strings vacíos
 3. Convierta a minúsculas
 4. Ordene por longitud
 
 ```rust
-fn limpiar_textos(textos: &[&str]) -> Vec<String>
+fn clean_texts(texts: &[&str]) -> Vec<String>
 ```
 
 ### Parte 3: Estadísticas (7 puntos)
 
-Implementa `calcular_estadisticas` usando iteradores:
+Implementa `compute_statistics` usando iteradores:
 
 ```rust
-struct Estadisticas {
-    cantidad: usize,
-    suma: i32,
-    promedio: f64,
-    minimo: i32,
-    maximo: i32,
+struct Statistics {
+    count: usize,
+    sum: i32,
+    average: f64,
+    min: i32,
+    max: i32,
 }
 
-fn calcular_estadisticas(datos: &[i32]) -> Option<Estadisticas>
+fn compute_statistics(data: &[i32]) -> Option<Statistics>
 ```
 
 ### Parte 4: Pipeline Configurable (7 puntos)
 
 Implementa una estructura `Pipeline<T>` que:
 - Almacene etapas como `Vec<Box<dyn Fn(T) -> T>>`
-- Permita añadir etapas con `agregar_etapa`
-- Ejecute el pipeline con `ejecutar`
+- Permita añadir etapas con `add_stage`
+- Ejecute el pipeline con `execute`
 
 ```rust
 struct Pipeline<T> {
-    etapas: Vec<Box<dyn Fn(T) -> T>>,
+    stages: Vec<Box<dyn Fn(T) -> T>>,
 }
 
 impl<T: Copy> Pipeline<T> {
     fn new() -> Self { ... }
-    fn agregar_etapa(&mut self, etapa: Box<dyn Fn(T) -> T>) -> &mut Self { ... }
-    fn ejecutar(&self, datos: &[T]) -> Vec<T> { ... }
+    fn add_stage(&mut self, stage: Box<dyn Fn(T) -> T>) -> &mut Self { ... }
+    fn execute(&self, data: &[T]) -> Vec<T> { ... }
 }
 ```
 

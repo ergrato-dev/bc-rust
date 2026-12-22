@@ -53,9 +53,9 @@ cargo test -p practice-03-custom-derive
 
 - [ ] Compila sin warnings
 - [ ] `cargo test -p practice-03-custom-derive` — todos los tests pasan
-- [ ] `Usuario { nombre: "Ana", edad: 30, activo: true }` para campos nombrados
-- [ ] `Punto { 0: 3.14, 1: 2.71 }` para campos posicionales
-- [ ] `Marcador` para struct unit (sin campos)
+- [ ] `User { name: "Ana", age: 30, active: true }` para campos nombrados
+- [ ] `Point { 0: 3.14, 1: 2.71 }` para campos posicionales
+- [ ] `Marker` para struct unit (sin campos)
 - [ ] `derive(Describe)` no interfiere con otros derives (`Debug`, `Clone`)
 
 ## 💡 Pistas
@@ -63,7 +63,7 @@ cargo test -p practice-03-custom-derive
 <details>
 <summary>Pista — Cómo acceder a un campo por índice en quote!</summary>
 
-Para campos posicionales (`struct Punto(f64, f64)`), acceder a `self.0` y `self.1` requiere un `syn::Index`, no un `usize` directo:
+Para campos posicionales (`struct Point(f64, f64)`), acceder a `self.0` y `self.1` requiere un `syn::Index`, no un `usize` directo:
 
 ```rust
 let idx = syn::Index::from(0usize);

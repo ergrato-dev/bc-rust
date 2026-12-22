@@ -92,12 +92,12 @@ semana-09/
 │   ├── 04-traits-estandar.md
 │   └── 05-trait-bounds.md
 ├── 2-practica/
-│   ├── practica-01-definir-traits/
-│   ├── practica-02-implementar-traits/
-│   ├── practica-03-traits-derivables/
-│   └── practica-04-trait-bounds/
+│   ├── practice-01-define-traits/
+│   ├── practice-02-implement-traits/
+│   ├── practice-03-derivable-traits/
+│   └── practice-04-trait-bounds/
 ├── 3-proyecto/
-│   └── proyecto-formas/
+│   └── project-shapes/
 ├── 4-recursos/
 │   ├── ebook-free.md
 │   ├── videografia.md

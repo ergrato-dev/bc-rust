@@ -37,8 +37,8 @@ Este bootcamp está diseñado para llevar a los estudiantes desde los fundamento
 | ------ | ------------------------------------------ | ----- | -------- |
 | **1**  | [Setup y Hello World](bootcamp/week-01-introduccion_y_setup)    | 🟢    | 4 horas  |
 | **2**  | [Variables y Tipos](bootcamp/week-02-variables_y_tipos_de_datos)      | 🟢    | 4 horas  |
-| **3**  | [Structs y Métodos](bootcamp/week-03-structs_y_metodos)  | 🟡    | 4 horas  |
-| **4**  | [Ownership y Borrowing](bootcamp/week-04-ownership_y_borrowing)       | 🟢    | 4 horas  |
+| **3**  | [Ownership y Borrowing](bootcamp/week-03-ownership_y_borrowing)       | 🟢    | 4 horas  |
+| **4**  | [Structs y Métodos](bootcamp/week-04-structs_y_metodos)  | 🟡    | 4 horas  |
 | **5**  | [Enums y Pattern Matching](bootcamp/week-05-enums_y_pattern_matching) | 🟡  | 4 horas  |
 | **6**  | [Error Handling](bootcamp/week-06-manejo_de_errores)         | 🟡    | 4 horas  |
 | **7**  | [Módulos y Crates](bootcamp/week-07-modulos_y_crates)       | 🟢    | 4 horas  |

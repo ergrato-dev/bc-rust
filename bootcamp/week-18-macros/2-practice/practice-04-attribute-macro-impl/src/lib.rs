@@ -4,18 +4,18 @@
 // con trazas de entrada y salida:
 //
 //   #[log_call]
-//   fn suma(a: i32, b: i32) -> i32 { a + b }
+//   fn sum(a: i32, b: i32) -> i32 { a + b }
 //
 // Se transforma en:
 //
-//   fn suma(a: i32, b: i32) -> i32 {
-//       println!("[LOG] → suma()");
+//   fn sum(a: i32, b: i32) -> i32 {
+//       println!("[LOG] → sum()");
 //       let __result = { a + b };
-//       println!("[LOG] ← suma() = {:?}", __result);
+//       println!("[LOG] ← sum() = {:?}", __result);
 //       __result
 //   }
 //
-// También implementa `#[rename(nuevo_nombre)]` que cambia el identificador
+// También implementa `#[rename(new_name)]` que cambia el identificador
 // de la función manteniendo el resto sin cambios.
 
 use proc_macro::TokenStream;
@@ -37,9 +37,9 @@ use syn::{parse_macro_input, ItemFn, LitStr};
 /// 5. Generar con `quote!`:
 ///    ```
 ///    #(#attrs)* #vis #sig {
-///        println!("[LOG] → {}()", #nombre_str);
-///        let __result = #bloque;
-///        println!("[LOG] ← {}() = {:?}", #nombre_str, __result);
+///        println!("[LOG] → {}()", #name_str);
+///        let __result = #block;
+///        println!("[LOG] ← {}() = {:?}", #name_str, __result);
 ///        __result
 ///    }
 ///    ```
@@ -55,33 +55,33 @@ fn impl_log_call(func: ItemFn) -> TokenStream2 {
     todo!("implementar #[log_call]")
 }
 
-// ── #[rename(nuevo_nombre)] ───────────────────────────────────────────────────
+// ── #[rename(new_name)] ───────────────────────────────────────────────────
 
 /// Renombra la función al identificador dado en el atributo.
 ///
 /// Ejemplo:
-///   `#[rename(calcular)]`
-///   `fn suma(a: i32, b: i32) -> i32 { a + b }`
+///   `#[rename(calculate)]`
+///   `fn sum(a: i32, b: i32) -> i32 { a + b }`
 ///
-/// Genera: `fn calcular(a: i32, b: i32) -> i32 { a + b }`
+/// Genera: `fn calculate(a: i32, b: i32) -> i32 { a + b }`
 ///
 /// # Pasos a implementar:
 ///
 /// 1. Parsear `attr` como `LitStr` para obtener el nuevo nombre.
-/// 2. Crear el nuevo ident: `syn::Ident::new(&nuevo_nombre, func.sig.ident.span())`.
+/// 2. Crear el nuevo ident: `syn::Ident::new(&new_name, func.sig.ident.span())`.
 /// 3. Parsear `item` como `ItemFn`.
 /// 4. Reemplazar `func.sig.ident` con el nuevo ident.
 /// 5. Retornar `quote! { #func }`.
 #[proc_macro_attribute]
 pub fn rename(attr: TokenStream, item: TokenStream) -> TokenStream {
-    let nuevo_nombre = parse_macro_input!(attr as LitStr).value();
+    let new_name = parse_macro_input!(attr as LitStr).value();
     let mut func = parse_macro_input!(item as ItemFn);
-    impl_rename(&nuevo_nombre, &mut func).into()
+    impl_rename(&new_name, &mut func).into()
 }
 
-fn impl_rename(nuevo_nombre: &str, func: &mut ItemFn) -> TokenStream2 {
+fn impl_rename(new_name: &str, func: &mut ItemFn) -> TokenStream2 {
     // TODO: implementar según los pasos del docstring
-    let _ = nuevo_nombre;
+    let _ = new_name;
     let _ = func;
     todo!("implementar #[rename]")
 }

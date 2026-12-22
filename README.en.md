@@ -37,8 +37,8 @@ This bootcamp is designed to take students from Rust fundamentals to advanced co
 | ------ | -------------------------------------------- | ----- | -------- |
 | **1**  | [Setup & Hello World](bootcamp/week-01-introduccion_y_setup)      | 🟢    | 4 hours  |
 | **2**  | [Variables & Types](bootcamp/week-02-variables_y_tipos_de_datos)        | 🟢    | 4 hours  |
-| **3**  | [Structs & Methods](bootcamp/week-03-structs_y_metodos)    | 🟡    | 4 hours  |
-| **4**  | [Ownership & Borrowing](bootcamp/week-04-ownership_y_borrowing)        | 🟢    | 4 hours  |
+| **3**  | [Ownership & Borrowing](bootcamp/week-03-ownership_y_borrowing)        | 🟢    | 4 hours  |
+| **4**  | [Structs & Methods](bootcamp/week-04-structs_y_metodos)    | 🟡    | 4 hours  |
 | **5**  | [Enums & Pattern Matching](bootcamp/week-05-enums_y_pattern_matching) | 🟡    | 4 hours  |
 | **6**  | [Error Handling](bootcamp/week-06-manejo_de_errores)           | 🟡    | 4 hours  |
 | **7**  | [Modules & Crates](bootcamp/week-07-modulos_y_crates)         | 🟢    | 4 hours  |

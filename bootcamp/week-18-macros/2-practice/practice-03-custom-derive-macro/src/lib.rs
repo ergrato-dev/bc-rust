@@ -37,11 +37,11 @@ pub fn describe_derive(input: TokenStream) -> TokenStream {
 ///      generar `format!("0: {:?}", self.0)` etc.
 ///    - `Data::Struct` con `Fields::Unit`: retornar solo el nombre.
 ///    - Cualquier otro caso: emitir error con `syn::Error::new_spanned`.
-/// 3. Generar con `quote!` el bloque `impl Describe for #nombre { ... }`.
+/// 3. Generar con `quote!` el bloque `impl Describe for #name { ... }`.
 fn impl_describe(ast: &DeriveInput) -> TokenStream2 {
-    let nombre = &ast.ident;
+    let name = &ast.ident;
 
-    let campos_expr: TokenStream2 = match &ast.data {
+    let fields_expr: TokenStream2 = match &ast.data {
         Data::Struct(data_struct) => match &data_struct.fields {
             Fields::Named(fields) => {
                 // TODO: iterar fields.named y generar expresiones de formato
@@ -70,26 +70,26 @@ fn impl_describe(ast: &DeriveInput) -> TokenStream2 {
 
         _ => {
             return syn::Error::new_spanned(
-                nombre,
+                name,
                 "#[derive(Describe)] solo puede aplicarse a structs",
             )
             .to_compile_error();
         }
     };
 
-    let nombre_str = nombre.to_string();
+    let name_str = name.to_string();
 
     // TODO: completar el quote! con la lógica de formato condicional
-    // Si campos_expr produce cadena vacía → solo "#nombre_str"
-    // Si no → "#nombre_str { <campos> }"
+    // Si fields_expr produce cadena vacía → solo "#name_str"
+    // Si no → "#name_str { <campos> }"
     quote! {
-        impl Describe for #nombre {
+        impl Describe for #name {
             fn describe(&self) -> String {
-                let campos = #campos_expr;
-                if campos.is_empty() {
-                    #nombre_str.to_string()
+                let fields = #fields_expr;
+                if fields.is_empty() {
+                    #name_str.to_string()
                 } else {
-                    format!("{} {{ {} }}", #nombre_str, campos)
+                    format!("{} {{ {} }}", #name_str, fields)
                 }
             }
         }

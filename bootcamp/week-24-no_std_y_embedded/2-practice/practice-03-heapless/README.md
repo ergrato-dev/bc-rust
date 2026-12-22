@@ -13,5 +13,5 @@ cargo test
 
 - [ ] `BufferTemperatura` con capacidad máxima de 16 lecturas
 - [ ] Operaciones: promedio, mínimo, máximo
-- [ ] `agregar` retorna `Err` cuando el buffer está lleno
+- [ ] `add` retorna `Err` cuando el buffer está lleno
 - [ ] `cargo test` pasa

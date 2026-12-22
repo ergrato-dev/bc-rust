@@ -1,7 +1,0 @@
-[package]
-name    = "practice-01-c-desde-rust"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-libc.workspace = true

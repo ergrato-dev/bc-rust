@@ -1,0 +1,4 @@
+[package]
+name    = "practice-02-macro-rules-advanced"
+version = "0.1.0"
+edition = "2024"

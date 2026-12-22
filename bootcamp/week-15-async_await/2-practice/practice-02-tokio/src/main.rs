@@ -58,28 +58,28 @@ where
 
 /// Tipos de eventos posibles.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Evento {
+pub enum Event {
     Timer,
-    Usuario(String),
+    User(String),
     Shutdown,
 }
 
 /// Espera el primer evento de múltiples fuentes.
 ///
-/// - Si llega un mensaje del usuario, retorna Evento::Usuario
-/// - Si llega la señal de shutdown, retorna Evento::Shutdown
-/// - Si expira el timeout, retorna Evento::Timer
+/// - Si llega un mensaje del usuario, retorna Event::User
+/// - Si llega la señal de shutdown, retorna Event::Shutdown
+/// - Si expira el timeout, retorna Event::Timer
 pub async fn wait_for_event(
     rx_user: &mut mpsc::Receiver<String>,
     rx_shutdown: &mut oneshot::Receiver<()>,
     timeout_ms: u64,
-) -> Evento {
+) -> Event {
     // TODO: Implementar usando tokio::select!
     // Pista:
     // tokio::select! {
-    //     Some(msg) = rx_user.recv() => Evento::Usuario(msg),
-    //     _ = rx_shutdown => Evento::Shutdown,
-    //     _ = sleep(Duration::from_millis(timeout_ms)) => Evento::Timer,
+    //     Some(msg) = rx_user.recv() => Event::User(msg),
+    //     _ = rx_shutdown => Event::Shutdown,
+    //     _ = sleep(Duration::from_millis(timeout_ms)) => Event::Timer,
     // }
     todo!("Implementar wait_for_event")
 }
@@ -229,7 +229,7 @@ mod tests {
         tx.send("Test".to_string()).await.unwrap();
 
         let event = wait_for_event(&mut rx, &mut rx_shutdown, 1000).await;
-        assert_eq!(event, Evento::Usuario("Test".to_string()));
+        assert_eq!(event, Event::User("Test".to_string()));
     }
 
     #[tokio::test]
@@ -240,7 +240,7 @@ mod tests {
         tx_shutdown.send(()).unwrap();
 
         let event = wait_for_event(&mut rx, &mut rx_shutdown, 1000).await;
-        assert_eq!(event, Evento::Shutdown);
+        assert_eq!(event, Event::Shutdown);
     }
 
     #[tokio::test]
@@ -249,7 +249,7 @@ mod tests {
         let (_tx_shutdown, mut rx_shutdown) = oneshot::channel::<()>();
 
         let event = wait_for_event(&mut rx, &mut rx_shutdown, 50).await;
-        assert_eq!(event, Evento::Timer);
+        assert_eq!(event, Event::Timer);
     }
 
     #[tokio::test]

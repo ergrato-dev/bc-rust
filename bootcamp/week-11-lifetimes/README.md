@@ -36,16 +36,16 @@ Al finalizar esta semana, serás capaz de:
 
 | Ejercicio | Tema | Dificultad |
 |-----------|------|------------|
-| [practica-01](2-practica/practica-01-lifetimes-basicos/) | Lifetimes básicos en funciones | ⭐⭐ |
-| [practica-02](2-practica/practica-02-lifetimes-structs/) | Structs con referencias | ⭐⭐⭐ |
-| [practica-03](2-practica/practica-03-elision/) | Reglas de elision | ⭐⭐ |
-| [practica-04](2-practica/practica-04-lifetimes-avanzados/) | Patrones avanzados | ⭐⭐⭐⭐ |
+| [practica-01](2-practica/practice-01-lifetimes-basic/) | Lifetimes básicos en funciones | ⭐⭐ |
+| [practica-02](2-practica/practice-02-lifetimes-structs/) | Structs con referencias | ⭐⭐⭐ |
+| [practica-03](2-practica/practice-03-elision/) | Reglas de elision | ⭐⭐ |
+| [practica-04](2-practica/practice-04-lifetimes-advanced/) | Patrones avanzados | ⭐⭐⭐⭐ |
 
 ### Proyecto (30 min)
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [proyecto-parser](3-proyecto/proyecto-parser/) | Parser de texto con referencias eficientes |
+| [project-parser](3-proyecto/project-parser/) | Parser de texto con referencias eficientes |
 
 ## 🗺️ Mapa Conceptual
 

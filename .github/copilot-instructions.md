@@ -536,7 +536,7 @@ git commit -m "week-25: capstone RIIR - opción A PyO3 scaffolding"
 **Fase base (ya estructuradas)**
 1. ✅ Semana 01 - Setup
 2. ✅ Semana 02 - Variables
-3. ✅ Semana 03 - Structs
+3. ✅ Semana 03 - Ownership y Borrowing
 4. ✅ Semanas 04-17
 
 **Fases de expansión**

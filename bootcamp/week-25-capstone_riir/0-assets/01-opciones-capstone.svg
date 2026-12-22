@@ -32,8 +32,8 @@
   <text x="34"  y="156" class="small">maturin develop  →  maturin build --release</text>
 
   <text x="34"  y="176" class="small" fill="#d4d4d4" font-weight="bold">Salida:</text>
-  <text x="34"  y="192" class="code">capstone_opcion_a.cpython-312-x86_64.so</text>
-  <text x="34"  y="208" class="comment">// from capstone_opcion_a import tokenizar, evaluar</text>
+  <text x="34"  y="192" class="code">capstone_option_a.cpython-312-x86_64.so</text>
+  <text x="34"  y="208" class="comment">// from capstone_option_a import tokenizar, evaluar</text>
 
   <text x="34"  y="228" class="small" fill="#d4d4d4" font-weight="bold">Ideal si:</text>
   <text x="34"  y="244" class="small">• Quieres ver el impacto directo en performance Python</text>

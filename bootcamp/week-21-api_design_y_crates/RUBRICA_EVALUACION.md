@@ -64,7 +64,7 @@ User::builder().name("Ana").age(25).email("ana@e.com").build()?
 
 ## 🏗️ Evaluación de Producto (30 pts)
 
-### Proyecto: `project-mi-crate` (30 pts)
+### Proyecto: `project-my-crate` (30 pts)
 
 Librería lista para publicación:
 

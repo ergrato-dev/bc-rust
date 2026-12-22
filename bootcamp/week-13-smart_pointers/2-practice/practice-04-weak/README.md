@@ -48,10 +48,10 @@ struct Publicador {
 
 ```bash
 # Ejecutar
-cargo run -p practica-04-weak
+cargo run -p practice-04-weak
 
 # Ejecutar tests
-cargo test -p practica-04-weak
+cargo test -p practice-04-weak
 ```
 
 ## 💡 Strong vs Weak

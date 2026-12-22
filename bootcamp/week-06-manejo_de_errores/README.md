@@ -37,16 +37,16 @@ Al finalizar esta semana, serás capaz de:
 
 | # | Práctica | Descripción | Tiempo |
 |---|----------|-------------|--------|
-| 1 | [Result Básico](2-practica/practica-01-result-basico/) | Funciones que retornan Result | 30 min |
-| 2 | [Propagación](2-practica/practica-02-propagacion/) | Uso del operador ? | 30 min |
-| 3 | [Errores Custom](2-practica/practica-03-errores-custom/) | Crear tipos de error | 35 min |
-| 4 | [Conversión](2-practica/practica-04-conversion/) | From, Into para errores | 30 min |
+| 1 | [Result Básico](2-practica/practice-01-basic-result/) | Funciones que retornan Result | 30 min |
+| 2 | [Propagación](2-practica/practice-02-propagation/) | Uso del operador ? | 30 min |
+| 3 | [Errores Custom](2-practica/practice-03-custom-errors/) | Crear tipos de error | 35 min |
+| 4 | [Conversión](2-practica/practice-04-conversion/) | From, Into para errores | 30 min |
 
 ### Proyecto Semanal
 
 | Proyecto | Descripción | Tiempo |
 |----------|-------------|--------|
-| [Validador de Configuración](3-proyecto/proyecto-validador-config/) | Sistema que parsea y valida archivos de configuración | 60 min |
+| [Validador de Configuración](3-proyecto/project-config-validator/) | Sistema que parsea y valida archivos de configuración | 60 min |
 
 ## 📊 Distribución del Tiempo
 

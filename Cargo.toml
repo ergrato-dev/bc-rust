@@ -7,80 +7,80 @@ members = [
     "bootcamp/week-01-introduccion_y_setup/3-project/project-info-system",
 
     # week-02-variables_y_tipos_de_datos
-    "bootcamp/week-02-variables_y_tipos_de_datos/2-practice/practice-01-declaracion-variables",
-    "bootcamp/week-02-variables_y_tipos_de_datos/2-practice/practice-02-tipos-numericos",
-    "bootcamp/week-02-variables_y_tipos_de_datos/2-practice/practice-03-tipos-texto",
-    "bootcamp/week-02-variables_y_tipos_de_datos/2-practice/practice-04-shadowing-constantes",
-    "bootcamp/week-02-variables_y_tipos_de_datos/3-project/project-calculadora-tipos",
+    "bootcamp/week-02-variables_y_tipos_de_datos/2-practice/practice-01-variable-declaration",
+    "bootcamp/week-02-variables_y_tipos_de_datos/2-practice/practice-02-numeric-types",
+    "bootcamp/week-02-variables_y_tipos_de_datos/2-practice/practice-03-text-types",
+    "bootcamp/week-02-variables_y_tipos_de_datos/2-practice/practice-04-shadowing-constants",
+    "bootcamp/week-02-variables_y_tipos_de_datos/3-project/project-type-calculator",
 
-    # week-03-structs_y_metodos
-    "bootcamp/week-03-structs_y_metodos/2-practice/practice-01-struct-basico",
-    "bootcamp/week-03-structs_y_metodos/2-practice/practice-02-metodos",
-    "bootcamp/week-03-structs_y_metodos/2-practice/practice-03-constructores",
-    "bootcamp/week-03-structs_y_metodos/2-practice/practice-04-structs-avanzados",
-    "bootcamp/week-03-structs_y_metodos/3-project/project-sistema-usuarios",
+    # week-03-ownership_y_borrowing
+    "bootcamp/week-03-ownership_y_borrowing/2-practice/practice-01-basic-ownership",
+    "bootcamp/week-03-ownership_y_borrowing/2-practice/practice-02-references",
+    "bootcamp/week-03-ownership_y_borrowing/2-practice/practice-03-borrow-checker",
+    "bootcamp/week-03-ownership_y_borrowing/2-practice/practice-04-ownership-functions",
+    "bootcamp/week-03-ownership_y_borrowing/3-project/project-library",
 
-    # week-04-ownership_y_borrowing
-    "bootcamp/week-04-ownership_y_borrowing/2-practice/practice-01-ownership-basico",
-    "bootcamp/week-04-ownership_y_borrowing/2-practice/practice-02-referencias",
-    "bootcamp/week-04-ownership_y_borrowing/2-practice/practice-03-borrow-checker",
-    "bootcamp/week-04-ownership_y_borrowing/2-practice/practice-04-ownership-funciones",
-    "bootcamp/week-04-ownership_y_borrowing/3-project/project-biblioteca",
+    # week-04-structs_y_metodos
+    "bootcamp/week-04-structs_y_metodos/2-practice/practice-01-basic-struct",
+    "bootcamp/week-04-structs_y_metodos/2-practice/practice-02-methods",
+    "bootcamp/week-04-structs_y_metodos/2-practice/practice-03-constructors",
+    "bootcamp/week-04-structs_y_metodos/2-practice/practice-04-advanced-structs",
+    "bootcamp/week-04-structs_y_metodos/3-project/project-user-system",
 
     # week-05-enums_y_pattern_matching
-    "bootcamp/week-05-enums_y_pattern_matching/2-practice/practice-01-enums-basicos",
+    "bootcamp/week-05-enums_y_pattern_matching/2-practice/practice-01-basic-enums",
     "bootcamp/week-05-enums_y_pattern_matching/2-practice/practice-02-pattern-matching",
     "bootcamp/week-05-enums_y_pattern_matching/2-practice/practice-03-option",
-    "bootcamp/week-05-enums_y_pattern_matching/2-practice/practice-04-patrones-avanzados",
-    "bootcamp/week-05-enums_y_pattern_matching/3-project/project-maquina-estados",
+    "bootcamp/week-05-enums_y_pattern_matching/2-practice/practice-04-advanced-patterns",
+    "bootcamp/week-05-enums_y_pattern_matching/3-project/project-state-machine",
 
     # week-06-manejo_de_errores
-    "bootcamp/week-06-manejo_de_errores/2-practice/practice-01-result-basico",
-    "bootcamp/week-06-manejo_de_errores/2-practice/practice-02-propagacion",
-    "bootcamp/week-06-manejo_de_errores/2-practice/practice-03-errores-custom",
+    "bootcamp/week-06-manejo_de_errores/2-practice/practice-01-basic-result",
+    "bootcamp/week-06-manejo_de_errores/2-practice/practice-02-propagation",
+    "bootcamp/week-06-manejo_de_errores/2-practice/practice-03-custom-errors",
     "bootcamp/week-06-manejo_de_errores/2-practice/practice-04-conversion",
-    "bootcamp/week-06-manejo_de_errores/3-project/project-validador-config",
+    "bootcamp/week-06-manejo_de_errores/3-project/project-config-validator",
 
     # week-07-modulos_y_crates
-    "bootcamp/week-07-modulos_y_crates/2-practice/practice-01-modulos-basicos",
-    "bootcamp/week-07-modulos_y_crates/2-practice/practice-02-visibilidad",
-    "bootcamp/week-07-modulos_y_crates/2-practice/practice-03-estructura-archivos",
-    "bootcamp/week-07-modulos_y_crates/2-practice/practice-04-crates-externos",
-    "bootcamp/week-07-modulos_y_crates/3-project/project-geometria",
+    "bootcamp/week-07-modulos_y_crates/2-practice/practice-01-basic-modules",
+    "bootcamp/week-07-modulos_y_crates/2-practice/practice-02-visibility",
+    "bootcamp/week-07-modulos_y_crates/2-practice/practice-03-file-structure",
+    "bootcamp/week-07-modulos_y_crates/2-practice/practice-04-external-crates",
+    "bootcamp/week-07-modulos_y_crates/3-project/project-geometry",
 
     # week-08-colecciones
-    "bootcamp/week-08-colecciones/2-practice/practice-01-vectores",
+    "bootcamp/week-08-colecciones/2-practice/practice-01-vectors",
     "bootcamp/week-08-colecciones/2-practice/practice-02-strings",
     "bootcamp/week-08-colecciones/2-practice/practice-03-hashmaps",
-    "bootcamp/week-08-colecciones/2-practice/practice-04-iteradores",
-    "bootcamp/week-08-colecciones/3-project/project-inventario",
+    "bootcamp/week-08-colecciones/2-practice/practice-04-iterators",
+    "bootcamp/week-08-colecciones/3-project/project-inventory",
 
     # week-09-traits_basicos
-    "bootcamp/week-09-traits_basicos/2-practice/practice-01-definir-traits",
-    "bootcamp/week-09-traits_basicos/2-practice/practice-02-implementar-traits",
-    "bootcamp/week-09-traits_basicos/2-practice/practice-03-traits-derivables",
+    "bootcamp/week-09-traits_basicos/2-practice/practice-01-define-traits",
+    "bootcamp/week-09-traits_basicos/2-practice/practice-02-implement-traits",
+    "bootcamp/week-09-traits_basicos/2-practice/practice-03-derivable-traits",
     "bootcamp/week-09-traits_basicos/2-practice/practice-04-trait-bounds",
-    "bootcamp/week-09-traits_basicos/3-project/project-formas",
+    "bootcamp/week-09-traits_basicos/3-project/project-shapes",
 
     # week-10-generics
-    "bootcamp/week-10-generics/2-practice/practice-01-funciones-genericas",
-    "bootcamp/week-10-generics/2-practice/practice-02-structs-genericos",
+    "bootcamp/week-10-generics/2-practice/practice-01-generic-functions",
+    "bootcamp/week-10-generics/2-practice/practice-02-generic-structs",
     "bootcamp/week-10-generics/2-practice/practice-03-trait-bounds",
-    "bootcamp/week-10-generics/2-practice/practice-04-generics-avanzados",
-    "bootcamp/week-10-generics/3-project/project-contenedor",
+    "bootcamp/week-10-generics/2-practice/practice-04-advanced-generics",
+    "bootcamp/week-10-generics/3-project/project-container",
 
     # week-11-lifetimes
-    "bootcamp/week-11-lifetimes/2-practice/practice-01-lifetimes-basicos",
+    "bootcamp/week-11-lifetimes/2-practice/practice-01-lifetimes-basic",
     "bootcamp/week-11-lifetimes/2-practice/practice-02-lifetimes-structs",
     "bootcamp/week-11-lifetimes/2-practice/practice-03-elision",
-    "bootcamp/week-11-lifetimes/2-practice/practice-04-lifetimes-avanzados",
+    "bootcamp/week-11-lifetimes/2-practice/practice-04-lifetimes-advanced",
     "bootcamp/week-11-lifetimes/3-project/project-parser",
 
     # week-12-closures_e_iteradores
-    "bootcamp/week-12-closures_e_iteradores/2-practice/practice-01-closures-basicos",
-    "bootcamp/week-12-closures_e_iteradores/2-practice/practice-02-captura",
+    "bootcamp/week-12-closures_e_iteradores/2-practice/practice-01-closures-basic",
+    "bootcamp/week-12-closures_e_iteradores/2-practice/practice-02-capture",
     "bootcamp/week-12-closures_e_iteradores/2-practice/practice-03-fn-traits",
-    "bootcamp/week-12-closures_e_iteradores/2-practice/practice-04-iteradores",
+    "bootcamp/week-12-closures_e_iteradores/2-practice/practice-04-iterators-advanced",
     "bootcamp/week-12-closures_e_iteradores/3-project/project-pipeline",
 
     # week-13-smart_pointers
@@ -119,8 +119,8 @@ members = [
     "bootcamp/week-17-api_rest_con_axum/2-practice/project-task-api",
 
     # week-18-macros
-    "bootcamp/week-18-macros/2-practice/practice-01-macro-rules-basico",
-    "bootcamp/week-18-macros/2-practice/practice-02-macro-rules-avanzado",
+    "bootcamp/week-18-macros/2-practice/practice-01-macro-rules-basic",
+    "bootcamp/week-18-macros/2-practice/practice-02-macro-rules-advanced",
     "bootcamp/week-18-macros/2-practice/practice-03-custom-derive",
     "bootcamp/week-18-macros/2-practice/practice-03-custom-derive-macro",
     "bootcamp/week-18-macros/2-practice/practice-04-attribute-macro",
@@ -130,38 +130,38 @@ members = [
 
     # week-19-unsafe_rust
     "bootcamp/week-19-unsafe_rust/2-practice/practice-01-raw-pointers",
-    "bootcamp/week-19-unsafe_rust/2-practice/practice-02-unsafe-funciones",
+    "bootcamp/week-19-unsafe_rust/2-practice/practice-02-unsafe-functions",
     "bootcamp/week-19-unsafe_rust/2-practice/practice-03-unsafe-traits",
-    "bootcamp/week-19-unsafe_rust/2-practice/practice-04-mem-y-transmute",
+    "bootcamp/week-19-unsafe_rust/2-practice/practice-04-mem-and-transmute",
     "bootcamp/week-19-unsafe_rust/2-practice/project-unsafe-collections",
 
     # week-20-ffi_y_bindings
-    "bootcamp/week-20-ffi_y_bindings/2-practice/practice-01-c-desde-rust",
-    "bootcamp/week-20-ffi_y_bindings/2-practice/practice-02-rust-hacia-c",
-    "bootcamp/week-20-ffi_y_bindings/2-practice/practice-03-pyo3-basico",
-    "bootcamp/week-20-ffi_y_bindings/2-practice/practice-04-napi-basico",
-    "bootcamp/week-20-ffi_y_bindings/2-practice/project-libreria-ffi",
+    "bootcamp/week-20-ffi_y_bindings/2-practice/practice-01-c-from-rust",
+    "bootcamp/week-20-ffi_y_bindings/2-practice/practice-02-rust-to-c",
+    "bootcamp/week-20-ffi_y_bindings/2-practice/practice-03-pyo3-basic",
+    "bootcamp/week-20-ffi_y_bindings/2-practice/practice-04-napi-basic",
+    "bootcamp/week-20-ffi_y_bindings/2-practice/project-ffi-library",
 
     # week-21-api_design_y_crates
-    "bootcamp/week-21-api_design_y_crates/2-practice/practice-01-ergonomia-api",
+    "bootcamp/week-21-api_design_y_crates/2-practice/practice-01-api-ergonomics",
     "bootcamp/week-21-api_design_y_crates/2-practice/practice-02-builder-pattern",
-    "bootcamp/week-21-api_design_y_crates/2-practice/practice-03-doctests-ejemplos",
+    "bootcamp/week-21-api_design_y_crates/2-practice/practice-03-doctests-examples",
     "bootcamp/week-21-api_design_y_crates/2-practice/practice-04-semver-changelogs",
-    "bootcamp/week-21-api_design_y_crates/2-practice/project-mi-crate",
+    "bootcamp/week-21-api_design_y_crates/2-practice/project-my-crate",
 
     # week-22-webassembly
     "bootcamp/week-22-webassembly/2-practice/practice-01-wasm-bindgen",
-    "bootcamp/week-22-webassembly/2-practice/practice-02-tipos-js",
+    "bootcamp/week-22-webassembly/2-practice/practice-02-js-types",
     "bootcamp/week-22-webassembly/2-practice/practice-03-wasm-structs",
     "bootcamp/week-22-webassembly/2-practice/practice-04-wasmtime-host",
-    "bootcamp/week-22-webassembly/2-practice/project-calculadora-wasm",
+    "bootcamp/week-22-webassembly/2-practice/project-wasm-calculator",
 
     # week-23-benchmarking_y_profiling
-    "bootcamp/week-23-benchmarking_y_profiling/2-practice/practice-01-criterion-basico",
+    "bootcamp/week-23-benchmarking_y_profiling/2-practice/practice-01-criterion-basic",
     "bootcamp/week-23-benchmarking_y_profiling/2-practice/practice-02-bench-sorting",
     "bootcamp/week-23-benchmarking_y_profiling/2-practice/practice-03-profiling-flamegraph",
     "bootcamp/week-23-benchmarking_y_profiling/2-practice/practice-04-simd-intro",
-    "bootcamp/week-23-benchmarking_y_profiling/2-practice/project-optimizacion",
+    "bootcamp/week-23-benchmarking_y_profiling/2-practice/project-optimization",
 
     # week-24-no_std_y_embedded
     "bootcamp/week-24-no_std_y_embedded/2-practice/practice-01-no-std-lib",
@@ -171,10 +171,10 @@ members = [
     "bootcamp/week-24-no_std_y_embedded/2-practice/project-firmware-sim",
 
     # week-25-capstone_riir
-    "bootcamp/week-25-capstone_riir/2-practice/project-opcion-a-pyo3",
-    "bootcamp/week-25-capstone_riir/2-practice/project-opcion-b-cli",
-    "bootcamp/week-25-capstone_riir/2-practice/project-opcion-c-wasm",
-    "bootcamp/week-25-capstone_riir/2-practice/project-opcion-d-ffi",
+    "bootcamp/week-25-capstone_riir/2-practice/project-option-a-pyo3",
+    "bootcamp/week-25-capstone_riir/2-practice/project-option-b-cli",
+    "bootcamp/week-25-capstone_riir/2-practice/project-option-c-wasm",
+    "bootcamp/week-25-capstone_riir/2-practice/project-option-d-ffi",
 ]
 
 [workspace.package]

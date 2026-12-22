@@ -1,0 +1,5 @@
+[package]
+name = "practice-03-borrow-checker"
+version = "0.1.0"
+edition = "2024"
+description = "Week 03 Practice: Ownership and borrowing"

@@ -1,0 +1,8 @@
+[package]
+name = "practice-01-basic-result"
+version = "0.1.0"
+edition = "2024"
+description = "Practice 01: Basic Result - Safe division, parse validation, and error handling"
+
+
+[dependencies]

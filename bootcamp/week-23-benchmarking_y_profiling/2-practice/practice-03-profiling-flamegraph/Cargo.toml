@@ -4,5 +4,5 @@ version = "0.1.0"
 edition = "2024"
 
 [[bin]]
-name = "carga-cpu"
+name = "cpu-load"
 path = "src/main.rs"

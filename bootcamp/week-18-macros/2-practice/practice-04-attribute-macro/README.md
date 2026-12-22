@@ -21,7 +21,7 @@ Edita **`practice-04-attribute-macro-impl/src/lib.rs`** e implementa las dos fun
 
 ```rust
 fn impl_log_call(func: ItemFn) -> TokenStream2 {
-    let nombre_str = func.sig.ident.to_string();
+    let name_str = func.sig.ident.to_string();
     let bloque     = &func.block;
     let attrs      = &func.attrs;
     let vis        = &func.vis;
@@ -29,9 +29,9 @@ fn impl_log_call(func: ItemFn) -> TokenStream2 {
 
     quote! {
         #(#attrs)* #vis #sig {
-            println!("[LOG] → {}()", #nombre_str);
+            println!("[LOG] → {}()", #name_str);
             let __result = #bloque;
-            println!("[LOG] ← {}() = {:?}", #nombre_str, __result);
+            println!("[LOG] ← {}() = {:?}", #name_str, __result);
             __result
         }
     }
@@ -43,8 +43,8 @@ fn impl_log_call(func: ItemFn) -> TokenStream2 {
 ### 2. `impl_rename`
 
 ```rust
-fn impl_rename(nuevo_nombre: &str, func: &mut ItemFn) -> TokenStream2 {
-    func.sig.ident = syn::Ident::new(nuevo_nombre, func.sig.ident.span());
+fn impl_rename(new_name: &str, func: &mut ItemFn) -> TokenStream2 {
+    func.sig.ident = syn::Ident::new(new_name, func.sig.ident.span());
     quote! { #func }
 }
 ```
@@ -60,9 +60,9 @@ cargo expand -p practice-04-attribute-macro
 ## ✅ Criterios de Aceptación
 
 - [ ] `cargo test -p practice-04-attribute-macro` — todos los tests pasan
-- [ ] `suma(3, 4)` retorna `7` (el valor no cambia)
-- [ ] `#[log_call]` imprime `[LOG] → suma()` y `[LOG] ← suma() = 7`
-- [ ] `#[rename("adicion")]` permite llamar a la función como `adicion()`
+- [ ] `sum(3, 4)` retorna `7` (el valor no cambia)
+- [ ] `#[log_call]` imprime `[LOG] → sum()` y `[LOG] ← sum() = 7`
+- [ ] `#[rename("addition")]` permite llamar a la función como `addition()`
 - [ ] La función original (`add`) ya no es accesible tras el rename
 - [ ] No hay warnings de compilación
 

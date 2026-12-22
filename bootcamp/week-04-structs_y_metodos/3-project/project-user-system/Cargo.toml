@@ -1,0 +1,5 @@
+[package]
+name = "project-user-system"
+version = "0.1.0"
+edition = "2024"
+description = "Week 04 Project: User System - structs, methods, and composition"

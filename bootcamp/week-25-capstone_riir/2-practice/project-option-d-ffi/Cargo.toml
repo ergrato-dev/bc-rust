@@ -1,0 +1,15 @@
+[package]
+name        = "project-option-d-ffi"
+version     = "0.1.0"
+edition     = "2024"
+description = "Librería de hashing no criptográfico con API C — Capstone RIIR Opción D"
+license     = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+libc.workspace = true
+
+[build-dependencies]
+cbindgen.workspace = true

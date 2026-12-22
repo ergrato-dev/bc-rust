@@ -25,10 +25,10 @@ pub fn describe_derive(input: TokenStream) -> TokenStream {
 }
 
 fn impl_describe_full(ast: &DeriveInput) -> TokenStream2 {
-    let nombre = &ast.ident;
-    let nombre_str = nombre.to_string();
+    let name = &ast.ident;
+    let name_str = name.to_string();
 
-    let campos_expr: TokenStream2 = match &ast.data {
+    let fields_expr: TokenStream2 = match &ast.data {
         Data::Struct(data_struct) => match &data_struct.fields {
             Fields::Named(fields) => {
                 let partes: Vec<TokenStream2> = fields
@@ -58,7 +58,7 @@ fn impl_describe_full(ast: &DeriveInput) -> TokenStream2 {
         },
         _ => {
             return syn::Error::new_spanned(
-                nombre,
+                name,
                 "#[derive(Describe)] solo puede aplicarse a structs",
             )
             .to_compile_error();
@@ -66,13 +66,13 @@ fn impl_describe_full(ast: &DeriveInput) -> TokenStream2 {
     };
 
     quote! {
-        impl Describe for #nombre {
+        impl Describe for #name {
             fn describe(&self) -> String {
-                let campos = #campos_expr;
-                if campos.is_empty() {
-                    #nombre_str.to_string()
+                let fields = #fields_expr;
+                if fields.is_empty() {
+                    #name_str.to_string()
                 } else {
-                    format!("{} {{ {} }}", #nombre_str, campos)
+                    format!("{} {{ {} }}", #name_str, fields)
                 }
             }
         }
@@ -88,12 +88,12 @@ fn impl_describe_full(ast: &DeriveInput) -> TokenStream2 {
 /// Transformación:
 /// ```ignore
 /// #[log_call]
-/// fn suma(a: i32, b: i32) -> i32 { a + b }
+/// fn sum(a: i32, b: i32) -> i32 { a + b }
 /// // →
-/// fn suma(a: i32, b: i32) -> i32 {
-///     println!("[TOOLKIT] → suma()");
+/// fn sum(a: i32, b: i32) -> i32 {
+///     println!("[TOOLKIT] → sum()");
 ///     let __result = { a + b };
-///     println!("[TOOLKIT] ← suma() retornó {:?}", __result);
+///     println!("[TOOLKIT] ← sum() retornó {:?}", __result);
 ///     __result
 /// }
 /// ```
@@ -158,35 +158,35 @@ pub fn builder(_attr: TokenStream, item: TokenStream) -> TokenStream {
 }
 
 fn impl_builder(ast: &DeriveInput) -> TokenStream2 {
-    let nombre = &ast.ident;
-    let builder_nombre = format_ident!("{}Builder", nombre);
+    let name = &ast.ident;
+    let builder_name = format_ident!("{}Builder", name);
 
     let fields = match &ast.data {
         Data::Struct(s) => match &s.fields {
             Fields::Named(f) => &f.named,
             _ => {
                 return syn::Error::new_spanned(
-                    nombre,
+                    name,
                     "#[builder] solo soporta structs con campos nombrados",
                 )
                 .to_compile_error();
             }
         },
         _ => {
-            return syn::Error::new_spanned(nombre, "#[builder] solo puede aplicarse a structs")
+            return syn::Error::new_spanned(name, "#[builder] solo puede aplicarse a structs")
                 .to_compile_error();
         }
     };
 
     // TODO: implementar según el docstring
     // Pistas:
-    //   - Para cada field: let campo = &f.ident; let tipo = &f.ty;
-    //   - Builder fields: quote! { #campo: Option<#tipo> }
+    //   - Para cada field: let campo = &f.ident; let ty = &f.ty;
+    //   - Builder fields: quote! { #campo: Option<#ty> }
     //   - Builder::new(): quote! { #campo: None }
-    //   - Setter: quote! { pub fn #campo(mut self, val: #tipo) -> Self { ... } }
+    //   - Setter: quote! { pub fn #campo(mut self, val: #ty) -> Self { ... } }
     //   - build(): usa ok_or() para cada campo requerido
     let _ = fields;
-    let _ = &builder_nombre;
+    let _ = &builder_name;
 
     todo!("implementar #[builder]")
 }

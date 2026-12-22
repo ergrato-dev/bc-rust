@@ -46,19 +46,19 @@ macro_rules! assert_matches {
     ($expr:expr, $patron:pat) => {
         match $expr {
             $patron => {}
-            ref valor => panic!(
+            ref value => panic!(
                 "assert_matches! falló: {:?} no coincide con {}",
-                valor,
+                value,
                 stringify!($patron)
             ),
         }
     };
-    ($expr:expr, $patron:pat if $guarda:expr) => {
+    ($expr:expr, $patron:pat if $guard:expr) => {
         match $expr {
-            $patron if $guarda => {}
-            ref valor => panic!(
+            $patron if $guard => {}
+            ref value => panic!(
                 "assert_matches! falló: {:?} no satisface la guarda",
-                valor
+                value
             ),
         }
     };

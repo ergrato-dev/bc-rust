@@ -6,8 +6,8 @@ Exponer funciones Rust a JavaScript usando `#[wasm_bindgen]` y compilar a WASM.
 ## 📋 Instrucciones
 
 1. Implementar `greet(name: &str) -> String` con `#[wasm_bindgen]`
-2. Implementar `suma(a: i32, b: i32) -> i32`
-3. Implementar `invertir(s: &str) -> String`
+2. Implementar `sum(a: i32, b: i32) -> i32`
+3. Implementar `reverse(s: &str) -> String`
 4. Compilar con `wasm-pack build --target nodejs`
 5. Probar desde Node.js
 

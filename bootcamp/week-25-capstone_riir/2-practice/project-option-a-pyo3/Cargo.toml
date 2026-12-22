@@ -1,0 +1,17 @@
+[package]
+name        = "project-option-a-pyo3"
+version     = "0.1.0"
+edition     = "2024"
+description = "Parser/lexer Rust expuesto a Python via PyO3 — Capstone RIIR Opción A"
+license     = "MIT"
+
+[lib]
+name       = "capstone_option_a"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3.workspace = true
+
+[dev-dependencies]
+# Arranca el intérprete de Python dentro de los tests
+pyo3 = { workspace = true, features = ["auto-initialize"] }

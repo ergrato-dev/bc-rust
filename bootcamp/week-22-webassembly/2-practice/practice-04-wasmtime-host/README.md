@@ -6,7 +6,7 @@ Ejecutar un módulo WASM desde Rust usando Wasmtime como runtime embebido.
 ## 📋 Instrucciones
 
 1. Crear un `Engine` y `Store` con Wasmtime
-2. Compilar un módulo WAT con una función `suma`
+2. Compilar un módulo WAT con una función `sum`
 3. Instanciar el módulo e invocar la función exportada
 4. Verificar el resultado
 

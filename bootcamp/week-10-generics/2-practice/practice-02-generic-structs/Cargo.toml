@@ -1,0 +1,5 @@
+[package]
+name = "practice-02-generic-structs"
+version = "0.1.0"
+edition = "2024"
+description = "Práctica de structs y enums genéricos en Rust"

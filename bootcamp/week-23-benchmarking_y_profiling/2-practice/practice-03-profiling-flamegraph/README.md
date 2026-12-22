@@ -10,7 +10,7 @@ Generar un flamegraph de un programa Rust con múltiples "hot paths" para practi
 cargo build --release
 
 # Generar flamegraph (requiere cargo-flamegraph instalado)
-cargo flamegraph --bin carga-cpu
+cargo flamegraph --bin cpu-load
 
 # Abrir el flamegraph
 open flamegraph.svg
@@ -19,4 +19,4 @@ open flamegraph.svg
 ## ✅ Criterios de Aceptación
 
 - [ ] `cargo run --release` termina correctamente
-- [ ] Flamegraph generado muestra `calcular_primos` como función dominante
+- [ ] Flamegraph generado muestra `compute_primes` como función dominante

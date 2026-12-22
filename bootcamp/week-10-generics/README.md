@@ -36,16 +36,16 @@ Al finalizar esta semana, serás capaz de:
 
 | Ejercicio | Tema | Duración |
 |-----------|------|----------|
-| [practica-01](2-practica/practica-01-funciones-genericas/) | Funciones Genéricas | 20 min |
-| [practica-02](2-practica/practica-02-structs-genericos/) | Structs Genéricos | 25 min |
-| [practica-03](2-practica/practica-03-trait-bounds/) | Trait Bounds | 25 min |
-| [practica-04](2-practica/practica-04-generics-avanzados/) | Generics Avanzados | 20 min |
+| [practica-01](2-practica/practice-01-generic-functions/) | Funciones Genéricas | 20 min |
+| [practica-02](2-practica/practice-02-generic-structs/) | Structs Genéricos | 25 min |
+| [practica-03](2-practica/practice-03-trait-bounds/) | Trait Bounds | 25 min |
+| [practica-04](2-practica/practice-04-advanced-generics/) | Generics Avanzados | 20 min |
 
 ### 3. Proyecto (1 hora)
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [proyecto-contenedor](3-proyecto/proyecto-contenedor/) | Contenedor genérico con operaciones |
+| [project-container](3-proyecto/project-container/) | Contenedor genérico con operaciones |
 
 ## 🗺️ Mapa Conceptual
 

@@ -62,7 +62,7 @@ Crear una función `add_vectors` que C pueda llamar:
 
 ## 🏗️ Evaluación de Producto (30 pts)
 
-### Proyecto: `project-libreria-ffi` (30 pts)
+### Proyecto: `project-ffi-library` (30 pts)
 
 Implementar una librería Rust que exponga una API C completa:
 

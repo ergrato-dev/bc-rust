@@ -107,7 +107,7 @@ mod tests {
     }
 
     #[test]
-    fn post_con_body() {
+    fn post_with_body() {
         let r = HttpRequestBuilder::new()
             .url("https://api.com")
             .method("POST")

@@ -28,16 +28,16 @@ Al finalizar esta semana, serás capaz de:
 
 | # | Ejercicio | Descripción |
 |---|-----------|-------------|
-| 1 | [Vectores](2-practica/practica-01-vectores/) | Operaciones CRUD con Vec |
-| 2 | [Strings](2-practica/practica-02-strings/) | Manipulación de texto |
-| 3 | [HashMaps](2-practica/practica-03-hashmaps/) | Diccionarios y contadores |
-| 4 | [Iteradores](2-practica/practica-04-iteradores/) | map, filter, fold |
+| 1 | [Vectores](2-practica/practice-01-vectors/) | Operaciones CRUD con Vec |
+| 2 | [Strings](2-practica/practice-02-strings/) | Manipulación de texto |
+| 3 | [HashMaps](2-practica/practice-03-hashmaps/) | Diccionarios y contadores |
+| 4 | [Iteradores](2-practica/practice-04-iterators/) | map, filter, fold |
 
 ### Proyecto Semanal
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [Sistema de Inventario](3-proyecto/proyecto-inventario/) | Gestión de productos con colecciones |
+| [Sistema de Inventario](3-proyecto/project-inventory/) | Gestión de productos con colecciones |
 
 ## ⏱️ Distribución del Tiempo
 

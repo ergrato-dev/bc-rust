@@ -12,7 +12,7 @@ fn main() {
     println!("Ejercicio 1: Fn");
     let x = 10;
     let add = |y| x + y;
-    let result = aplicar_fn(5, add);
+    let result = apply_fn(5, add);
     println!("  Resultado: {}\n", result);
 
     // Ejercicio 2: Usar FnMut
@@ -22,7 +22,7 @@ fn main() {
         counter += 1;
         counter
     };
-    let results = aplicar_fn_mut_veces(&mut increment, 3);
+    let results = apply_fn_mut_times(&mut increment, 3);
     println!("  Resultados: {:?}\n", results);
 
     // Ejercicio 3: Usar FnOnce
@@ -32,20 +32,20 @@ fn main() {
         let sum: i32 = data.iter().sum();
         sum
     };
-    let total = aplicar_fn_once(consume);
+    let total = apply_fn_once(consume);
     println!("  Total: {}\n", total);
 
     // Ejercicio 4: Función que acepta cualquier closure
     println!("Ejercicio 4: Genérico con Fn");
     let nums = vec![1, 2, 3, 4, 5];
-    let evens = filtrar(&nums, |x| x % 2 == 0);
-    let greater_than_3 = filtrar(&nums, |x| *x > 3);
+    let evens = filter_items(&nums, |x| x % 2 == 0);
+    let greater_than_3 = filter_items(&nums, |x| *x > 3);
     println!("  Pares: {:?}", evens);
     println!("  Mayores a 3: {:?}\n", greater_than_3);
 
     // Ejercicio 5: Retornar closure con Box<dyn Fn>
     println!("Ejercicio 5: Box<dyn Fn>");
-    let multiplier = crear_multiplicador_boxed(5);
+    let multiplier = make_boxed_multiplier(5);
     println!("  3 * 5 = {}", multiplier(3));
     println!("  7 * 5 = {}", multiplier(7));
 
@@ -58,15 +58,15 @@ fn main() {
 // Implementa una función que tome un valor y un closure Fn.
 // El closure debe poder llamarse múltiples veces.
 //
-// TODO: Implementa aplicar_fn
+// TODO: Implementa apply_fn
 // ============================================================
 
-fn aplicar_fn<F>(valor: i32, f: F) -> i32
+fn apply_fn<F>(value: i32, f: F) -> i32
 where
     F: Fn(i32) -> i32,
 {
     // TODO: Llama a f con el valor y retorna el resultado
-    todo!("Implementa aplicar_fn")
+    todo!("Implementa apply_fn")
 }
 
 // ============================================================
@@ -75,15 +75,15 @@ where
 // Implementa una función que ejecute un closure FnMut N veces.
 // Colecciona los resultados en un Vec.
 //
-// TODO: Implementa aplicar_fn_mut_veces
+// TODO: Implementa apply_fn_mut_times
 // ============================================================
 
-fn aplicar_fn_mut_veces<F>(f: &mut F, veces: usize) -> Vec<i32>
+fn apply_fn_mut_times<F>(f: &mut F, times: usize) -> Vec<i32>
 where
     F: FnMut() -> i32,
 {
     // TODO: Llama a f 'veces' veces y colecciona resultados
-    todo!("Implementa aplicar_fn_mut_veces")
+    todo!("Implementa apply_fn_mut_times")
 }
 
 // ============================================================
@@ -92,15 +92,15 @@ where
 // Implementa una función que ejecute un closure FnOnce una vez.
 // El closure consume sus capturas.
 //
-// TODO: Implementa aplicar_fn_once
+// TODO: Implementa apply_fn_once
 // ============================================================
 
-fn aplicar_fn_once<F>(f: F) -> i32
+fn apply_fn_once<F>(f: F) -> i32
 where
     F: FnOnce() -> i32,
 {
     // TODO: Llama a f una vez y retorna el resultado
-    todo!("Implementa aplicar_fn_once")
+    todo!("Implementa apply_fn_once")
 }
 
 // ============================================================
@@ -112,7 +112,7 @@ where
 // TODO: Implementa filtrar
 // ============================================================
 
-fn filtrar<F>(lista: &[i32], predicado: F) -> Vec<i32>
+fn filter_items<F>(list: &[i32], predicate: F) -> Vec<i32>
 where
     F: Fn(&i32) -> bool,
 {
@@ -126,12 +126,12 @@ where
 // Crea una función factory que retorne un closure boxeado.
 // Útil cuando necesitas retornar diferentes closures.
 //
-// TODO: Implementa crear_multiplicador_boxed
+// TODO: Implementa make_boxed_multiplier
 // ============================================================
 
-fn crear_multiplicador_boxed(factor: i32) -> Box<dyn Fn(i32) -> i32> {
+fn make_boxed_multiplier(factor: i32) -> Box<dyn Fn(i32) -> i32> {
     // TODO: Retorna un Box con un closure que multiplique por factor
-    todo!("Implementa crear_multiplicador_boxed")
+    todo!("Implementa make_boxed_multiplier")
 }
 
 // ============================================================
@@ -143,43 +143,43 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_aplicar_fn() {
-        let doble = |x| x * 2;
-        assert_eq!(aplicar_fn(5, doble), 10);
-        assert_eq!(aplicar_fn(5, doble), 10); // Puede llamarse múltiples veces
+    fn test_apply_fn() {
+        let double = |x| x * 2;
+        assert_eq!(apply_fn(5, double), 10);
+        assert_eq!(apply_fn(5, double), 10); // Puede llamarse múltiples veces
     }
 
     #[test]
-    fn test_aplicar_fn_mut_veces() {
+    fn test_apply_fn_mut_times() {
         let mut n = 0;
-        let mut generador = || {
+        let mut generator = || {
             n += 10;
             n
         };
-        let resultados = aplicar_fn_mut_veces(&mut generador, 3);
-        assert_eq!(resultados, vec![10, 20, 30]);
+        let results = apply_fn_mut_times(&mut generator, 3);
+        assert_eq!(results, vec![10, 20, 30]);
     }
 
     #[test]
-    fn test_aplicar_fn_once() {
+    fn test_apply_fn_once() {
         let v = vec![1, 2, 3];
-        let consumir = move || v.into_iter().sum();
-        assert_eq!(aplicar_fn_once(consumir), 6);
+        let consume = move || v.into_iter().sum();
+        assert_eq!(apply_fn_once(consume), 6);
     }
 
     #[test]
-    fn test_filtrar() {
+    fn test_filter_items() {
         let nums = vec![1, 2, 3, 4, 5, 6];
-        assert_eq!(filtrar(&nums, |x| x % 2 == 0), vec![2, 4, 6]);
-        assert_eq!(filtrar(&nums, |x| *x > 4), vec![5, 6]);
+        assert_eq!(filter_items(&nums, |x| x % 2 == 0), vec![2, 4, 6]);
+        assert_eq!(filter_items(&nums, |x| *x > 4), vec![5, 6]);
     }
 
     #[test]
-    fn test_multiplicador_boxed() {
-        let por_3 = crear_multiplicador_boxed(3);
-        let por_7 = crear_multiplicador_boxed(7);
+    fn test_boxed_multiplier() {
+        let times_3 = make_boxed_multiplier(3);
+        let times_7 = make_boxed_multiplier(7);
         
-        assert_eq!(por_3(4), 12);
-        assert_eq!(por_7(4), 28);
+        assert_eq!(times_3(4), 12);
+        assert_eq!(times_7(4), 28);
     }
 }

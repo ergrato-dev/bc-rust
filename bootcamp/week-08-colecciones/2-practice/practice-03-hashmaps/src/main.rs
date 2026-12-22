@@ -8,13 +8,13 @@ fn main() {
     println!("=== Práctica 03: HashMaps ===\n");
 
     // Ejercicio 1: Operaciones básicas
-    demo_operaciones_basicas();
+    demo_basic_operations();
 
     // Ejercicio 2: Entry API
     demo_entry_api();
 
     // Ejercicio 3: Contador y agrupación
-    demo_contador_agrupacion();
+    demo_counter_grouping();
 
     // Ejercicio 4: Agenda de contactos
     demo_agenda();
@@ -61,7 +61,7 @@ fn merge_adding(
     result
 }
 
-fn demo_operaciones_basicas() {
+fn demo_basic_operations() {
     println!("--- Ejercicio 1: Operaciones Básicas ---");
 
     // Crear desde vectores
@@ -255,7 +255,7 @@ fn histogram(frequency: &HashMap<String, usize>) -> String {
     result
 }
 
-fn demo_contador_agrupacion() {
+fn demo_counter_grouping() {
     println!("--- Ejercicio 3: Contador y Agrupación ---");
 
     // Frecuencia de números

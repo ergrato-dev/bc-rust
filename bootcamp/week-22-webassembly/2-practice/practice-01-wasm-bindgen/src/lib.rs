@@ -10,13 +10,13 @@ pub fn greet(name: &str) -> String {
 
 /// Suma dos números enteros.
 #[wasm_bindgen]
-pub fn suma(a: i32, b: i32) -> i32 {
+pub fn sum(a: i32, b: i32) -> i32 {
     a + b
 }
 
 /// Invierte una cadena de texto.
 #[wasm_bindgen]
-pub fn invertir(s: &str) -> String {
+pub fn reverse(s: &str) -> String {
     s.chars().rev().collect()
 }
 
@@ -25,18 +25,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn greet_basico() {
+    fn greet_basic() {
         assert_eq!(greet("Rust"), "¡Hola, Rust!");
     }
 
     #[test]
-    fn suma_correcta() {
-        assert_eq!(suma(2, 3), 5);
+    fn sum_is_correct() {
+        assert_eq!(sum(2, 3), 5);
     }
 
     #[test]
-    fn invertir_string() {
-        assert_eq!(invertir("abc"), "cba");
+    fn reverse_string() {
+        assert_eq!(reverse("abc"), "cba");
     }
 }
 
@@ -46,7 +46,7 @@ mod wasm_tests {
     use wasm_bindgen_test::*;
 
     #[wasm_bindgen_test]
-    fn greet_en_wasm() {
+    fn greet_in_wasm() {
         assert_eq!(super::greet("WASM"), "¡Hola, WASM!");
     }
 }

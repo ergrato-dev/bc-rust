@@ -1,0 +1,8 @@
+[package]
+name = "practice-01-basic-enums"
+version = "0.1.0"
+edition = "2024"
+description = "Practice 01: Basic Enums - Weekday enum with methods"
+
+
+[dependencies]

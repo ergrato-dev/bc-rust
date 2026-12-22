@@ -1,0 +1,5 @@
+[package]
+name = "practice-03-text-types"
+version = "0.1.0"
+edition = "2024"
+description = "Practice 03: Text types - char and String"

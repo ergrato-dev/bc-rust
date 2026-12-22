@@ -28,7 +28,7 @@
 
 ---
 
-## 🏗️ Producto (30 pts): `project-optimizacion`
+## 🏗️ Producto (30 pts): `project-optimization`
 
 | Criterio | Puntos |
 |----------|--------|

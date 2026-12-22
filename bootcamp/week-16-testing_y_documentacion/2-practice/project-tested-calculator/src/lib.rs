@@ -204,11 +204,11 @@ pub fn factorial(n: i64) -> Result<u64, CalculatorError> {
         return Err(CalculatorError::Overflow);
     }
 
-    let mut resultado: u64 = 1;
+    let mut result: u64 = 1;
     for i in 2..=n as u64 {
-        resultado *= i;
+        result *= i;
     }
-    Ok(resultado)
+    Ok(result)
 }
 
 /// Calcula el maximo comun divisor.

@@ -28,7 +28,7 @@ Fn (solo lectura)
 ### Ejercicio 1: Aceptar Fn (4 puntos)
 
 ```rust
-fn aplicar_fn<F>(valor: i32, f: F) -> i32
+fn apply_fn<F>(value: i32, f: F) -> i32
 where
     F: Fn(i32) -> i32
 {
@@ -39,7 +39,7 @@ where
 ### Ejercicio 2: Aceptar FnMut (4 puntos)
 
 ```rust
-fn aplicar_fn_mut_veces<F>(f: &mut F, veces: usize) -> Vec<i32>
+fn apply_fn_mut_times<F>(f: &mut F, times: usize) -> Vec<i32>
 where
     F: FnMut() -> i32
 {
@@ -50,7 +50,7 @@ where
 ### Ejercicio 3: Aceptar FnOnce (4 puntos)
 
 ```rust
-fn aplicar_fn_once<F>(f: F) -> i32
+fn apply_fn_once<F>(f: F) -> i32
 where
     F: FnOnce() -> i32
 {
@@ -61,7 +61,7 @@ where
 ### Ejercicio 4: Filtrar con Fn (4 puntos)
 
 ```rust
-fn filtrar<F>(lista: &[i32], predicado: F) -> Vec<i32>
+fn filter_items<F>(list: &[i32], predicate: F) -> Vec<i32>
 where
     F: Fn(&i32) -> bool
 {
@@ -72,7 +72,7 @@ where
 ### Ejercicio 5: Retornar Box<dyn Fn> (4 puntos)
 
 ```rust
-fn crear_multiplicador_boxed(factor: i32) -> Box<dyn Fn(i32) -> i32> {
+fn make_boxed_multiplier(factor: i32) -> Box<dyn Fn(i32) -> i32> {
     // Tu código aquí - usa Box::new(move |x| ...)
 }
 ```

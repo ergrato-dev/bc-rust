@@ -39,16 +39,16 @@ Al finalizar esta semana, serás capaz de:
 
 | Ejercicio | Tema | Puntos |
 |-----------|------|--------|
-| [practica-01](2-practica/practica-01-closures-basicos/) | Closures básicos | 15 |
-| [practica-02](2-practica/practica-02-captura/) | Modos de captura | 15 |
-| [practica-03](2-practica/practica-03-fn-traits/) | Fn, FnMut, FnOnce | 20 |
-| [practica-04](2-practica/practica-04-iteradores/) | Iteradores | 20 |
+| [practica-01](2-practica/practice-01-closures-basic/) | Closures básicos | 15 |
+| [practica-02](2-practica/practice-02-capture/) | Modos de captura | 15 |
+| [practica-03](2-practica/practice-03-fn-traits/) | Fn, FnMut, FnOnce | 20 |
+| [practica-04](2-practica/practice-04-iterators-advanced/) | Iteradores | 20 |
 
 ### 3. Proyecto (1 hora)
 
 | Proyecto | Descripción | Puntos |
 |----------|-------------|--------|
-| [proyecto-pipeline](3-proyecto/proyecto-pipeline/) | Pipeline de procesamiento de datos | 30 |
+| [project-pipeline](3-proyecto/project-pipeline/) | Pipeline de procesamiento de datos | 30 |
 
 ---
 
@@ -240,12 +240,12 @@ semana-12/
 │   ├── 04-iteradores.md
 │   └── 05-iteradores-avanzados.md
 ├── 2-practica/
-│   ├── practica-01-closures-basicos/
-│   ├── practica-02-captura/
-│   ├── practica-03-fn-traits/
-│   └── practica-04-iteradores/
+│   ├── practice-01-closures-basic/
+│   ├── practice-02-capture/
+│   ├── practice-03-fn-traits/
+│   └── practice-04-iterators-advanced/
 ├── 3-proyecto/
-│   └── proyecto-pipeline/
+│   └── project-pipeline/
 ├── 4-recursos/
 │   └── RECURSOS.md
 └── 5-glosario/

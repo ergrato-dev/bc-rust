@@ -1,6 +1,0 @@
-[package]
-name = "practice-03-traits-derivables"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]

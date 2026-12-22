@@ -14,9 +14,9 @@ use std::rc::{Rc, Weak};
 fn main() {
     println!("=== Proyecto: Cache LRU ===\n");
 
-    demo_cache_basico();
-    demo_cache_con_capacidad();
-    demo_cache_estadisticas();
+    demo_cache_basic();
+    demo_cache_with_capacity();
+    demo_cache_statistics();
 
     println!("\n✅ Proyecto completado!");
 }
@@ -240,7 +240,7 @@ where
 // DEMOS
 // ============================================================
 
-fn demo_cache_basico() {
+fn demo_cache_basic() {
     println!("--- Demo: Cache Básico ---");
     
     let cache: LruCache<&str, i32> = LruCache::new(3);
@@ -263,7 +263,7 @@ fn demo_cache_basico() {
     cache.print_cache();
 }
 
-fn demo_cache_con_capacidad() {
+fn demo_cache_with_capacity() {
     println!("\n--- Demo: Cache con Capacidad ---");
     
     let cache: LruCache<i32, String> = LruCache::new(2);
@@ -284,7 +284,7 @@ fn demo_cache_con_capacidad() {
     }
 }
 
-fn demo_cache_estadisticas() {
+fn demo_cache_statistics() {
     println!("\n--- Demo: Estadísticas ---");
     
     let cache: LruCache<&str, &str> = LruCache::new(3);

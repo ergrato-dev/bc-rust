@@ -6,16 +6,16 @@ cd "$(dirname "$0")/.."
 
 # Ejercicios que NO compilan hasta que el aprendiz los completa.
 NO_COMPILAN=(
-  practica-01-enums-basicos        # sem. 05: faltan las variantes del enum
-  practice-01-macro-rules-basico   # sem. 18: las macros están por escribir
-  practice-02-macro-rules-avanzado
+  practice-01-basic-enums          # sem. 05: faltan las variantes del enum
+  practice-01-macro-rules-basic    # sem. 18: las macros están por escribir
+  practice-02-macro-rules-advanced
   practice-03-custom-derive
   practice-04-attribute-macro
   project-macro-toolkit
 )
 # Su código compila; sus tests, solo con el ejercicio resuelto.
 TESTS_NO_COMPILAN=(
-  practica-04-generics-avanzados   # sem. 10: falta el tipo asociado
+  practice-04-advanced-generics    # sem. 10: falta el tipo asociado
 )
 
 excluir() { printf -- '--exclude %s ' "$@"; }

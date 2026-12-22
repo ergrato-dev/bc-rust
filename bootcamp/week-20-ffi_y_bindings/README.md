@@ -60,11 +60,11 @@ cbindgen --config cbindgen.toml --output include/libreria.h
 
 | # | Práctica | Descripción | Tiempo |
 |---|----------|-------------|--------|
-| 1 | [practice-01-c-desde-rust](2-practice/practice-01-c-desde-rust/) | Llamar `strlen`, `abs`, `malloc` desde Rust | 30 min |
-| 2 | [practice-02-rust-hacia-c](2-practice/practice-02-rust-hacia-c/) | Exportar `Point` con `#[unsafe(no_mangle)]` y `#[repr(C)]` | 30 min |
-| 3 | [practice-03-pyo3-basico](2-practice/practice-03-pyo3-basico/) | `#[pyfunction]`, `#[pyclass]`, `#[pymodule]` | 30 min |
-| 4 | [practice-04-napi-basico](2-practice/practice-04-napi-basico/) | `#[napi]` functions y clase para Node.js | 30 min |
-| P | [project-libreria-ffi](2-practice/project-libreria-ffi/) | Mini motor de estadísticas con API C completa | 90 min |
+| 1 | [practice-01-c-from-rust](2-practice/practice-01-c-from-rust/) | Llamar `strlen`, `abs`, `malloc` desde Rust | 30 min |
+| 2 | [practice-02-rust-to-c](2-practice/practice-02-rust-to-c/) | Exportar `Point` con `#[unsafe(no_mangle)]` y `#[repr(C)]` | 30 min |
+| 3 | [practice-03-pyo3-basic](2-practice/practice-03-pyo3-basic/) | `#[pyfunction]`, `#[pyclass]`, `#[pymodule]` | 30 min |
+| 4 | [practice-04-napi-basic](2-practice/practice-04-napi-basic/) | `#[napi]` functions y clase para Node.js | 30 min |
+| P | [project-ffi-library](2-practice/project-ffi-library/) | Mini motor de estadísticas con API C completa | 90 min |
 
 ---
 
@@ -72,17 +72,17 @@ cbindgen --config cbindgen.toml --output include/libreria.h
 
 ```bash
 # Prácticas C puras (no requieren setup adicional)
-cargo test -p practice-01-c-desde-rust
-cargo test -p practice-02-rust-hacia-c
-cargo test -p project-libreria-ffi
+cargo test -p practice-01-c-from-rust
+cargo test -p practice-02-rust-to-c
+cargo test -p project-ffi-library
 
 # Práctica PyO3 (requiere Python + maturin)
-cd 2-practice/practice-03-pyo3-basico
+cd 2-practice/practice-03-pyo3-basic
 maturin develop
-python3 -c "import practice_03_pyo3_basico as m; print(m.suma(3, 4))"
+python3 -c "import practice_03_pyo3_basic as m; print(m.suma(3, 4))"
 
 # Práctica napi-rs (requiere Node.js)
-cd 2-practice/practice-04-napi-basico
+cd 2-practice/practice-04-napi-basic
 napi build --platform
 node -e "const m = require('./index.node'); console.log(m.suma(3, 4))"
 ```

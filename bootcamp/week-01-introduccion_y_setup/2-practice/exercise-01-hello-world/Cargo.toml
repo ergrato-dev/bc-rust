@@ -1,5 +1,5 @@
 [package]
-name = "ejercicio-01-hello-world"
+name = "exercise-01-hello-world"
 version = "0.1.0"
 edition = "2024"
 description = "First Rust Bootcamp exercise: Hello World"

@@ -14,46 +14,46 @@ pub trait Describe {
 
 // ── Struct con campos nombrados ──────────────────────────────
 #[derive(Describe, Debug)]
-struct Usuario {
-    nombre: String,
-    edad: u32,
-    activo: bool,
+struct User {
+    name: String,
+    age: u32,
+    active: bool,
 }
 
 // ── Struct con campos posicionales (tuple struct) ────────────
 #[derive(Describe, Debug)]
-struct Punto(f64, f64);
+struct Point(f64, f64);
 
 // ── Struct unit (sin campos) ─────────────────────────────────
 #[derive(Describe, Debug)]
-struct Marcador;
+struct Marker;
 
 // ── Struct con un solo campo ─────────────────────────────────
 #[derive(Describe, Debug)]
 struct Wrapper {
-    valor: i64,
+    value: i64,
 }
 
 fn main() {
-    let u = Usuario {
-        nombre: String::from("Ana"),
-        edad: 30,
-        activo: true,
+    let u = User {
+        name: String::from("Ana"),
+        age: 30,
+        active: true,
     };
     println!("{}", u.describe());
-    // Esperado: Usuario { nombre: "Ana", edad: 30, activo: true }
+    // Esperado: User { name: "Ana", age: 30, active: true }
 
-    let p = Punto(3.14, 2.71);
+    let p = Point(3.14, 2.71);
     println!("{}", p.describe());
-    // Esperado: Punto { 0: 3.14, 1: 2.71 }
+    // Esperado: Point { 0: 3.14, 1: 2.71 }
 
-    let m = Marcador;
+    let m = Marker;
     println!("{}", m.describe());
     // Esperado: Marcador
 
-    let w = Wrapper { valor: -42 };
+    let w = Wrapper { value: -42 };
     println!("{}", w.describe());
-    // Esperado: Wrapper { valor: -42 }
+    // Esperado: Wrapper { value: -42 }
 }
 
 #[cfg(test)]
@@ -61,53 +61,53 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_describe_campos_nombrados() {
-        let u = Usuario {
-            nombre: String::from("Carlos"),
-            edad: 25,
-            activo: false,
+    fn test_describe_named_fields() {
+        let u = User {
+            name: String::from("Carlos"),
+            age: 25,
+            active: false,
         };
         let desc = u.describe();
-        assert!(desc.contains("Usuario"), "debe contener el nombre del tipo");
-        assert!(desc.contains("nombre"), "debe contener el campo 'nombre'");
+        assert!(desc.contains("User"), "debe contener el nombre del tipo");
+        assert!(desc.contains("name"), "debe contener el campo 'name'");
         assert!(desc.contains("Carlos"), "debe contener el valor del campo");
-        assert!(desc.contains("edad"), "debe contener el campo 'edad'");
+        assert!(desc.contains("age"), "debe contener el campo 'age'");
         assert!(desc.contains("25"), "debe contener el valor numérico");
     }
 
     #[test]
-    fn test_describe_campos_posicionales() {
-        let p = Punto(1.0, 2.0);
+    fn test_describe_positional_fields() {
+        let p = Point(1.0, 2.0);
         let desc = p.describe();
-        assert!(desc.contains("Punto"), "debe contener el nombre del tipo");
+        assert!(desc.contains("Point"), "debe contener el nombre del tipo");
         assert!(desc.contains('0'), "debe contener índice 0");
         assert!(desc.contains('1'), "debe contener índice 1");
     }
 
     #[test]
     fn test_describe_unit() {
-        let m = Marcador;
+        let m = Marker;
         let desc = m.describe();
-        assert_eq!(desc, "Marcador");
+        assert_eq!(desc, "Marker");
     }
 
     #[test]
     fn test_describe_wrapper() {
-        let w = Wrapper { valor: 99 };
+        let w = Wrapper { value: 99 };
         let desc = w.describe();
         assert!(desc.contains("Wrapper"));
         assert!(desc.contains("99"));
     }
 
     #[test]
-    fn test_describe_no_modifica_debug() {
+    fn test_describe_keeps_debug() {
         // derive(Describe) no debe interferir con derive(Debug)
-        let u = Usuario {
-            nombre: String::from("Test"),
-            edad: 1,
-            activo: true,
+        let u = User {
+            name: String::from("Test"),
+            age: 1,
+            active: true,
         };
         let debug = format!("{:?}", u);
-        assert!(debug.contains("Usuario"));
+        assert!(debug.contains("User"));
     }
 }

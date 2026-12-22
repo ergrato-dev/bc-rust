@@ -1,0 +1,5 @@
+[package]
+name = "practice-03-constructors"
+version = "0.1.0"
+edition = "2024"
+description = "Week 04 Practice: Structs and methods"

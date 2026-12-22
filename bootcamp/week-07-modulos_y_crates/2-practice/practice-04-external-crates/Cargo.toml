@@ -1,0 +1,12 @@
+[package]
+name = "practice-04-external-crates"
+version = "0.1.0"
+edition = "2024"
+description = "Practice 04: External crates - Using dependencies from crates.io"
+
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+rand.workspace = true

@@ -1,0 +1,5 @@
+[package]
+name = "practice-01-variable-declaration"
+version = "0.1.0"
+edition = "2024"
+description = "Practice 01: Variable declaration - immutable, mutable, and type annotations"

@@ -28,16 +28,16 @@ Al finalizar esta semana, serás capaz de:
 
 | # | Ejercicio | Descripción |
 |---|-----------|-------------|
-| 1 | [Módulos Básicos](2-practica/practica-01-modulos-basicos/) | Crear y usar módulos inline |
-| 2 | [Visibilidad](2-practica/practica-02-visibilidad/) | Control de acceso con pub |
-| 3 | [Estructura de Archivos](2-practica/practica-03-estructura-archivos/) | Módulos en archivos separados |
-| 4 | [Crates Externos](2-practica/practica-04-crates-externos/) | Usar dependencias de crates.io |
+| 1 | [Módulos Básicos](2-practica/practice-01-basic-modules/) | Crear y usar módulos inline |
+| 2 | [Visibilidad](2-practica/practice-02-visibility/) | Control de acceso con pub |
+| 3 | [Estructura de Archivos](2-practica/practice-03-file-structure/) | Módulos en archivos separados |
+| 4 | [Crates Externos](2-practica/practice-04-external-crates/) | Usar dependencias de crates.io |
 
 ### Proyecto Semanal
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [Biblioteca de Geometría](3-proyecto/proyecto-geometria/) | Biblioteca modular con shapes, cálculos y formateo |
+| [Biblioteca de Geometría](3-proyecto/project-geometry/) | Biblioteca modular con shapes, cálculos y formateo |
 
 ## ⏱️ Distribución del Tiempo
 
@@ -83,12 +83,12 @@ semana-07/
 │   ├── 04-archivos-carpetas.md
 │   └── 05-crates-cargo.md
 ├── 2-practica/
-│   ├── practica-01-modulos-basicos/
-│   ├── practica-02-visibilidad/
-│   ├── practica-03-estructura-archivos/
-│   └── practica-04-crates-externos/
+│   ├── practice-01-basic-modules/
+│   ├── practice-02-visibility/
+│   ├── practice-03-file-structure/
+│   └── practice-04-external-crates/
 ├── 3-proyecto/
-│   └── proyecto-geometria/
+│   └── project-geometry/
 ├── 4-recursos/
 │   ├── ebook-free/
 │   ├── videografia/

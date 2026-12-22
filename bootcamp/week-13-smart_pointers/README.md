@@ -27,10 +27,10 @@ Al finalizar esta semana, serás capaz de:
 
 | Ejercicio | Tema | Dificultad |
 |-----------|------|------------|
-| [practica-01-box](2-practica/practica-01-box/) | Box y tipos recursivos | ⭐⭐ |
-| [practica-02-rc-arc](2-practica/practica-02-rc-arc/) | Rc y Arc | ⭐⭐⭐ |
-| [practica-03-refcell](2-practica/practica-03-refcell/) | RefCell | ⭐⭐⭐ |
-| [practica-04-weak](2-practica/practica-04-weak/) | Weak y ciclos | ⭐⭐⭐⭐ |
+| [practice-01-box](2-practica/practice-01-box/) | Box y tipos recursivos | ⭐⭐ |
+| [practice-02-rc-arc](2-practica/practice-02-rc-arc/) | Rc y Arc | ⭐⭐⭐ |
+| [practice-03-refcell](2-practica/practice-03-refcell/) | RefCell | ⭐⭐⭐ |
+| [practice-04-weak](2-practica/practice-04-weak/) | Weak y ciclos | ⭐⭐⭐⭐ |
 
 ### Proyecto
 

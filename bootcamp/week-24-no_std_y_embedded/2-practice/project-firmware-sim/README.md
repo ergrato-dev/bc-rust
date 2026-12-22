@@ -7,8 +7,8 @@ Simular el núcleo de un firmware embebido: cola de eventos y buffer ADC, sin he
 
 | Componente | Descripción |
 |------------|-------------|
-| `ColaEventos` | Cola SPSC de hasta 16 eventos (simula ISR → main loop) |
-| `Evento` | Enum de eventos del sistema |
+| `EventQueue` | Cola SPSC de hasta 16 eventos (simula ISR → main loop) |
+| `Event` | Enum de eventos del sistema |
 | `BufferAdc` | Buffer de hasta 32 muestras ADC de 12 bits |
 
 ## 🛠️ Cómo ejecutar
@@ -20,7 +20,7 @@ cargo test
 ## ✅ Criterios de Aceptación
 
 - [ ] `#![no_std]` con `heapless`
-- [ ] `ColaEventos` con capacidad 16, FIFO correcto
+- [ ] `EventQueue` con capacidad 16, FIFO correcto
 - [ ] `BufferAdc` con promedio en punto fijo
 - [ ] Máscara de 12 bits aplicada al ingresar muestras
 - [ ] `cargo test` pasa

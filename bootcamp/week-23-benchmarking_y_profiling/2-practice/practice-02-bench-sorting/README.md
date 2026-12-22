@@ -14,4 +14,4 @@ cargo bench
 
 - [ ] 4 algoritmos implementados y correctos (`cargo test`)
 - [ ] Benchmark con 3 tamaños: 100, 1_000, 5_000
-- [ ] `stdlib_sort` más rápido que `burbuja` en tamaños grandes
+- [ ] `stdlib_sort` más rápido que `bubble_sort` en tamaños grandes

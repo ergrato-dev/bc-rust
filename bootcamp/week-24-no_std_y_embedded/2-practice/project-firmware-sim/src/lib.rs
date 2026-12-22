@@ -8,45 +8,45 @@ use heapless::Vec;
 
 /// Tipos de evento del sistema.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Evento {
-    BotonPresionado,
-    SensorListo(u16),
+pub enum Event {
+    ButtonPressed,
+    SensorReady(u16),
     Timeout,
     ErrorHardware,
     Reset,
 }
 
 /// Cola de eventos — capacidad máxima 16, comunicación entre "ISR" y main loop.
-pub struct ColaEventos {
+pub struct EventQueue {
     // `Queue<T, N>` guarda N - 1 elementos: 17 da capacidad para 16
-    cola: Queue<Evento, 17>,
+    queue: Queue<Event, 17>,
 }
 
-impl ColaEventos {
+impl EventQueue {
     /// Crea una cola de eventos vacía.
     pub fn new() -> Self {
-        ColaEventos {
-            cola: Queue::new(),
+        EventQueue {
+            queue: Queue::new(),
         }
     }
 
     /// Encola un evento (llamado desde "ISR"). Retorna `Err` si la cola está llena.
-    pub fn enviar(&mut self, evento: Evento) -> Result<(), Evento> {
-        self.cola.enqueue(evento)
+    pub fn send(&mut self, event: Event) -> Result<(), Event> {
+        self.queue.enqueue(event)
     }
 
     /// Desencola el próximo evento (llamado desde el main loop).
-    pub fn recibir(&mut self) -> Option<Evento> {
-        self.cola.dequeue()
+    pub fn receive(&mut self) -> Option<Event> {
+        self.queue.dequeue()
     }
 
     /// Retorna el número de eventos pendientes.
-    pub fn pendientes(&self) -> usize {
-        self.cola.len()
+    pub fn pending(&self) -> usize {
+        self.queue.len()
     }
 }
 
-impl Default for ColaEventos {
+impl Default for EventQueue {
     fn default() -> Self {
         Self::new()
     }
@@ -54,39 +54,39 @@ impl Default for ColaEventos {
 
 /// Buffer circular de lecturas de un sensor ADC (12 bits, max 32 muestras).
 pub struct BufferAdc {
-    muestras: Vec<u16, 32>,
+    samples: Vec<u16, 32>,
 }
 
 impl BufferAdc {
     /// Crea un buffer vacío.
     pub fn new() -> Self {
         BufferAdc {
-            muestras: Vec::new(),
+            samples: Vec::new(),
         }
     }
 
     /// Agrega una muestra (valor 0–4095). Retorna `Err` si el buffer está lleno.
-    pub fn agregar(&mut self, muestra: u16) -> Result<(), ()> {
-        self.muestras.push(muestra & 0x0FFF).map_err(|_| ())
+    pub fn add(&mut self, sample: u16) -> Result<(), ()> {
+        self.samples.push(sample & 0x0FFF).map_err(|_| ())
     }
 
     /// Calcula el promedio de las muestras en punto fijo (×100 para 2 decimales).
-    pub fn promedio_fp(&self) -> Option<u32> {
-        if self.muestras.is_empty() {
+    pub fn average_fp(&self) -> Option<u32> {
+        if self.samples.is_empty() {
             return None;
         }
-        let suma: u32 = self.muestras.iter().map(|&x| x as u32).sum();
-        Some(suma * 100 / self.muestras.len() as u32)
+        let sum: u32 = self.samples.iter().map(|&x| x as u32).sum();
+        Some(sum * 100 / self.samples.len() as u32)
     }
 
     /// Retorna el número de muestras almacenadas.
     pub fn len(&self) -> usize {
-        self.muestras.len()
+        self.samples.len()
     }
 
     /// Retorna `true` si no hay muestras.
     pub fn is_empty(&self) -> bool {
-        self.muestras.is_empty()
+        self.samples.is_empty()
     }
 }
 
@@ -104,39 +104,39 @@ mod tests {
     use super::*;
 
     #[test]
-    fn cola_enviar_recibir() {
-        let mut cola = ColaEventos::new();
-        cola.enviar(Evento::BotonPresionado).unwrap();
-        cola.enviar(Evento::SensorListo(1234)).unwrap();
-        assert_eq!(cola.pendientes(), 2);
-        assert_eq!(cola.recibir(), Some(Evento::BotonPresionado));
-        assert_eq!(cola.recibir(), Some(Evento::SensorListo(1234)));
-        assert_eq!(cola.recibir(), None);
+    fn queue_send_receive() {
+        let mut queue = EventQueue::new();
+        queue.send(Event::ButtonPressed).unwrap();
+        queue.send(Event::SensorReady(1234)).unwrap();
+        assert_eq!(queue.pending(), 2);
+        assert_eq!(queue.receive(), Some(Event::ButtonPressed));
+        assert_eq!(queue.receive(), Some(Event::SensorReady(1234)));
+        assert_eq!(queue.receive(), None);
     }
 
     #[test]
-    fn cola_llena_retorna_err() {
-        let mut cola = ColaEventos::new();
+    fn full_queue_returns_err() {
+        let mut queue = EventQueue::new();
         for _ in 0..16 {
-            cola.enviar(Evento::Timeout).unwrap();
+            queue.send(Event::Timeout).unwrap();
         }
-        assert!(cola.enviar(Evento::Reset).is_err());
+        assert!(queue.send(Event::Reset).is_err());
     }
 
     #[test]
-    fn adc_promedio() {
+    fn adc_average() {
         let mut buf = BufferAdc::new();
-        buf.agregar(100).unwrap();
-        buf.agregar(200).unwrap();
-        buf.agregar(300).unwrap();
+        buf.add(100).unwrap();
+        buf.add(200).unwrap();
+        buf.add(300).unwrap();
         // promedio = 200, × 100 = 20000
-        assert_eq!(buf.promedio_fp(), Some(20000));
+        assert_eq!(buf.average_fp(), Some(20000));
     }
 
     #[test]
-    fn adc_mascara_12bits() {
+    fn adc_mask_12bits() {
         let mut buf = BufferAdc::new();
-        buf.agregar(0xFFFF).unwrap(); // se enmasca a 0x0FFF = 4095
-        assert_eq!(buf.muestras[0], 4095);
+        buf.add(0xFFFF).unwrap(); // se enmasca a 0x0FFF = 4095
+        assert_eq!(buf.samples[0], 4095);
     }
 }

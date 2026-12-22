@@ -78,8 +78,8 @@ Al finalizar esta semana, serás capaz de:
 
 | # | Práctica | Descripción | Tiempo |
 |---|----------|-------------|--------|
-| 1 | [practice-01-macro-rules-basico](2-practice/practice-01-macro-rules-basico/) | `macro_rules!` básico: `map!`, `assert_matches!` | 30 min |
-| 2 | [practice-02-macro-rules-avanzado](2-practice/practice-02-macro-rules-avanzado/) | Patrones avanzados, repetición, recursión | 30 min |
+| 1 | [practice-01-macro-rules-basic](2-practice/practice-01-macro-rules-basic/) | `macro_rules!` básico: `map!`, `assert_matches!` | 30 min |
+| 2 | [practice-02-macro-rules-advanced](2-practice/practice-02-macro-rules-advanced/) | Patrones avanzados, repetición, recursión | 30 min |
 | 3 | [practice-03-custom-derive](2-practice/practice-03-custom-derive/) | `#[derive(Describe)]` con `syn` + `quote` | 45 min |
 | 4 | [practice-04-attribute-macro](2-practice/practice-04-attribute-macro/) | `#[log_call]` attribute macro | 45 min |
 | P | [project-macro-toolkit](2-practice/project-macro-toolkit/) | Librería de macros utilitarias | 90 min |
@@ -143,14 +143,14 @@ cargo --version
 cargo expand --version  # requiere: cargo install cargo-expand@1.0.129
 
 # Ejecutar práctica 1
-cargo run -p practice-01-macro-rules-basico
+cargo run -p practice-01-macro-rules-basic
 
 # Expandir macros de práctica 1
-cargo expand -p practice-01-macro-rules-basico
+cargo expand -p practice-01-macro-rules-basic
 
 # Ejecutar todos los tests de la semana
-cargo test -p practice-01-macro-rules-basico
-cargo test -p practice-02-macro-rules-avanzado
+cargo test -p practice-01-macro-rules-basic
+cargo test -p practice-02-macro-rules-advanced
 cargo test -p practice-03-custom-derive
 cargo test -p practice-04-attribute-macro
 cargo test -p project-macro-toolkit

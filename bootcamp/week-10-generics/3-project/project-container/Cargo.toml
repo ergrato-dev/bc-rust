@@ -1,0 +1,5 @@
+[package]
+name = "project-container"
+version = "0.1.0"
+edition = "2024"
+description = "Proyecto: Biblioteca de contenedores genéricos"

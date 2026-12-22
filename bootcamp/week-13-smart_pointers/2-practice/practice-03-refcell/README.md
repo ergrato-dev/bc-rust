@@ -53,10 +53,10 @@ fn calcular_costoso(&self) -> i32 { ... }
 
 ```bash
 # Ejecutar
-cargo run -p practica-03-refcell
+cargo run -p practice-03-refcell
 
 # Ejecutar tests
-cargo test -p practica-03-refcell
+cargo test -p practice-03-refcell
 ```
 
 ## ⚠️ Cuidado con Panic

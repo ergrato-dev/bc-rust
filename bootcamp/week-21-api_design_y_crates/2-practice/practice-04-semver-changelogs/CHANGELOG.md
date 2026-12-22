@@ -14,17 +14,17 @@ Este proyecto respeta [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Added
 
-- `con_precision(decimales: usize)` — configura los decimales de resultado.
-- `historial() -> &[f64]` — devuelve el registro de operaciones previas.
+- `with_precision(decimales: usize)` — configura los decimales de resultado.
+- `history() -> &[f64]` — devuelve el registro de operaciones previas.
 
 ### Changed
 
-- `dividir(a, b)` ahora retorna `Result<f64, CalculadoraError>` en lugar de `f64`.
+- `divide(a, b)` ahora retorna `Result<f64, CalculatorError>` en lugar de `f64`.
   - **Breaking change** respecto a 0.1.x: actualizar los callers para manejar el `Result`.
 
 ### Fixed
 
-- Corregido panic no controlado al dividir por cero; ahora retorna `Err(CalculadoraError::DivisionPorCero)`.
+- Corregido panic no controlado al dividir por cero; ahora retorna `Err(CalculatorError::DivisionByZero)`.
 
 ---
 
@@ -32,10 +32,10 @@ Este proyecto respeta [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Added
 
-- `sumar(a: f64, b: f64) -> f64` — suma de dos números.
+- `add(a: f64, b: f64) -> f64` — suma de dos números.
 - `restar(a: f64, b: f64) -> f64` — resta de dos números.
 - `multiplicar(a: f64, b: f64) -> f64` — multiplicación de dos números.
-- `dividir(a: f64, b: f64) -> f64` — división (panic si b == 0.0).
+- `divide(a: f64, b: f64) -> f64` — división (panic si b == 0.0).
 
 ---
 

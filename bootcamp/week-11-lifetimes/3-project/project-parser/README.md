@@ -14,7 +14,7 @@ Implementa un **parser de texto** que utiliza lifetimes para evitar copias innec
 ## 📦 Estructura del Proyecto
 
 ```
-proyecto-parser/
+project-parser/
 ├── Cargo.toml
 ├── README.md
 └── src/

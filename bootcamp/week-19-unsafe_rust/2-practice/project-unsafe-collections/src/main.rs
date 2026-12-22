@@ -124,7 +124,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn push_pop_basico() {
+    fn push_pop_basic() {
         let mut v: RawVec<i32> = RawVec::new();
         v.push(1);
         v.push(2);
@@ -137,7 +137,7 @@ mod tests {
     }
 
     #[test]
-    fn grow_automatico() {
+    fn grow_automatic() {
         let mut v: RawVec<i32> = RawVec::new();
         for i in 0..20 {
             v.push(i);
@@ -147,7 +147,7 @@ mod tests {
     }
 
     #[test]
-    fn get_fuera_de_rango() {
+    fn get_out_of_range() {
         let mut v: RawVec<i32> = RawVec::new();
         v.push(42);
         assert_eq!(v.get(0), Some(&42));

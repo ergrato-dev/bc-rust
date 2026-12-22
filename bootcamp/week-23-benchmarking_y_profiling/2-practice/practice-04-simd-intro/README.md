@@ -15,6 +15,6 @@ RUSTFLAGS="-C target-cpu=native" cargo bench
 
 ## ✅ Criterios de Aceptación
 
-- [ ] `suma_escalar` e `suma_iteradores` producen el mismo resultado
+- [ ] `scalar_sum` e `iterator_sum` producen el mismo resultado
 - [ ] `cargo bench` sin errores
 - [ ] El benchmark muestra rendimientos similares (el compilador autovectoriza ambas)

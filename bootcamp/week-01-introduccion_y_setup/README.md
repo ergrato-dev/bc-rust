@@ -40,7 +40,7 @@ Al finalizar esta semana, el estudiante será capaz de:
 
 | Ejercicio | Descripción | Dificultad |
 |-----------|-------------|------------|
-| [ejercicio-01](2-practica/ejercicio-01-hello-world/) | Hello, World! | ⭐ |
+| [ejercicio-01](2-practica/exercise-01-hello-world/) | Hello, World! | ⭐ |
 | [ejercicio-02](2-practica/ejercicio-02-hello-cargo/) | Proyecto con Cargo | ⭐ |
 | [ejercicio-03](2-practica/ejercicio-03-variables-intro/) | Primeras variables | ⭐⭐ |
 
@@ -70,7 +70,7 @@ Al finalizar esta semana, el estudiante será capaz de:
 
 ## 📊 Evaluación
 
-Ver [rúbrica de evaluación](rubrica-evaluacion.md) para criterios detallados.
+Ver [rúbrica de evaluación](RUBRICA_EVALUACION.md) para criterios detallados.
 
 | Tipo | Peso | Descripción |
 |------|------|-------------|

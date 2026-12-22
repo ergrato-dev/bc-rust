@@ -40,16 +40,16 @@ Al finalizar esta semana, serás capaz de:
 
 | # | Práctica | Duración | Descripción |
 |---|----------|----------|-------------|
-| 01 | [Declaración de Variables](./2-practica/practica-01-declaracion-variables/) | 25 min | Inmutables, mutables, inferencia |
-| 02 | [Tipos Numéricos](./2-practica/practica-02-tipos-numericos/) | 30 min | Enteros, flotantes, operaciones |
-| 03 | [Tipos Texto](./2-practica/practica-03-tipos-texto/) | 25 min | char, String, &str |
-| 04 | [Shadowing Avanzado](./2-practica/practica-04-shadowing-avanzado/) | 30 min | Casos de uso y patrones |
+| 01 | [Declaración de Variables](./2-practica/practice-01-variable-declaration/) | 25 min | Inmutables, mutables, inferencia |
+| 02 | [Tipos Numéricos](./2-practica/practice-02-numeric-types/) | 30 min | Enteros, flotantes, operaciones |
+| 03 | [Tipos Texto](./2-practica/practice-03-text-types/) | 25 min | char, String, &str |
+| 04 | [Shadowing Avanzado](./2-practica/practice-04-shadowing-constants/) | 30 min | Casos de uso y patrones |
 
 ### 3. Proyecto Semanal (3-proyecto/)
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [Calculadora de Tipos](./3-proyecto/proyecto-calculadora-tipos/) | Calculadora que demuestra conversiones y operaciones entre tipos |
+| [Calculadora de Tipos](./3-proyecto/project-type-calculator/) | Calculadora que demuestra conversiones y operaciones entre tipos |
 
 ### 4. Recursos (4-recursos/)
 
@@ -81,7 +81,7 @@ Al finalizar esta semana, serás capaz de:
 | Desempeño | 40% | Prácticas completadas |
 | Producto | 30% | Proyecto semanal funcional |
 
-Ver [Rúbrica de Evaluación](./rubrica-evaluacion.md) para detalles.
+Ver [Rúbrica de Evaluación](./RUBRICA_EVALUACION.md) para detalles.
 
 ---
 

@@ -1,0 +1,5 @@
+[package]
+name = "practice-02-numeric-types"
+version = "0.1.0"
+edition = "2024"
+description = "Practice 02: Numeric types - integers and floating-point numbers"

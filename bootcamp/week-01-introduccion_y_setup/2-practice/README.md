@@ -12,10 +12,10 @@ Cada práctica te lleva de la mano con instrucciones detalladas, comandos espec�
 
 | # | Práctica | Duración | Descripción |
 |---|----------|----------|-------------|
-| 01 | [Setup Docker](./practica-01-setup-docker/) | 20-30 min | Configurar el entorno de desarrollo |
-| 02 | [Cargo Basics](./practica-02-cargo-basics/) | 25-35 min | Dominar los comandos básicos de Cargo |
-| 03 | [Hello Personalizado](./practica-03-hello-personalizado/) | 30-40 min | Crear programa con println! y formato |
-| 04 | [Exploración](./practica-04-exploracion/) | 40-50 min | Experimentar con el compilador y errores |
+| 01 | [Setup Docker](./practice-01-setup-docker/) | 20-30 min | Configurar el entorno de desarrollo |
+| 02 | [Cargo Basics](./practice-02-cargo-basics/) | 25-35 min | Dominar los comandos básicos de Cargo |
+| 03 | [Hello Personalizado](./practice-03-custom-hello/) | 30-40 min | Crear programa con println! y formato |
+| 04 | [Exploración](./practice-04-exploration/) | 40-50 min | Experimentar con el compilador y errores |
 
 ---
 
@@ -61,7 +61,7 @@ docker compose run --rm rust-dev
 cd bootcamp/semana-01/2-practica
 
 # 4. Comenzar con la Práctica 01
-cat practica-01-setup-docker/README.md
+cat practice-01-setup-docker/README.md
 ```
 
 ---
@@ -120,15 +120,15 @@ Si te atascas:
 ```
 2-practica/
 ├── README.md                              # Este archivo
-├── practica-01-setup-docker/
+├── practice-01-setup-docker/
 │   └── README.md                          # Instrucciones paso a paso
-├── practica-02-cargo-basics/
+├── practice-02-cargo-basics/
 │   └── README.md
-├── practica-03-hello-personalizado/
+├── practice-03-custom-hello/
 │   └── README.md
-├── practica-04-exploracion/
+├── practice-04-exploration/
 │   └── README.md
-└── ejercicio-01-hello-world/              # Ejercicio adicional (opcional)
+└── exercise-01-hello-world/              # Ejercicio adicional (opcional)
     ├── Cargo.toml
     ├── src/main.rs
     └── README.md

@@ -3,24 +3,24 @@
 fn main() {
     println!("=== Solución: Pipeline de Procesamiento ===\n");
 
-    demo_numeros();
+    demo_numbers();
     demo_strings();
-    demo_estadisticas();
-    demo_pipeline_personalizado();
+    demo_statistics();
+    demo_custom_pipeline();
 
     println!("\n✅ Proyecto completado!");
 }
 
 // PARTE 1: Pipeline de Números
-fn demo_numeros() {
+fn demo_numbers() {
     println!("--- Demo 1: Pipeline de Números ---");
     let numbers = vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    let result = procesar_numeros(&numbers);
+    let result = process_numbers(&numbers);
     println!("  Entrada: {:?}", numbers);
     println!("  Procesado: {:?}\n", result);
 }
 
-fn procesar_numeros(numbers: &[i32]) -> Vec<i32> {
+fn process_numbers(numbers: &[i32]) -> Vec<i32> {
     numbers
         .iter()
         .filter(|&x| x % 2 == 0)  // pares
@@ -33,12 +33,12 @@ fn procesar_numeros(numbers: &[i32]) -> Vec<i32> {
 fn demo_strings() {
     println!("--- Demo 2: Pipeline de Strings ---");
     let texts = vec!["  HOLA  ", "mundo", "", "  RUST  ", "   ", "programación"];
-    let result = limpiar_textos(&texts);
+    let result = clean_texts(&texts);
     println!("  Entrada: {:?}", texts);
     println!("  Limpio: {:?}\n", result);
 }
 
-fn limpiar_textos(texts: &[&str]) -> Vec<String> {
+fn clean_texts(texts: &[&str]) -> Vec<String> {
     let mut result: Vec<String> = texts
         .iter()
         .map(|s| s.trim())                    // quitar espacios
@@ -51,45 +51,45 @@ fn limpiar_textos(texts: &[&str]) -> Vec<String> {
 }
 
 // PARTE 3: Pipeline con Estadísticas
-fn demo_estadisticas() {
+fn demo_statistics() {
     println!("--- Demo 3: Pipeline con Estadísticas ---");
     let data = vec![10, 25, 30, 45, 50, 15, 80, 35];
-    let stats = calcular_estadisticas(&data);
+    let stats = compute_statistics(&data);
     println!("  Datos: {:?}", data);
     println!("  Estadísticas: {:?}\n", stats);
 }
 
 #[derive(Debug, PartialEq)]
-struct Estadisticas {
-    cantidad: usize,
-    suma: i32,
-    promedio: f64,
-    minimo: i32,
-    maximo: i32,
+struct Statistics {
+    count: usize,
+    sum: i32,
+    average: f64,
+    min: i32,
+    max: i32,
 }
 
-fn calcular_estadisticas(data: &[i32]) -> Option<Estadisticas> {
+fn compute_statistics(data: &[i32]) -> Option<Statistics> {
     if data.is_empty() {
         return None;
     }
 
-    let cantidad = data.len();
-    let suma: i32 = data.iter().sum();
-    let promedio = suma as f64 / cantidad as f64;
-    let minimo = *data.iter().min()?;
-    let maximo = *data.iter().max()?;
+    let count = data.len();
+    let sum: i32 = data.iter().sum();
+    let average = sum as f64 / count as f64;
+    let min = *data.iter().min()?;
+    let max = *data.iter().max()?;
 
-    Some(Estadisticas {
-        cantidad,
-        suma,
-        promedio,
-        minimo,
-        maximo,
+    Some(Statistics {
+        count,
+        sum,
+        average,
+        min,
+        max,
     })
 }
 
 // PARTE 4: Pipeline Configurable
-fn demo_pipeline_personalizado() {
+fn demo_custom_pipeline() {
     println!("--- Demo 4: Pipeline Configurable ---");
     
     let mut pipeline: Pipeline<i32> = Pipeline::new();
@@ -135,31 +135,31 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_procesar_numeros() {
-        let result = procesar_numeros(&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    fn test_process_numbers() {
+        let result = process_numbers(&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
         assert_eq!(result, vec![14, 18, 22, 26, 30]);
     }
 
     #[test]
-    fn test_limpiar_textos() {
+    fn test_clean_texts() {
         let texts = vec!["  ABC  ", "xy", "", "  Z  "];
-        let result = limpiar_textos(&texts);
+        let result = clean_texts(&texts);
         assert_eq!(result, vec!["z", "xy", "abc"]);
     }
 
     #[test]
-    fn test_estadisticas() {
-        let stats = calcular_estadisticas(&[10, 20, 30]).unwrap();
-        assert_eq!(stats.cantidad, 3);
-        assert_eq!(stats.suma, 60);
-        assert_eq!(stats.promedio, 20.0);
-        assert_eq!(stats.minimo, 10);
-        assert_eq!(stats.maximo, 30);
+    fn test_statistics() {
+        let stats = compute_statistics(&[10, 20, 30]).unwrap();
+        assert_eq!(stats.count, 3);
+        assert_eq!(stats.sum, 60);
+        assert_eq!(stats.average, 20.0);
+        assert_eq!(stats.min, 10);
+        assert_eq!(stats.max, 30);
     }
 
     #[test]
-    fn test_estadisticas_vacio() {
-        assert!(calcular_estadisticas(&[]).is_none());
+    fn test_statistics_empty() {
+        assert!(compute_statistics(&[]).is_none());
     }
 
     #[test]

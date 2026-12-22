@@ -6,16 +6,16 @@ fn main() {
     println!("=== Práctica 02: Strings ===\n");
 
     // Ejercicio 1: Conversiones
-    demo_conversiones();
+    demo_conversions();
 
     // Ejercicio 2: Manipulación
-    demo_manipulacion();
+    demo_manipulation();
 
     // Ejercicio 3: Parsing
     demo_parsing();
 
     // Ejercicio 4: Procesador de texto
-    demo_procesador();
+    demo_processor();
 }
 
 // ============================================================================
@@ -47,7 +47,7 @@ fn chars_to_string(chars: &[char]) -> String {
     chars.iter().collect()
 }
 
-fn demo_conversiones() {
+fn demo_conversions() {
     println!("--- Ejercicio 1: Conversiones ---");
 
     let s = to_string_owned("Hola");
@@ -132,7 +132,7 @@ fn replace_vowels(s: &str, replacement: char) -> String {
         .collect()
 }
 
-fn demo_manipulacion() {
+fn demo_manipulation() {
     println!("--- Ejercicio 2: Manipulación ---");
 
     let text = "hola mundo";
@@ -372,7 +372,7 @@ fn generate_summary(text: &str, max_words: usize) -> String {
     }
 }
 
-fn demo_procesador() {
+fn demo_processor() {
     println!("--- Ejercicio 4: Procesador de Texto ---");
 
     let text = "Rust es un lenguaje de programación moderno. \

@@ -28,13 +28,13 @@ Usa `impl Trait` como parámetro y retorno.
 ## Ejecutar Tests
 
 ```bash
-cargo test --package practica-04-trait-bounds
+cargo test --package practice-04-trait-bounds
 ```
 
 ## Estructura
 
 ```
-practica-04-trait-bounds/
+practice-04-trait-bounds/
 ├── Cargo.toml
 ├── src/
 │   └── main.rs

@@ -43,9 +43,9 @@ Al finalizar esta semana, serás capaz de:
 | # | Práctica | Descripción | Tiempo |
 |---|----------|-------------|--------|
 | 1 | [practice-01-raw-pointers](2-practice/practice-01-raw-pointers/) | Crear, verificar y desreferenciar raw pointers | 30 min |
-| 2 | [practice-02-unsafe-funciones](2-practice/practice-02-unsafe-funciones/) | `unsafe fn` con precondiciones documentadas | 30 min |
+| 2 | [practice-02-unsafe-functions](2-practice/practice-02-unsafe-functions/) | `unsafe fn` con precondiciones documentadas | 30 min |
 | 3 | [practice-03-unsafe-traits](2-practice/practice-03-unsafe-traits/) | `unsafe impl Send/Sync` para wrapper C | 30 min |
-| 4 | [practice-04-mem-y-transmute](2-practice/practice-04-mem-y-transmute/) | `std::mem`: `transmute`, `size_of`, `forget` | 30 min |
+| 4 | [practice-04-mem-and-transmute](2-practice/practice-04-mem-and-transmute/) | `std::mem`: `transmute`, `size_of`, `forget` | 30 min |
 | P | [project-unsafe-collections](2-practice/project-unsafe-collections/) | `RawVec<T>`: Vec con gestión manual de memoria | 90 min |
 
 ---
@@ -55,16 +55,16 @@ Al finalizar esta semana, serás capaz de:
 ```bash
 # Compilar todos los ejercicios de la semana
 cargo build -p practice-01-raw-pointers
-cargo build -p practice-02-unsafe-funciones
+cargo build -p practice-02-unsafe-functions
 cargo build -p practice-03-unsafe-traits
-cargo build -p practice-04-mem-y-transmute
+cargo build -p practice-04-mem-and-transmute
 cargo build -p project-unsafe-collections
 
 # Ejecutar tests
 cargo test -p practice-01-raw-pointers
-cargo test -p practice-02-unsafe-funciones
+cargo test -p practice-02-unsafe-functions
 cargo test -p practice-03-unsafe-traits
-cargo test -p practice-04-mem-y-transmute
+cargo test -p practice-04-mem-and-transmute
 cargo test -p project-unsafe-collections
 
 # Detectar UB con Miri (requiere nightly)

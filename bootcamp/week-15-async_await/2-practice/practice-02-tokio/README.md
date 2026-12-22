@@ -42,9 +42,9 @@ where
 Implementa un manejador que responda al primer evento:
 
 ```rust
-enum Evento {
+enum Event {
     Timer,
-    Usuario(String),
+    User(String),
     Shutdown,
 }
 
@@ -53,7 +53,7 @@ async fn esperar_evento(
     rx_usuario: &mut mpsc::Receiver<String>,
     rx_shutdown: &mut oneshot::Receiver<()>,
     timeout_ms: u64,
-) -> Evento {
+) -> Event {
     todo!()
 }
 ```
