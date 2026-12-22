@@ -46,7 +46,7 @@ mod animales {
 
 **Definición**: La forma de referirse a un item (función, struct, módulo) dentro del árbol de módulos.
 
-```rust
+```rust,ignore
 // Path absoluto
 crate::modulo::funcion()
 
@@ -63,7 +63,7 @@ self::funcion_local()
 
 **Definición**: Declara un nuevo módulo o referencia a un archivo de módulo externo.
 
-```rust
+```rust,ignore
 // Módulo inline
 mod interno {
     pub fn funcion() {}
@@ -79,11 +79,11 @@ mod externo; // busca externo.rs o externo/mod.rs
 
 **Definición**: Modificador de visibilidad que hace público un item.
 
-```rust
+```rust,ignore
 pub fn publica() {}          // Público total
 pub(crate) fn crate_() {}    // Visible en el crate
 pub(super) fn padre() {}     // Visible en módulo padre
-pub(in crate::ruta) fn() {}  // Visible en ruta específica
+pub(in crate::ruta) fn ruta_() {} // Visible en ruta específica
 fn privada() {}              // Privado (default)
 ```
 
@@ -93,7 +93,7 @@ fn privada() {}              // Privado (default)
 
 **Definición**: Trae items al scope actual para usarlos sin el path completo.
 
-```rust
+```rust,ignore
 use std::collections::HashMap;
 use std::io::{self, Read, Write};
 use crate::modulo::Item as MiItem;  // Renombrar
@@ -116,7 +116,7 @@ use std::io::Result as IoResult;
 
 **Definición**: Referencia a la raíz del crate actual. Base para paths absolutos.
 
-```rust
+```rust,ignore
 use crate::config::Config;
 crate::utilidades::helper()
 ```
@@ -127,7 +127,7 @@ crate::utilidades::helper()
 
 **Definición**: Referencia al módulo actual.
 
-```rust
+```rust,ignore
 use self::submodulo::Funcion;
 self::funcion_local()
 ```
@@ -138,7 +138,7 @@ self::funcion_local()
 
 **Definición**: Referencia al módulo padre del actual.
 
-```rust
+```rust,ignore
 use super::Tipo;
 super::funcion_padre()
 ```
@@ -163,7 +163,7 @@ super::funcion_padre()
 
 **Definición**: (Estilo antiguo) Archivo que representa un módulo en una carpeta. Equivalente al nombre de la carpeta.
 
-```
+```text
 src/
 ├── animales/
 │   └── mod.rs    ← representa mod animales
@@ -223,7 +223,7 @@ serde = "1.0"
 
 **Definición**: Visible solo dentro del path especificado.
 
-```rust
+```rust,ignore
 pub(in crate::modulo) fn visible_en_modulo() {}
 ```
 
@@ -288,7 +288,7 @@ members = ["core", "cli", "server"]
 
 **Definición**: Hacer público un item de un submódulo en un nivel superior.
 
-```rust
+```rust,ignore
 // En lib.rs
 pub use internal::PublicType;
 ```
@@ -299,7 +299,7 @@ pub use internal::PublicType;
 
 **Definición**: Conjunto de items comúnmente usados re-exportados para import conveniente.
 
-```rust
+```rust,ignore
 // biblioteca/prelude.rs
 pub use crate::{TipoA, TipoB, trait_comun::*};
 

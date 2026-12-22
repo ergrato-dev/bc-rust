@@ -33,42 +33,42 @@ impl<T> Deque<T> {
 
     /// Adds an element to the front of the deque.
     pub fn push_front(&mut self, value: T) {
-        self.elements.push_front(value);
+        todo!("See Queue: VecDeque already works at both ends")
     }
 
     /// Adds an element to the back of the deque.
     pub fn push_back(&mut self, value: T) {
-        self.elements.push_back(value);
+        todo!("Add at the back")
     }
 
     /// Removes and returns the front element.
     pub fn pop_front(&mut self) -> Option<T> {
-        self.elements.pop_front()
+        todo!("Remove from the front")
     }
 
     /// Removes and returns the back element.
     pub fn pop_back(&mut self) -> Option<T> {
-        self.elements.pop_back()
+        todo!("Remove from the back")
     }
 
     /// Returns a reference to the front element.
     pub fn front(&self) -> Option<&T> {
-        self.elements.front()
+        todo!("Reference to the first element")
     }
 
     /// Returns a reference to the back element.
     pub fn back(&self) -> Option<&T> {
-        self.elements.back()
+        todo!("Reference to the last element")
     }
 
     /// Returns the number of elements.
     pub fn len(&self) -> usize {
-        self.elements.len()
+        todo!("Number of elements")
     }
 
     /// Checks if the deque is empty.
     pub fn is_empty(&self) -> bool {
-        self.elements.is_empty()
+        todo!("true if there are no elements")
     }
 }
 
@@ -80,9 +80,7 @@ impl<T> Default for Deque<T> {
 
 impl<T: Debug> Debug for Deque<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Deque")
-            .field("elements", &self.elements)
-            .finish()
+        todo!("See Queue: f.debug_struct()")
     }
 }
 

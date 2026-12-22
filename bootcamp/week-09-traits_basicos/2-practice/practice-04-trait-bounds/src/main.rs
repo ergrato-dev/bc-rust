@@ -30,12 +30,12 @@ fn larger<T: PartialOrd>(a: T, b: T) -> T {
 
 /// Encuentra el menor de dos valores
 fn smaller<T: PartialOrd>(a: T, b: T) -> T {
-    if a <= b { a } else { b }
+    todo!("Ver larger()")
 }
 
 /// Duplica un valor clonable
 fn duplicate<T: Clone>(value: &T) -> (T, T) {
-    (value.clone(), value.clone())
+    todo!("Dos copias con clone()")
 }
 
 // ============================================
@@ -52,30 +52,17 @@ fn print_both<T: Display + Debug>(value: T) {
 
 /// Encuentra el mayor en una lista y lo imprime
 fn largest_in_list<T: PartialOrd + Display + Clone>(list: &[T]) -> Option<T> {
-    if list.is_empty() {
-        return None;
-    }
-    
-    let mut max = list[0].clone();
-    for item in list.iter() {
-        if item > &max {
-            max = item.clone();
-        }
-    }
-    Some(max)
+    todo!("None si está vacía; compara con > y clona el mayor")
 }
 
 /// Ordena y devuelve una copia
 fn sort_copy<T: Ord + Clone>(list: &[T]) -> Vec<T> {
-    let mut copy = list.to_vec();
-    copy.sort();
-    copy
+    todo!("to_vec() y sort()")
 }
 
 /// Cuenta elementos únicos
 fn count_unique<T: Eq + Hash + Clone>(list: &[T]) -> usize {
-    let set: std::collections::HashSet<T> = list.iter().cloned().collect();
-    set.len()
+    todo!("Recolecta en un HashSet")
 }
 
 // ============================================
@@ -90,7 +77,7 @@ where
     T: Display + Clone,
     U: Debug + Default,
 {
-    format!("T: {}, U: {:?}", t, u)
+    todo!("format!() con {{}} para t y {{:?}} para u")
 }
 
 /// Contenedor genérico con bounds
@@ -107,15 +94,11 @@ where
     T: Clone + Debug,
 {
     fn new(value: T) -> Self {
-        Container {
-            value: value.clone(),
-            history: vec![value],
-        }
+        todo!("El historial empieza con el valor inicial (clone)")
     }
     
     fn update(&mut self, new_value: T) {
-        self.history.push(self.value.clone());
-        self.value = new_value;
+        todo!("Guarda el nuevo valor también en el historial")
     }
     
     fn get(&self) -> &T {
@@ -152,20 +135,11 @@ where
     }
     
     fn insert(&mut self, key: K, value: V) {
-        self.data.insert(key, value);
+        todo!("Usa el insert() del HashMap")
     }
     
     fn get(&mut self, key: &K) -> Option<V> {
-        match self.data.get(key) {
-            Some(v) => {
-                self.hits += 1;
-                Some(v.clone())
-            }
-            None => {
-                self.misses += 1;
-                None
-            }
-        }
+        todo!("Suma en hits o en misses y devuelve una copia del valor")
     }
     
     fn stats(&self) -> (u32, u32) {
@@ -186,7 +160,7 @@ fn show(item: impl Display) {
 
 /// Acepta cualquier iterador de i32
 fn sum_iterator(iter: impl Iterator<Item = i32>) -> i32 {
-    iter.sum()
+    todo!("Los iteradores tienen sum()")
 }
 
 /// Retorna un iterador (tipo oculto)
@@ -196,24 +170,26 @@ fn create_range(start: i32, end: i32) -> impl Iterator<Item = i32> {
 
 /// Retorna un iterador con filtro
 fn even_numbers(up_to: i32) -> impl Iterator<Item = i32> {
-    (0..up_to).filter(|n| n % 2 == 0)
+    // TODO: los pares de 0 a up_to (sin incluirlo), con filter()
+    // (todo!() no compila aquí: impl Iterator exige un tipo concreto)
+    std::iter::empty()
 }
 
 /// Retorna un iterador mapeado
 fn squares(up_to: i32) -> impl Iterator<Item = i32> {
-    (1..=up_to).map(|n| n * n)
+    // TODO: los cuadrados de 1 a up_to, con map()
+    // (todo!() no compila aquí: impl Iterator exige un tipo concreto)
+    std::iter::empty()
 }
 
 /// Acepta cualquier cosa que se pueda convertir a String
 fn process_text(text: impl Into<String>) -> String {
-    let s: String = text.into();
-    s.to_uppercase()
+    todo!("into() y luego to_uppercase()")
 }
 
 /// Función que acepta múltiples bounds con impl
 fn analyze(item: impl Display + Debug + Clone) -> String {
-    let clone = item.clone();
-    format!("Display: {} | Debug: {:?}", item, clone)
+    todo!("\"Display: ... | Debug: ...\"")
 }
 
 fn main() {
@@ -377,7 +353,7 @@ mod tests {
         cont.update(2);
         cont.update(3);
         assert_eq!(*cont.get(), 3);
-        assert_eq!(cont.history().len(), 3);
+        assert_eq!(cont.history(), &[1, 2, 3]);
     }
     
     #[test]

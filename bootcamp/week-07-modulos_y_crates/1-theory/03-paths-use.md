@@ -11,14 +11,14 @@
 ### Path Absoluto
 Comienza desde la raíz del crate:
 
-```rust
+```rust,ignore
 crate::modulo::submodulo::funcion()
 ```
 
 ### Path Relativo
 Comienza desde el módulo actual:
 
-```rust
+```rust,ignore
 self::funcion()      // Este módulo
 super::funcion()     // Módulo padre
 submodulo::funcion() // Submódulo
@@ -150,18 +150,18 @@ read_to_string("archivo.txt"); // ¿De dónde viene?
 ```rust
 // ✅ Bueno
 use std::collections::HashMap;
-let map = HashMap::new();
+let map: HashMap<String, i32> = HashMap::new();
 
 // ⚠️ Innecesariamente largo
 use std::collections;
-let map = collections::HashMap::new();
+let map: collections::HashMap<String, i32> = collections::HashMap::new();
 ```
 
 ---
 
 ## Orden de Imports (Convención)
 
-```rust
+```rust,ignore
 // 1. Biblioteca estándar
 use std::collections::HashMap;
 use std::fs;
@@ -270,7 +270,7 @@ fn main() -> io::Result<()> {
 
 ## Anti-patrones a Evitar
 
-```rust
+```rust,compile_fail
 // ❌ Glob imports en código de producción
 use std::collections::*;
 

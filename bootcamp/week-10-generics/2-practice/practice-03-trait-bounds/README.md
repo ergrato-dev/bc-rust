@@ -43,12 +43,15 @@ where
 
 ## 📝 Ejercicios
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ### Ejercicio 1: Imprimir con Debug
 
 Implementa una función que imprime cualquier valor que implemente `Debug`.
 
 ```rust
-fn imprimir_debug<T: ???>(valor: &T)
+fn print_debug<T: ???>(value: &T)
 ```
 
 **Trait requerido**: `Debug`
@@ -62,7 +65,7 @@ fn imprimir_debug<T: ???>(valor: &T)
 Implementa una función que compara dos valores y muestra el mayor.
 
 ```rust
-fn mostrar_mayor<T: ???>(a: T, b: T)
+fn show_larger<T: ???>(a: T, b: T)
 ```
 
 **Traits requeridos**: `PartialOrd + Display`
@@ -76,7 +79,7 @@ fn mostrar_mayor<T: ???>(a: T, b: T)
 Implementa una función que clona el primer valor si es mayor que el segundo.
 
 ```rust
-fn clonar_si_mayor<T: ???>(a: &T, b: &T) -> Option<T>
+fn clone_if_larger<T: ???>(a: &T, b: &T) -> Option<T>
 ```
 
 **Traits requeridos**: `PartialOrd + Clone`
@@ -90,7 +93,7 @@ fn clonar_si_mayor<T: ???>(a: &T, b: &T) -> Option<T>
 Implementa una función que cuenta cuántas veces aparece cada elemento.
 
 ```rust
-fn contar_ocurrencias<T: ???>(items: &[T]) -> HashMap<T, usize>
+fn count_occurrences<T: ???>(items: &[T]) -> HashMap<T, usize>
 ```
 
 **Traits requeridos**: `Hash + Eq + Clone`
@@ -106,7 +109,7 @@ fn contar_ocurrencias<T: ???>(items: &[T]) -> HashMap<T, usize>
 Implementa una función que devuelve el valor de un `Option` o el default del tipo.
 
 ```rust
-fn valor_o_default<T: ???>(opcion: Option<T>) -> T
+fn value_or_default<T: ???>(option: Option<T>) -> T
 ```
 
 **Trait requerido**: `Default`
@@ -122,7 +125,7 @@ fn valor_o_default<T: ???>(opcion: Option<T>) -> T
 Implementa una función que combina dos valores con diferentes formatos.
 
 ```rust
-fn combinar_formatos<T, U>(t: T, u: U) -> String
+fn combine_formats<T, U>(t: T, u: U) -> String
 where
     T: Display + Clone,
     U: Debug + Default,

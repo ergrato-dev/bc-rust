@@ -29,22 +29,22 @@ fn to_string_owned(s: &str) -> String {
 
 /// Une múltiples &str en un String con separador
 fn join_parts(parts: &[&str], separator: &str) -> String {
-    parts.join(separator)
+    todo!("Los slices tienen join()")
 }
 
 /// Repite un string n veces
 fn repeat_string(s: &str, n: usize) -> String {
-    s.repeat(n)
+    todo!("&str tiene repeat()")
 }
 
 /// Crea un String con formato
 fn format_greeting(name: &str, age: u32) -> String {
-    format!("Hola, {}! Tienes {} años.", name, age)
+    todo!("format!(): \"Hola, Ana! Tienes 30 años.\"")
 }
 
 /// Convierte un vector de chars a String
 fn chars_to_string(chars: &[char]) -> String {
-    chars.iter().collect()
+    todo!("collect() puede crear un String")
 }
 
 fn demo_conversions() {
@@ -81,55 +81,32 @@ fn to_uppercase_str(s: &str) -> String {
 
 /// Convierte a minúsculas
 fn to_lowercase_str(s: &str) -> String {
-    s.to_lowercase()
+    todo!("Ver to_uppercase_str()")
 }
 
 /// Capitaliza la primera letra de cada palabra
 fn capitalize_words(s: &str) -> String {
-    s.split_whitespace()
-        .map(|word| {
-            let mut chars = word.chars();
-            match chars.next() {
-                None => String::new(),
-                Some(c) => c.to_uppercase().chain(chars).collect(),
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(" ")
+    todo!("Por palabra: primer char en mayúscula y el resto igual (chars() y chain())")
 }
 
 /// Invierte un string (respetando UTF-8)
 fn reverse_string(s: &str) -> String {
-    s.chars().rev().collect()
+    todo!("chars().rev(), no bytes")
 }
 
 /// Elimina espacios extra (múltiples espacios → uno solo)
 fn normalize_spaces(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ")
+    todo!("split_whitespace() y join()")
 }
 
 /// Trunca un string a n caracteres, agregando "..." si se truncó
 fn truncate_string(s: &str, max_chars: usize) -> String {
-    let chars: Vec<char> = s.chars().collect();
-    if chars.len() <= max_chars {
-        s.to_string()
-    } else {
-        let truncated: String = chars[..max_chars].iter().collect();
-        format!("{}...", truncated)
-    }
+    todo!("Cuenta con chars(), no con len(): un carácter puede ocupar varios bytes")
 }
 
 /// Reemplaza todas las vocales por un carácter
 fn replace_vowels(s: &str, replacement: char) -> String {
-    s.chars()
-        .map(|c| {
-            if "aeiouAEIOU".contains(c) {
-                replacement
-            } else {
-                c
-            }
-        })
-        .collect()
+    todo!("map() sobre chars()")
 }
 
 fn demo_manipulation() {
@@ -158,91 +135,32 @@ fn demo_manipulation() {
 
 /// Valida si un string es un email básico
 fn is_valid_email(s: &str) -> bool {
-    let s = s.trim();
-    if s.is_empty() {
-        return false;
-    }
-
-    // Debe tener exactamente un @
-    let parts: Vec<&str> = s.split('@').collect();
-    if parts.len() != 2 {
-        return false;
-    }
-
-    let (user, domain) = (parts[0], parts[1]);
-
-    // Usuario no vacío
-    if user.is_empty() {
-        return false;
-    }
-
-    // Dominio debe tener al menos un punto
-    if !domain.contains('.') {
-        return false;
-    }
-
-    // Dominio no empieza ni termina con punto
-    if domain.starts_with('.') || domain.ends_with('.') {
-        return false;
-    }
-
-    true
+    todo!("Un solo @, usuario no vacío y dominio con punto que no esté al inicio ni al final")
 }
 
 /// Extrae el dominio de un email
 fn extract_domain(email: &str) -> Option<String> {
-    if !is_valid_email(email) {
-        return None;
-    }
-    email.split('@').nth(1).map(|s| s.to_string())
+    todo!("None si el email no es válido")
 }
 
 /// Parsea un string "clave=valor" a tupla
 fn parse_key_value_pair(s: &str) -> Option<(String, String)> {
-    let parts: Vec<&str> = s.splitn(2, '=').collect();
-    if parts.len() == 2 {
-        Some((parts[0].trim().to_string(), parts[1].trim().to_string()))
-    } else {
-        None
-    }
+    todo!("Divide solo en el primer = con split_once() y aplica trim()")
 }
 
 /// Extrae números de un string
 fn extract_numbers(s: &str) -> Vec<i32> {
-    s.split(|c: char| !c.is_ascii_digit() && c != '-')
-        .filter_map(|part| part.parse().ok())
-        .collect()
+    todo!("split() por lo que no sea dígito ni \"-\", y filter_map() con parse()")
 }
 
 /// Valida un número de teléfono (formato: XXX-XXX-XXXX)
 fn is_valid_phone(s: &str) -> bool {
-    let parts: Vec<&str> = s.split('-').collect();
-    if parts.len() != 3 {
-        return false;
-    }
-
-    parts[0].len() == 3
-        && parts[1].len() == 3
-        && parts[2].len() == 4
-        && parts.iter().all(|p| p.chars().all(|c| c.is_ascii_digit()))
+    todo!("Tres partes de 3, 3 y 4 dígitos ASCII")
 }
 
 /// Parsea una fecha simple (DD/MM/YYYY)
 fn parse_date(s: &str) -> Option<(u32, u32, u32)> {
-    let parts: Vec<&str> = s.split('/').collect();
-    if parts.len() != 3 {
-        return None;
-    }
-
-    let day: u32 = parts[0].parse().ok()?;
-    let month: u32 = parts[1].parse().ok()?;
-    let year: u32 = parts[2].parse().ok()?;
-
-    if day >= 1 && day <= 31 && month >= 1 && month <= 12 {
-        Some((day, month, year))
-    } else {
-        None
-    }
+    todo!("parse().ok()? en cada parte; día 1-31 y mes 1-12")
 }
 
 fn demo_parsing() {
@@ -316,60 +234,27 @@ fn count_words(text: &str) -> usize {
 
 /// Cuenta las oraciones (terminan en . ! ?)
 fn count_sentences(text: &str) -> usize {
-    text.chars().filter(|c| ".!?".contains(*c)).count()
+    todo!("Cuenta los caracteres . ! ?")
 }
 
 /// Encuentra la palabra más larga
 fn find_longest_word(text: &str) -> String {
-    text
-        .split_whitespace()
-        .map(|p| p.trim_matches(|c: char| !c.is_alphabetic()))
-        .max_by_key(|p| p.chars().count())
-        .unwrap_or("")
-        .to_string()
+    todo!("Quita la puntuación con trim_matches() y usa max_by_key() con chars().count()")
 }
 
 /// Cuenta la frecuencia de cada palabra
 fn word_frequency(text: &str) -> Vec<(String, usize)> {
-    use std::collections::HashMap;
-
-    let mut frequency: HashMap<String, usize> = HashMap::new();
-
-    for word in text.split_whitespace() {
-        let clean_word = word
-            .trim_matches(|c: char| !c.is_alphabetic())
-            .to_lowercase();
-
-        if !clean_word.is_empty() {
-            *frequency.entry(clean_word).or_insert(0) += 1;
-        }
-    }
-
-    let mut result: Vec<_> = frequency.into_iter().collect();
-    result.sort_by(|a, b| b.1.cmp(&a.1));
-    result
+    todo!("HashMap con entry(); ordena de mayor a menor")
 }
 
 /// Analiza un texto y devuelve estadísticas
 fn analyze_text(text: &str) -> TextStatistics {
-    TextStatistics {
-        characters: text.chars().count(),
-        characters_without_spaces: text.chars().filter(|c| !c.is_whitespace()).count(),
-        words: count_words(text),
-        lines: text.lines().count(),
-        sentences: count_sentences(text),
-        longest_word: find_longest_word(text),
-    }
+    todo!("Reutiliza las funciones anteriores y lines()")
 }
 
 /// Genera un resumen del texto (primeras n palabras)
 fn generate_summary(text: &str, max_words: usize) -> String {
-    let words: Vec<&str> = text.split_whitespace().take(max_words).collect();
-    if words.len() < max_words {
-        words.join(" ")
-    } else {
-        format!("{}...", words.join(" "))
-    }
+    todo!("take(max_words); agrega \"...\" si se alcanzó el máximo")
 }
 
 fn demo_processor() {
@@ -561,5 +446,18 @@ mod tests {
     fn test_word_frequency() {
         let freq = word_frequency("hola hola mundo");
         assert_eq!(freq[0], ("hola".to_string(), 2));
+    }
+
+    #[test]
+    fn test_to_lowercase_str() {
+        assert_eq!(to_lowercase_str("HOLA"), "hola");
+    }
+
+    #[test]
+    fn test_analyze_text() {
+        let stats = analyze_text("Hola mundo.\n¡Adiós!");
+        assert_eq!(stats.characters, 19);
+        assert_eq!(stats.characters_without_spaces, 17);
+        assert_eq!((stats.words, stats.lines, stats.sentences), (3, 2, 2));
     }
 }

@@ -49,15 +49,15 @@ struct Cat {
 
 impl Animal for Cat {
     fn name(&self) -> &str {
-        &self.name
+        todo!("Ver Dog")
     }
     
     fn sound(&self) -> &str {
-        "Miau"
+        todo!("\"Miau\"")
     }
     
     fn move_around(&self) -> String {
-        format!("sigilosamente como un gato {}", self.color)
+        todo!("Incluye el color en el texto")
     }
 }
 
@@ -68,19 +68,15 @@ struct Bird {
 
 impl Animal for Bird {
     fn name(&self) -> &str {
-        &self.name
+        todo!("Ver Dog")
     }
     
     fn sound(&self) -> &str {
-        "Pío pío"
+        todo!("\"Pío pío\"")
     }
     
     fn move_around(&self) -> String {
-        if self.can_fly {
-            "volando por el cielo".to_string()
-        } else {
-            "caminando en el suelo".to_string()
-        }
+        todo!("\"volando...\" o \"caminando...\", según can_fly")
     }
 }
 
@@ -115,24 +111,19 @@ struct Employee {
 
 impl Nameable for Employee {
     fn full_name(&self) -> String {
-        format!("{} {}", self.first_name, self.last_name)
+        todo!("Nombre y apellido separados por un espacio")
     }
 }
 
 impl WithAge for Employee {
     fn age(&self) -> u32 {
-        self.age
+        todo!("Devuelve el campo")
     }
 }
 
 impl Presentable for Employee {
     fn introduction(&self) -> String {
-        format!(
-            "Hola, soy {} ({} años), trabajo como {}",
-            self.full_name(),
-            self.age(),
-            self.position
-        )
+        todo!("Combina full_name(), age() y el puesto")
     }
 }
 
@@ -140,13 +131,13 @@ impl Presentable for Employee {
 trait Worker {
     fn monthly_salary(&self) -> f64;
     fn annual_salary(&self) -> f64 {
-        self.monthly_salary() * 12.0
+        todo!("12 salarios mensuales")
     }
 }
 
 impl Worker for Employee {
     fn monthly_salary(&self) -> f64 {
-        self.salary
+        todo!("Devuelve el campo")
     }
 }
 
@@ -176,12 +167,7 @@ struct Message {
 
 impl Display for Message {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let icon = match self.priority {
-            0..=3 => "📝",
-            4..=6 => "⚠️",
-            _ => "🚨",
-        };
-        write!(f, "{} {}", icon, self.content)
+        todo!("Icono según la prioridad (0-3 📝, 4-6 ⚠️, resto 🚨) y el contenido")
     }
 }
 
@@ -217,16 +203,13 @@ impl Creator for Counter {
     }
     
     fn create_with_name(name: &str) -> Self {
-        Counter {
-            name: name.to_string(),
-            value: 0,
-        }
+        todo!("Ver create()")
     }
 }
 
 impl Resettable for Counter {
     fn reset(&mut self) {
-        self.value = 0;
+        todo!("Vuelve a 0")
     }
 }
 
@@ -248,30 +231,27 @@ struct Point {
 
 impl Creator for Point {
     fn create() -> Self {
-        Point { x: 0.0, y: 0.0 }
+        todo!("El origen")
     }
     
     fn create_with_name(_name: &str) -> Self {
-        // Los puntos no tienen nombre, pero debemos implementar el método
-        Point { x: 0.0, y: 0.0 }
+        todo!("Un punto no tiene nombre: reutiliza create()")
     }
 }
 
 impl Resettable for Point {
     fn reset(&mut self) {
-        self.x = 0.0;
-        self.y = 0.0;
+        todo!("Vuelve al origen")
     }
 }
 
 impl Point {
     fn move_by(&mut self, dx: f64, dy: f64) {
-        self.x += dx;
-        self.y += dy;
+        todo!("Suma dx y dy")
     }
     
     fn distance_to_origin(&self) -> f64 {
-        (self.x * self.x + self.y * self.y).sqrt()
+        todo!("Pitágoras con sqrt()")
     }
 }
 

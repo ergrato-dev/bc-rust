@@ -7,37 +7,22 @@
 
 mod bank {
     pub struct BankAccount {
-        holder: String,           // privado - solo el módulo banco
+        holder: String,           // privado - solo el módulo bank
         balance: f64,                // privado - protegido
         pub account_number: String, // público - visible externamente
     }
 
     impl BankAccount {
         pub fn new(holder: &str, number: &str) -> Self {
-            Self {
-                holder: holder.to_string(),
-                balance: 0.0,
-                account_number: number.to_string(),
-            }
+            todo!("Saldo inicial 0.0")
         }
 
         pub fn deposit(&mut self, amount: f64) -> Result<(), &'static str> {
-            if !Self::validate_amount(amount) {
-                return Err("Cantidad inválida");
-            }
-            self.balance += amount;
-            Ok(())
+            todo!("Valida con validate_amount() (Err \"Cantidad inválida\") y suma al saldo")
         }
 
         pub fn withdraw(&mut self, amount: f64) -> Result<(), &'static str> {
-            if !Self::validate_amount(amount) {
-                return Err("Cantidad inválida");
-            }
-            if amount > self.balance {
-                return Err("Fondos insuficientes");
-            }
-            self.balance -= amount;
-            Ok(())
+            todo!("Valida la cantidad y los fondos (Err \"Fondos insuficientes\") antes de restar")
         }
 
         pub fn check_balance(&self) -> f64 {
@@ -71,10 +56,7 @@ pub mod api {
     pub mod endpoints {
         // Público
         pub fn get_data() -> Vec<String> {
-            super::internal_log("Obteniendo datos...");
-            let internal = internal_helper();
-            let processed = implementation::process();
-            vec![internal, processed]
+            todo!("Llama a super::internal_log() y devuelve vec![internal_helper(), implementation::process()]")
         }
 
         // Solo visible para el módulo padre (api)
@@ -85,14 +67,14 @@ pub mod api {
         mod implementation {
             // Solo visible dentro de endpoints
             pub(super) fn process() -> String {
-                "datos procesados".to_string()
+                todo!("Devuelve \"datos procesados\"")
             }
         }
     }
 
     // Esta función puede usar internal_helper porque está en el módulo padre
     pub fn demo_helper() -> String {
-        endpoints::internal_helper()
+        todo!("Llama a la función pub(super) de endpoints")
     }
 }
 
@@ -103,6 +85,10 @@ pub mod api {
 mod users {
     use std::collections::hash_map::DefaultHasher;
     use std::hash::{Hash, Hasher};
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    // Contador compartido sin `static mut`: seguro también con varios hilos
+    static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
     pub struct User {
         pub id: u64,
@@ -114,36 +100,24 @@ mod users {
 
     impl User {
         pub fn new(name: &str, email: &str, password: &str) -> Self {
-            static mut ID_COUNTER: u64 = 0;
-
-            let id = unsafe {
-                ID_COUNTER += 1;
-                ID_COUNTER
-            };
-
-            Self {
-                id,
-                name: name.to_string(),
-                email: email.to_string(),
-                rol: "user".to_string(),
-                password_hash: Self::hash_password(password),
-            }
+            todo!("Rol inicial \"user\"; id con NEXT_ID.fetch_add(1, Ordering::Relaxed); guarda hash_password(password), nunca la contraseña")
         }
 
         pub fn verify_password(&self, password: &str) -> bool {
-            self.password_hash == Self::hash_password(password)
+            todo!("Compara el hash guardado con el de la contraseña recibida")
         }
 
         // Solo administradores del crate pueden cambiar roles
         pub(crate) fn change_role(&mut self, new_role: &str) {
-            self.rol = new_role.to_string();
+            todo!("Reemplaza el rol")
         }
 
         pub fn get_role(&self) -> &str {
             &self.rol
         }
 
-        // Función privada para hashear
+        // Función privada para hashear.
+        // Solo simula un hash: en producción usa argon2 (semana 17), nunca DefaultHasher.
         fn hash_password(password: &str) -> String {
             let mut hasher = DefaultHasher::new();
             password.hash(&mut hasher);

@@ -7,17 +7,17 @@ use crate::shapes::triangle::Triangle;
 
 /// Calculates the perimeter (circumference) of a circle: 2πr
 pub fn circle_perimeter(circle: &Circle) -> f64 {
-    2.0 * super::PI * circle.radius
+    todo!("2πr. Use super::PI")
 }
 
 /// Calculates the perimeter of a rectangle: 2(width + height)
 pub fn rectangle_perimeter(rectangle: &Rectangle) -> f64 {
-    2.0 * (rectangle.width + rectangle.height)
+    todo!("2(width + height)")
 }
 
 /// Calculates the perimeter of a triangle: a + b + c
 pub fn triangle_perimeter(triangle: &Triangle) -> f64 {
-    triangle.side_a + triangle.side_b + triangle.side_c
+    todo!("a + b + c")
 }
 
 #[cfg(test)]

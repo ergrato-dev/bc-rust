@@ -35,139 +35,83 @@ impl Inventory {
         category: impl Into<String>,
         initial_stock: u32,
     ) -> u32 {
-        let id = self.next_product_id;
-        self.next_product_id += 1;
-
-        let product = Product::new(id, name, description, price, category, initial_stock);
-        self.products.insert(id, product);
-
-        // Register initial entry if there is stock
-        if initial_stock > 0 {
-            self.register_transaction(id, TransactionType::Entry, initial_stock, "Initial stock");
-        }
-
-        id
+        todo!("Use next_product_id; insert the product; if initial_stock > 0 register an Entry with the note \"Initial stock\"")
     }
 
     /// Gets a product by ID
     pub fn get_product(&self, id: u32) -> Option<&Product> {
-        self.products.get(&id)
+        todo!("get()")
     }
 
     /// Gets a mutable product by ID
     pub fn get_product_mut(&mut self, id: u32) -> Option<&mut Product> {
-        self.products.get_mut(&id)
+        todo!("get_mut()")
     }
 
     /// Updates the price of a product
     pub fn update_price(&mut self, id: u32, new_price: f64) -> bool {
-        if let Some(product) = self.products.get_mut(&id) {
-            product.price = new_price;
-            true
-        } else {
-            false
-        }
+        todo!("Return whether the product exists")
     }
 
     /// Deletes a product
     pub fn delete_product(&mut self, id: u32) -> Option<Product> {
-        self.products.remove(&id)
+        todo!("remove()")
     }
 
     /// Returns all products
     pub fn list_products(&self) -> Vec<&Product> {
-        self.products.values().collect()
+        todo!("values() and collect()")
     }
 
     /// Returns products sorted by name
     pub fn products_sorted_by_name(&self) -> Vec<&Product> {
-        let mut products: Vec<_> = self.products.values().collect();
-        products.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
-        products
+        todo!("Sort references, ignoring case")
     }
 
     // ========== Searches ==========
 
     /// Searches products by name (partial match)
     pub fn search_by_name(&self, text: &str) -> Vec<&Product> {
-        let text_lower = text.to_lowercase();
-        self.products
-            .values()
-            .filter(|p| p.name.to_lowercase().contains(&text_lower))
-            .collect()
+        todo!("Partial match, ignoring case")
     }
 
     /// Searches products by exact category
     pub fn search_by_category(&self, category: &str) -> Vec<&Product> {
-        self.products
-            .values()
-            .filter(|p| p.category == category)
-            .collect()
+        todo!("Exact match")
     }
 
     /// Searches products with low stock
     pub fn low_stock_products(&self, threshold: u32) -> Vec<&Product> {
-        self.products
-            .values()
-            .filter(|p| p.low_stock(threshold))
-            .collect()
+        todo!("Reuse Product::low_stock()")
     }
 
     /// Searches products without stock
     pub fn out_of_stock_products(&self) -> Vec<&Product> {
-        self.products
-            .values()
-            .filter(|p| p.stock == 0)
-            .collect()
+        todo!("stock == 0")
     }
 
     // ========== Categories ==========
 
     /// Gets all unique categories
     pub fn categories(&self) -> Vec<String> {
-        let mut cats: Vec<String> = self.products
-            .values()
-            .map(|p| p.category.clone())
-            .collect();
-        cats.sort();
-        cats.dedup();
-        cats
+        todo!("Collect, sort() and dedup()")
     }
 
     /// Counts products by category
     pub fn count_by_category(&self) -> HashMap<String, usize> {
-        let mut count: HashMap<String, usize> = HashMap::new();
-        for product in self.products.values() {
-            *count.entry(product.category.clone()).or_insert(0) += 1;
-        }
-        count
+        todo!("Entry API")
     }
 
     // ========== Stock Transactions ==========
 
     /// Registers a stock entry
     pub fn stock_entry(&mut self, product_id: u32, quantity: u32, note: &str) -> bool {
-        if let Some(product) = self.products.get_mut(&product_id) {
-            product.add_stock(quantity);
-            self.register_transaction(product_id, TransactionType::Entry, quantity, note);
-            true
-        } else {
-            false
-        }
+        todo!("Update the stock and register the transaction; false if the product does not exist")
     }
 
     /// Registers a stock exit
     pub fn stock_exit(&mut self, product_id: u32, quantity: u32, note: &str) -> bool {
-        if let Some(product) = self.products.get_mut(&product_id) {
-            if product.remove_stock(quantity) {
-                self.register_transaction(product_id, TransactionType::Exit, quantity, note);
-                true
-            } else {
-                false // Insufficient stock
-            }
-        } else {
-            false // Product not found
-        }
+        todo!("Like stock_entry(), but false also if there is not enough stock")
     }
 
     /// Registers an internal transaction
@@ -196,10 +140,7 @@ impl Inventory {
 
     /// Gets transactions for a specific product
     pub fn product_transactions(&self, product_id: u32) -> Vec<&Transaction> {
-        self.transactions
-            .iter()
-            .filter(|t| t.product_id == product_id)
-            .collect()
+        todo!("Filter by product_id")
     }
 
     // ========== Statistics ==========
@@ -211,56 +152,37 @@ impl Inventory {
 
     /// Total units in stock
     pub fn total_units(&self) -> u32 {
-        self.products.values().map(|p| p.stock).sum()
+        todo!("Sum of the stock")
     }
 
     /// Total inventory value
     pub fn total_value(&self) -> f64 {
-        self.products.values().map(|p| p.inventory_value()).sum()
+        todo!("Sum of inventory_value()")
     }
 
     /// Average product price
     pub fn average_price(&self) -> f64 {
-        if self.products.is_empty() {
-            return 0.0;
-        }
-        let total: f64 = self.products.values().map(|p| p.price).sum();
-        total / self.products.len() as f64
+        todo!("0.0 if there are no products")
     }
 
     /// Most expensive product
     pub fn most_expensive_product(&self) -> Option<&Product> {
-        self.products
-            .values()
-            .max_by(|a, b| a.price.partial_cmp(&b.price).unwrap())
+        todo!("max_by() with total_cmp()")
     }
 
     /// Cheapest product
     pub fn cheapest_product(&self) -> Option<&Product> {
-        self.products
-            .values()
-            .min_by(|a, b| a.price.partial_cmp(&b.price).unwrap())
+        todo!("min_by() with total_cmp()")
     }
 
     /// Top N products by inventory value
     pub fn top_products_by_value(&self, n: usize) -> Vec<&Product> {
-        let mut products: Vec<_> = self.products.values().collect();
-        products.sort_by(|a, b| {
-            b.inventory_value()
-                .partial_cmp(&a.inventory_value())
-                .unwrap()
-        });
-        products.into_iter().take(n).collect()
+        todo!("Sort from highest to lowest value and take(n)")
     }
 
     /// Value by category
     pub fn value_by_category(&self) -> HashMap<String, f64> {
-        let mut values: HashMap<String, f64> = HashMap::new();
-        for product in self.products.values() {
-            *values.entry(product.category.clone()).or_insert(0.0) 
-                += product.inventory_value();
-        }
-        values
+        todo!("Entry API with inventory_value()")
     }
 }
 
@@ -272,7 +194,7 @@ impl Default for Inventory {
 
 /// Gets the current date as string (simplified)
 fn get_current_date() -> String {
-    // In a real project we would use chrono
+    // In a real project we would use the time crate (week 07)
     "2025-01-15".to_string()
 }
 
@@ -404,5 +326,29 @@ mod tests {
         let inv = create_test_inventory();
         let low = inv.low_stock_products(10);
         assert_eq!(low.len(), 1); // Only Chair (5 units)
+    }
+
+    #[test]
+    fn test_update_price_and_average() {
+        let mut inv = Inventory::new();
+        assert_eq!(inv.average_price(), 0.0);
+        let id = inv.add_product("A", "", 10.0, "X", 1);
+        inv.add_product("B", "", 20.0, "Y", 0);
+
+        assert!(inv.update_price(id, 40.0));
+        assert!(!inv.update_price(999, 1.0));
+        assert_eq!(inv.average_price(), 30.0);
+        assert_eq!(inv.cheapest_product().unwrap().name, "B");
+        assert_eq!(inv.out_of_stock_products().len(), 1);
+    }
+
+    #[test]
+    fn test_groups_and_order() {
+        let inv = create_test_inventory();
+        assert_eq!(inv.products_sorted_by_name()[0].name, "Chair");
+        assert_eq!(inv.count_by_category()["Electronics"], 2);
+        assert!((inv.value_by_category()["Furniture"] - 999.95).abs() < 0.01);
+        assert_eq!(inv.total_units(), 65);
+        assert_eq!(inv.product_transactions(1).len(), 1);
     }
 }

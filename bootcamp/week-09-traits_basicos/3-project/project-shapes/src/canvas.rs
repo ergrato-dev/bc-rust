@@ -122,14 +122,12 @@ pub fn print_shapes(shapes: &[&dyn Shape]) {
 
 /// Encuentra la forma con mayor área
 pub fn shape_with_largest_area<'a>(shapes: &[&'a dyn Shape]) -> Option<&'a dyn Shape> {
-    shapes.iter()
-        .max_by(|a, b| a.area().partial_cmp(&b.area()).unwrap())
-        .copied()
+    todo!("max_by() con total_cmp() y copied()")
 }
 
 /// Calcula el área total de todas las formas
 pub fn total_area(shapes: &[&dyn Shape]) -> f64 {
-    shapes.iter().map(|f| f.area()).sum()
+    todo!("map() y sum()")
 }
 
 #[cfg(test)]

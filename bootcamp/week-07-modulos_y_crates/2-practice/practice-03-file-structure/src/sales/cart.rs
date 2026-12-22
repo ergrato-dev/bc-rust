@@ -13,11 +13,11 @@ pub struct CartItem {
 
 impl CartItem {
     pub fn subtotal(&self) -> f64 {
-        self.product.base_price() * self.quantity as f64
+        todo!("base_price * quantity")
     }
 
     pub fn total_with_tax(&self) -> f64 {
-        pricing::calculate_final_price(&self.product, self.quantity)
+        todo!("Use pricing::calculate_final_price")
     }
 }
 
@@ -33,21 +33,11 @@ impl Cart {
     }
 
     pub fn add(&mut self, product: Product, quantity: u32) {
-        // Check if product already exists in cart
-        if let Some(item) = self.items.iter_mut().find(|i| i.product.id == product.id) {
-            item.quantity += quantity;
-        } else {
-            self.items.push(CartItem { product, quantity });
-        }
+        todo!("If the product id is already in the cart, add to its quantity; otherwise push a CartItem")
     }
 
     pub fn remove(&mut self, product_id: u32) -> bool {
-        if let Some(pos) = self.items.iter().position(|i| i.product.id == product_id) {
-            self.items.remove(pos);
-            true
-        } else {
-            false
-        }
+        todo!("Find the position by product id; return whether it was removed")
     }
 
     pub fn items(&self) -> &[CartItem] {
@@ -55,19 +45,19 @@ impl Cart {
     }
 
     pub fn item_count(&self) -> usize {
-        self.items.iter().map(|i| i.quantity as usize).sum()
+        todo!("Sum of the quantities")
     }
 
     pub fn subtotal(&self) -> f64 {
-        self.items.iter().map(|i| i.subtotal()).sum()
+        todo!("Sum of the item subtotals")
     }
 
     pub fn total_tax(&self) -> f64 {
-        pricing::calculate_tax(self.subtotal())
+        todo!("Use pricing::calculate_tax")
     }
 
     pub fn total(&self) -> f64 {
-        self.items.iter().map(|i| i.total_with_tax()).sum()
+        todo!("Sum of the item totals with tax")
     }
 
     pub fn is_empty(&self) -> bool {
@@ -92,7 +82,7 @@ impl Cart {
             ));
         }
         
-        summary.push_str(&format!("--------------\n"));
+        summary.push_str("--------------\n");
         summary.push_str(&format!("Subtotal: {:.2}€\n", self.subtotal()));
         summary.push_str(&format!("Tax ({}%): {:.2}€\n", (pricing::TAX * 100.0) as u32, self.total_tax()));
         summary.push_str(&format!("Total: {:.2}€", self.total()));

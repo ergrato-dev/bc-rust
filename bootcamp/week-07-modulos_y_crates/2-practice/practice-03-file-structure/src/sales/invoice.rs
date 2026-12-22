@@ -26,37 +26,13 @@ pub struct InvoiceLine {
     pub amount: f64,
 }
 
+// Shared counter without `static mut`: safe even with several threads
+static LAST_NUMBER: AtomicU64 = AtomicU64::new(1000);
+
 impl Invoice {
     /// Creates an invoice from a cart
     pub fn from_cart(cart: &Cart, customer: &str) -> Self {
-        // Shared counter without `static mut`: safe even with several threads
-        static LAST_NUMBER: AtomicU64 = AtomicU64::new(1000);
-
-        let number = LAST_NUMBER.fetch_add(1, Ordering::Relaxed) + 1;
-
-        let lines: Vec<InvoiceLine> = cart
-            .items()
-            .iter()
-            .map(|item| InvoiceLine {
-                description: item.product.name.clone(),
-                quantity: item.quantity,
-                unit_price: item.product.base_price(),
-                amount: item.subtotal(),
-            })
-            .collect();
-
-        let subtotal = cart.subtotal();
-        let tax = pricing::calculate_tax(subtotal);
-        let total = subtotal + tax;
-
-        Self {
-            number,
-            customer: customer.to_string(),
-            lines,
-            subtotal,
-            tax,
-            total,
-        }
+        todo!("number = LAST_NUMBER.fetch_add(1, Ordering::Relaxed) + 1; one InvoiceLine per item of cart.items()")
     }
 
     /// Generates invoice text

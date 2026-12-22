@@ -311,7 +311,7 @@ fn forma3(x: impl Display + Debug + Clone) {}
 
 ### Error 1: Bound Faltante
 
-```rust
+```rust,compile_fail
 fn imprimir<T>(valor: T) {
     // ❌ Error: T no implementa Display
     println!("{}", valor);
@@ -325,7 +325,7 @@ fn imprimir<T: std::fmt::Display>(valor: T) {
 
 ### Error 2: Bound Inconsistente
 
-```rust
+```rust,compile_fail
 struct Caja<T> {
     valor: T,
 }

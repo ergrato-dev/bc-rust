@@ -10,7 +10,7 @@
 
 Los errores de la biblioteca estándar son genéricos:
 
-```rust
+```rust,ignore
 // io::Error no dice qué archivo falló
 let contenido = std::fs::read_to_string("config.txt")?;
 
@@ -76,7 +76,7 @@ impl std::error::Error for AppError {}
 
 ## El Trait Error
 
-```rust
+```rust,ignore
 pub trait Error: Debug + Display {
     fn source(&self) -> Option<&(dyn Error + 'static)> { None }
 }
@@ -213,7 +213,7 @@ impl From<io::Error> for AppError {
 
 ## Constructores de Conveniencia
 
-```rust
+```rust,ignore
 impl AppError {
     pub fn io_leer(fuente: io::Error) -> Self {
         AppError::Io { operacion: "leer archivo", fuente }
@@ -245,7 +245,7 @@ fn cargar() -> Result<(), AppError> {
 
 Patrón común en bibliotecas:
 
-```rust
+```rust,ignore
 pub type Result<T> = std::result::Result<T, AppError>;
 
 // Ahora las funciones son más limpias:
@@ -264,7 +264,7 @@ pub fn guardar_config(config: &Config) -> Result<()> {
 
 ### thiserror (más común)
 
-```rust
+```rust,ignore
 use thiserror::Error;
 
 #[derive(Error, Debug)]
@@ -275,14 +275,14 @@ pub enum DataError {
     #[error("Error de parseo en línea {linea}: {mensaje}")]
     Parse { linea: usize, mensaje: String },
     
-    #[error("Valor fuera de rango: {0} (esperado {min}-{max})")]
+    #[error("Valor fuera de rango: {valor} (esperado {min}-{max})")]
     OutOfRange { valor: i32, min: i32, max: i32 },
 }
 ```
 
 ### anyhow (para aplicaciones)
 
-```rust
+```rust,ignore
 use anyhow::{Context, Result};
 
 fn cargar_config() -> Result<Config> {
@@ -311,7 +311,7 @@ fn cargar_config() -> Result<Config> {
 
 ## Resumen
 
-```rust
+```rust,ignore
 // 1. Definir el tipo
 #[derive(Debug)]
 enum MiError { /* variantes */ }
@@ -339,21 +339,6 @@ Diseña un tipo de error para un parser de JSON:
 - Tipo inesperado (esperado vs encontrado)
 - Campo faltante (nombre del campo)
 - Valor fuera de rango
-
-<details>
-<summary>Ver respuesta</summary>
-
-```rust
-#[derive(Debug)]
-enum JsonError {
-    Syntax { linea: usize, columna: usize, mensaje: String },
-    TipoInesperado { esperado: String, encontrado: String },
-    CampoFaltante(String),
-    FueraDeRango { valor: i64, min: i64, max: i64 },
-}
-```
-
-</details>
 
 ---
 

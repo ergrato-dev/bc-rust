@@ -6,12 +6,15 @@ Dominar el operador `?` para propagar errores de forma limpia y legible.
 
 ## 📋 Ejercicios
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ### Ejercicio 1: Leer y Sumar
 
 Lee un archivo con números (uno por línea) y retorna su suma.
 
 ```rust
-fn sumar_lineas_archivo(ruta: &str) -> Result<i64, String>
+fn sum_file_lines(path: &str) -> Result<i64, String>
 ```
 
 Practica:
@@ -24,7 +27,7 @@ Practica:
 Valida nombre y edad, propagando el primer error:
 
 ```rust
-fn validar_usuario(nombre: &str, edad: i32) -> Result<Usuario, String>
+fn validate_user(name: &str, age: i32) -> Result<User, String>
 ```
 
 ### Ejercicio 3: Procesar Configuración
@@ -32,7 +35,7 @@ fn validar_usuario(nombre: &str, edad: i32) -> Result<Usuario, String>
 Extrae el puerto de un archivo de configuración:
 
 ```rust
-fn obtener_puerto(ruta: &str) -> Result<u16, String>
+fn get_port(path: &str) -> Result<u16, String>
 ```
 
 ## ▶️ Ejecución

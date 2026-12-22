@@ -5,48 +5,27 @@ use crate::shapes::Shape;
 
 /// Formats the result for an individual shape
 pub fn format_result(name: &str, area: f64, perimeter: f64) -> String {
-    format!(
-        "{}: Area = {:.4}, Perimeter = {:.4}",
-        name, area, perimeter
-    )
+    todo!("\"name: Area = ..., Perimeter = ...\" with 4 decimals")
 }
 
 /// Formats the result using the Shape trait
 pub fn format_shape<T: Shape>(shape: &T, area: f64, perimeter: f64) -> String {
-    format_result(shape.name(), area, perimeter)
+    todo!("Reuse format_result() with shape.name()")
 }
 
 /// Generates a formatted table with multiple shapes
 pub fn format_table(shapes: &[(&str, f64, f64)]) -> String {
-    let mut result = String::new();
-
-    // Header
-    result.push_str("┌──────────────────────────┬──────────────┬──────────────┐\n");
-    result.push_str("│ Shape                    │ Area         │ Perimeter    │\n");
-    result.push_str("├──────────────────────────┼──────────────┼──────────────┤\n");
-
-    // Rows
-    for (name, area, perimeter) in shapes {
-        result.push_str(&format!(
-            "│ {:<24} │ {:>12.4} │ {:>12.4} │\n",
-            name, area, perimeter
-        ));
-    }
-
-    // Footer
-    result.push_str("└──────────────────────────┴──────────────┴──────────────┘");
-
-    result
+    todo!("Header, one row per shape ({{:<24}}, {{:>12.4}}, {{:>12.4}}) and footer")
 }
 
 /// Formats a value with units
 pub fn format_with_unit(value: f64, unit: &str) -> String {
-    format!("{:.4} {}", value, unit)
+    todo!("\"31.4159 cm\": 4 decimals and the unit")
 }
 
 /// Formats the area with squared units
 pub fn format_area(value: f64, unit: &str) -> String {
-    format!("{:.4} {}²", value, unit)
+    todo!("Like format_with_unit(), with ² after the unit")
 }
 
 #[cfg(test)]

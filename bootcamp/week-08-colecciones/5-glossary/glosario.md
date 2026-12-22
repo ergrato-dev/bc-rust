@@ -32,7 +32,7 @@ for item in &vec { // Préstamo inmutable
 ### Capacity (Capacidad)
 Espacio reservado en memoria para una colección, puede ser mayor que len.
 ```rust
-let mut v = Vec::with_capacity(100);
+let mut v: Vec<i32> = Vec::with_capacity(100);
 println!("Capacidad: {}", v.capacity()); // 100
 println!("Longitud: {}", v.len());       // 0
 ```
@@ -70,7 +70,7 @@ let drenado: Vec<_> = v.drain(1..3).collect();
 
 ### Entry API
 API de HashMap para acceso condicional eficiente.
-```rust
+```rust,ignore
 map.entry(key)
    .or_insert(default)
    .and_modify(|v| *v += 1);
@@ -78,7 +78,7 @@ map.entry(key)
 
 ### Enumerate
 Adaptador que agrega índices a un iterador.
-```rust
+```rust,ignore
 for (i, val) in vec.iter().enumerate() {
     println!("Índice {}: {}", i, val);
 }
@@ -118,6 +118,8 @@ Proceso de aumentar la capacidad de un Vec cuando se llena.
 ### HashMap
 Colección que mapea claves a valores usando una función hash.
 ```rust
+use std::collections::HashMap;
+
 let mut map: HashMap<String, i32> = HashMap::new();
 map.insert("clave".to_string(), 42);
 ```
@@ -132,7 +134,7 @@ Región de memoria donde se almacenan los datos de las colecciones.
 
 ### Into Iterator
 Trait que permite convertir algo en un iterador.
-```rust
+```rust,ignore
 for item in vec.into_iter() { } // Consume vec
 ```
 
@@ -147,13 +149,13 @@ pub trait Iterator {
 
 ### Iter
 Método que crea un iterador de referencias inmutables.
-```rust
+```rust,ignore
 for item in vec.iter() { } // &T
 ```
 
 ### Iter Mut
 Método que crea un iterador de referencias mutables.
-```rust
+```rust,ignore
 for item in vec.iter_mut() { } // &mut T
 ```
 
@@ -162,8 +164,9 @@ for item in vec.iter_mut() { } // &mut T
 ### Lazy Evaluation
 Evaluación diferida: los iteradores no procesan hasta ser consumidos.
 ```rust
-let iter = vec![1, 2, 3].iter().map(|x| x * 2); // Nada sucede aún
-let vec: Vec<_> = iter.collect(); // Ahora se procesa
+let numeros = vec![1, 2, 3];
+let iter = numeros.iter().map(|x| x * 2); // Nada sucede aún
+let dobles: Vec<_> = iter.collect(); // Ahora se procesa
 ```
 
 ### Length (Longitud)
@@ -194,7 +197,8 @@ let borrowed: &str = &owned;
 ### Peekable
 Adaptador que permite ver el siguiente elemento sin consumirlo.
 ```rust
-let mut iter = vec![1, 2, 3].iter().peekable();
+let numeros = vec![1, 2, 3];
+let mut iter = numeros.iter().peekable();
 if iter.peek() == Some(&&1) { }
 ```
 
@@ -216,7 +220,7 @@ let product = vec![1, 2, 3, 4].iter().copied().reduce(|a, b| a * b);
 ### Reserve
 Pre-asignar capacidad en una colección.
 ```rust
-let mut v = Vec::new();
+let mut v: Vec<i32> = Vec::new();
 v.reserve(100);
 ```
 
@@ -258,7 +262,7 @@ let first_3: Vec<_> = (1..100).take(3).collect();
 
 ### Turbofish
 Sintaxis para especificar tipos genéricos en métodos.
-```rust
+```rust,ignore
 let parsed = "42".parse::<i32>().unwrap();
 let collected = iter.collect::<Vec<_>>();
 ```
@@ -280,7 +284,7 @@ let v: Vec<i32> = vec![1, 2, 3];
 
 ### With Capacity
 Crear colección con capacidad inicial reservada.
-```rust
+```rust,ignore
 let v = Vec::with_capacity(1000);
 let s = String::with_capacity(100);
 let m = HashMap::with_capacity(50);
@@ -290,7 +294,7 @@ let m = HashMap::with_capacity(50);
 
 ### Zero-Cost Abstraction
 Los iteradores de Rust compilan a código tan eficiente como loops manuales.
-```rust
+```rust,ignore
 // Esto:
 let sum: i32 = v.iter().filter(|x| **x > 0).sum();
 // Es tan rápido como un for loop manual

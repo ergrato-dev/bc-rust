@@ -10,6 +10,7 @@ use std::collections::{HashMap, HashSet};
 //
 // Usa derive para Debug y Clone
 
+// Ejemplo ya resuelto
 #[derive(Debug, Clone)]
 struct Product {
     id: u32,
@@ -29,7 +30,7 @@ impl Product {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+// TODO: agrega #[derive(...)] con Debug, Clone y Copy
 struct Point2D {
     x: f64,
     y: f64,
@@ -53,7 +54,7 @@ impl Point2D {
 //
 // Deriva igualdad para comparar estructuras
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+// TODO: agrega #[derive(...)] con Debug, Clone, PartialEq y Eq
 struct User {
     id: u32,
     email: String,
@@ -70,7 +71,7 @@ impl User {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+// TODO: agrega #[derive(...)] con Debug, Clone y PartialEq (¿por qué no Eq? Pista: f64)
 struct Coordinate {
     latitude: f64,
     longitude: f64,
@@ -91,7 +92,7 @@ impl Coordinate {
 //
 // Deriva ordenamiento para ordenar colecciones
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+// TODO: agrega #[derive(...)] con Debug, Clone y los cuatro traits de comparación
 struct Student {
     grade: u32,      // Primero ordena por nota
     name: String, // Luego por nombre
@@ -106,7 +107,7 @@ impl Student {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+// TODO: agrega #[derive(...)] con los mismos que Student
 struct Version {
     major: u32,
     minor: u32,
@@ -137,7 +138,7 @@ impl Version {
 //
 // Deriva Hash para HashMap y Default para valores iniciales
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+// TODO: agrega #[derive(...)] con lo necesario para ser clave de un HashMap, más Debug y Clone
 struct ProductId {
     category: String,
     number: u32,
@@ -152,7 +153,7 @@ impl ProductId {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+// TODO: agrega #[derive(...)] con Debug, Clone y Default
 struct Config {
     debug: bool,
     max_connections: u32,
@@ -180,7 +181,7 @@ impl Config {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+// TODO: agrega #[derive(...)] con lo necesario para un HashSet, más Debug, Clone y Default
 struct Tag {
     name: String,
     color: String,

@@ -50,7 +50,7 @@ Al finalizar esta semana, serás capaz de:
 
 ## 📊 Distribución del Tiempo
 
-```
+```text
 Total: 4 horas (240 minutos)
 
 Teoría:          160 min (67%)
@@ -64,7 +64,7 @@ Práctica:        125 min (52%)
 
 ## 🔑 Conceptos Clave
 
-```rust
+```rust,ignore
 // Errores recuperables
 fn leer_archivo(ruta: &str) -> Result<String, io::Error> {
     std::fs::read_to_string(ruta)

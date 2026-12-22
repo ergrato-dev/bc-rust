@@ -4,7 +4,7 @@
 
 Los **trait bounds** son restricciones que especifican qué traits debe implementar un tipo genérico. Sin bounds, no puedes hacer casi nada con un tipo genérico porque el compilador no sabe qué operaciones están disponibles.
 
-```rust
+```rust,compile_fail
 // ❌ Sin bound: ¿qué podemos hacer con T?
 fn imprimir<T>(valor: T) {
     println!("{}", valor);  // Error: T no implementa Display
@@ -21,6 +21,8 @@ fn imprimir<T: std::fmt::Display>(valor: T) {
 ### Sintaxis Inline
 
 ```rust
+use std::fmt::Debug;
+
 // Un bound
 fn foo<T: Clone>(x: T) -> T {
     x.clone()
@@ -42,7 +44,7 @@ fn baz<T: Clone, U: Debug>(t: T, u: U) {
 
 La cláusula `where` es más legible para bounds complejos:
 
-```rust
+```rust,ignore
 // Inline (difícil de leer)
 fn procesar<T: Clone + Debug + Default, U: Display + PartialOrd>(t: T, u: U) { }
 
@@ -66,6 +68,8 @@ where
 | Bounds que dependen de otros tipos | `where` |
 
 ```rust
+use std::fmt::Display;
+
 // where es necesario cuando el bound involucra el tipo de retorno
 fn crear_default<T>() -> T
 where
@@ -174,7 +178,7 @@ where
 
 ### Bounds en la Definición del Struct
 
-```rust
+```rust,ignore
 // ⚠️ Generalmente NO recomendado
 struct Contenedor<T: Clone> {
     valor: T,
@@ -246,6 +250,8 @@ impl<T: std::fmt::Display> Datos<T> {
 ## Bounds con Tipos Asociados
 
 ```rust
+use std::fmt::Display;
+
 // Iterator tiene un tipo asociado Item
 fn sumar_iterador<I>(iter: I) -> i32
 where
@@ -336,7 +342,7 @@ struct NoSync<T> {
 
 ### Bound Faltante
 
-```rust
+```rust,compile_fail
 // ❌ Error
 fn clonar<T>(x: &T) -> T {
     x.clone()  // T no implementa Clone
@@ -350,7 +356,7 @@ fn clonar<T: Clone>(x: &T) -> T {
 
 ### Bound Innecesario
 
-```rust
+```rust,ignore
 // ❌ Bounds excesivos
 fn largo<T: Clone + Debug + Display>(slice: &[T]) -> usize {
     slice.len()  // No usa Clone, Debug, ni Display
@@ -364,7 +370,7 @@ fn largo<T>(slice: &[T]) -> usize {
 
 ### Bound en Lugar Incorrecto
 
-```rust
+```rust,ignore
 // ❌ Bound en el struct limita todo uso
 struct Datos<T: Clone> {
     valor: T,

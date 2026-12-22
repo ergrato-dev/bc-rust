@@ -64,14 +64,17 @@ impl Puerta<Cerrado> {
 
 ## 📝 Ejercicios
 
+`cargo check` pasa desde el principio, pero los tests **no compilan** hasta que completes el Ejercicio 1
+(el tipo asociado `Item` debe ser `i32`). Después, `cargo test` te dice qué funciones faltan.
+
 ### Ejercicio 1: Trait con Tipo Asociado
 
-Implementa un trait `Iterador` simplificado con un tipo asociado `Item`.
+Implementa el trait `SimpleIterator`, simplificado y con un tipo asociado `Item`.
 
 ```rust
-trait Iterador {
+trait SimpleIterator {
     type Item;
-    fn siguiente(&self) -> Option<Self::Item>;
+    fn next(&self) -> Option<Self::Item>;
 }
 ```
 
@@ -88,10 +91,10 @@ struct Buffer<T, const N: usize> { ... }
 ```
 
 **Métodos**:
-- `new(datos)` - Constructor
-- `capacidad()` - Devuelve N
-- `obtener(indice)` - Acceso seguro con Option
-- `obtener_copia(indice)` - Solo para T: Copy
+- `new(data)` - Constructor
+- `capacity()` - Devuelve N
+- `get(index)` - Acceso seguro con Option
+- `get_copy(index)` - Solo para T: Copy
 
 **Dificultad**: ⭐⭐⭐
 
@@ -102,7 +105,7 @@ struct Buffer<T, const N: usize> { ... }
 Implementa un sistema de pedidos con estados en el tipo:
 
 ```
-Pendiente → Pagado → Enviado → Entregado
+Pending → Paid → Shipped → Delivered
 ```
 
 Cada transición solo es posible desde el estado correcto.
@@ -116,8 +119,8 @@ Cada transición solo es posible desde el estado correcto.
 Implementa IDs que pertenecen a tipos específicos de entidades.
 
 ```rust
-let user_id: Id<Usuario> = Id::new(1);
-let product_id: Id<Producto> = Id::new(1);
+let user_id: Id<User> = Id::new(1);
+let product_id: Id<Product> = Id::new(1);
 
 // Esto NO compila - tipos diferentes!
 // user_id == product_id
@@ -163,6 +166,6 @@ cargo test -- --nocapture
 
 ## 🔗 Recursos
 
-- [The Rust Book - Associated Types](https://doc.rust-lang.org/book/ch19-03-advanced-traits.html#specifying-placeholder-types-in-trait-definitions-with-associated-types)
+- [The Rust Book - Associated Types](https://doc.rust-lang.org/book/ch20-02-advanced-traits.html)
 - [Rust Reference - Const Generics](https://doc.rust-lang.org/reference/items/generics.html#const-generics)
 - [PhantomData Documentation](https://doc.rust-lang.org/std/marker/struct.PhantomData.html)

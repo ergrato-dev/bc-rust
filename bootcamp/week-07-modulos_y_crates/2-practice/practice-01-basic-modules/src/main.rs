@@ -11,16 +11,16 @@ mod operations {
     }
 
     pub fn subtract(a: i32, b: i32) -> i32 {
-        a - b
+        todo!("See add()")
     }
 
     pub mod advanced {
         pub fn multiply(a: i32, b: i32) -> i32 {
-            a * b
+            todo!("Multiply a and b")
         }
 
         pub fn divide(a: i32, b: i32) -> Option<i32> {
-            if b == 0 { None } else { Some(a / b) }
+            todo!("None if b == 0; otherwise Some(a / b)")
         }
     }
 }
@@ -34,21 +34,17 @@ mod library {
 
     pub mod books {
         pub fn full_title(title: &str) -> String {
-            // TODO: Use super:: to access NAME from parent module
-            // Return format: "NAME: title"
-            format!("{}: {}", super::NAME, title)
+            todo!("Use super::NAME. Format: \"NAME: title\"")
         }
 
         mod internal {
             pub fn process(title: &str) -> String {
-                // TODO: Use super:: to call full_title
-                format!("[Processed] {}", super::full_title(title))
+                todo!("Use super::full_title(). Format: \"[Processed] NAME: title\"")
             }
         }
 
         pub fn process_public(title: &str) -> String {
-            // TODO: Use self:: to call the internal module
-            self::internal::process(title)
+            todo!("Use self:: to call internal::process")
         }
     }
 }
@@ -84,13 +80,11 @@ mod vehicles {
 
             impl Motorcycle {
                 pub fn new(brand: &str) -> Self {
-                    Self {
-                        brand: brand.to_string(),
-                    }
+                    todo!("See Car::new")
                 }
 
                 pub fn describe(&self) -> String {
-                    format!("Motorcycle brand: {}", self.brand)
+                    todo!("\"Motorcycle brand: ...\"")
                 }
             }
         }
@@ -104,13 +98,11 @@ mod vehicles {
 
             impl Airplane {
                 pub fn new(brand: &str) -> Self {
-                    Self {
-                        brand: brand.to_string(),
-                    }
+                    todo!("See Car::new")
                 }
 
                 pub fn describe(&self) -> String {
-                    format!("Airplane brand: {}", self.brand)
+                    todo!("\"Airplane brand: ...\"")
                 }
             }
         }
@@ -204,6 +196,18 @@ mod tests {
     fn test_process_public() {
         let processed = library::books::process_public("Test");
         assert!(processed.contains("[Processed]"));
+    }
+
+    #[test]
+    fn test_motorcycle_describe() {
+        let motorcycle = vehicles::ground::motorcycle::Motorcycle::new("Honda");
+        assert_eq!(motorcycle.describe(), "Motorcycle brand: Honda");
+    }
+
+    #[test]
+    fn test_airplane_describe() {
+        let airplane = vehicles::aerial::airplane::Airplane::new("Boeing");
+        assert_eq!(airplane.describe(), "Airplane brand: Boeing");
     }
 
     #[test]

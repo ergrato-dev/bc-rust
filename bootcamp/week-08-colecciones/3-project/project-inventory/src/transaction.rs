@@ -50,18 +50,17 @@ impl Transaction {
 
     /// Adds a note to the transaction
     pub fn with_note(mut self, note: impl Into<String>) -> Self {
-        self.note = Some(note.into());
-        self
+        todo!("Store Some(note.into()) and return self")
     }
 
     /// Creates an entry transaction
     pub fn entry(id: u32, product_id: u32, quantity: u32, date: impl Into<String>) -> Self {
-        Self::new(id, product_id, TransactionType::Entry, quantity, date)
+        todo!("Reuse new() with TransactionType::Entry")
     }
 
     /// Creates an exit transaction
     pub fn exit(id: u32, product_id: u32, quantity: u32, date: impl Into<String>) -> Self {
-        Self::new(id, product_id, TransactionType::Exit, quantity, date)
+        todo!("Reuse new() with TransactionType::Exit")
     }
 }
 

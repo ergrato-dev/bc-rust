@@ -8,6 +8,9 @@
 
 ## Ejercicios
 
+El código inicial **no compila a propósito**: faltan los `#[derive(...)]` marcados con `TODO`. Agrégalos
+struct por struct y usa los errores de `cargo check` como guía. `Product` es el ejemplo ya resuelto.
+
 ### Ejercicio 1: Debug y Clone
 
 Usa derive para Debug y Clone en estructuras.

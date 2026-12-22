@@ -51,78 +51,51 @@ where
     /// If the cache is full, removes the least recently used element.
     /// If the key already exists, updates the value and marks it as recent.
     pub fn insert(&mut self, key: K, value: V) {
-        if self.data.contains_key(&key) {
-            // Update existing value and move to end (most recent)
-            self.data.insert(key.clone(), value);
-            self.move_to_end(&key);
-        } else {
-            // New element
-            if self.data.len() >= self.capacity {
-                // Remove the least recently used (first in order)
-                if let Some(lru_key) = self.order.first().cloned() {
-                    self.data.remove(&lru_key);
-                    self.order.remove(0);
-                }
-            }
-            self.data.insert(key.clone(), value);
-            self.order.push(key);
-        }
+        todo!("Existing key: update and move_to_end(). New key: if full, remove the first key of order (LRU), then add to data and order")
     }
 
     /// Gets a reference to the value associated with the key.
     ///
     /// If it exists, marks the key as recently used.
     pub fn get(&mut self, key: &K) -> Option<&V> {
-        if self.data.contains_key(key) {
-            self.move_to_end(key);
-            self.data.get(key)
-        } else {
-            None
-        }
+        todo!("If the key exists, move_to_end() before returning the reference")
     }
 
     /// Checks if the cache contains the key.
     ///
     /// **Note**: This operation does NOT update the LRU order.
     pub fn contains(&self, key: &K) -> bool {
-        self.data.contains_key(key)
+        todo!("Do not change the order")
     }
 
     /// Returns the number of elements in the cache.
     pub fn len(&self) -> usize {
-        self.data.len()
+        todo!("Number of elements")
     }
 
     /// Checks if the cache is empty.
     pub fn is_empty(&self) -> bool {
-        self.data.is_empty()
+        todo!("true if there are no elements")
     }
 
     /// Returns the maximum capacity of the cache.
     pub fn capacity(&self) -> usize {
-        self.capacity
+        todo!("Return the field")
     }
 
     /// Removes an element from the cache.
     pub fn remove(&mut self, key: &K) -> Option<V> {
-        if let Some(value) = self.data.remove(key) {
-            self.order.retain(|k| k != key);
-            Some(value)
-        } else {
-            None
-        }
+        todo!("Remove the key from data and from order")
     }
 
     /// Clears all elements from the cache.
     pub fn clear(&mut self) {
-        self.data.clear();
-        self.order.clear();
+        todo!("Empty data and order")
     }
 
     // Helper method to move a key to the end of the order
     fn move_to_end(&mut self, key: &K) {
-        self.order.retain(|k| k != key);
-        self.order.push(key.clone());
+        todo!("retain() the other keys and push a clone of this one")
     }
 }
 

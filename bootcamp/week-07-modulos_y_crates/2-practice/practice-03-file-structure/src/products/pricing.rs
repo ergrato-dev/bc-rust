@@ -8,24 +8,22 @@ pub const TAX: f64 = 0.21;
 
 /// Calculates final price including tax
 pub fn calculate_final_price(product: &Product, quantity: u32) -> f64 {
-    let subtotal = product.base_price() * quantity as f64;
-    subtotal * (1.0 + TAX)
+    todo!("base_price * quantity * (1 + TAX)")
 }
 
 /// Applies a discount percentage to the price
 pub fn apply_discount(price: f64, percentage: f64) -> f64 {
-    let discount = price * (percentage / 100.0);
-    price - discount
+    todo!("percentage goes from 0 to 100")
 }
 
 /// Calculates subtotal without taxes
 pub fn calculate_subtotal(product: &Product, quantity: u32) -> f64 {
-    product.base_price() * quantity as f64
+    todo!("base_price * quantity, without taxes")
 }
 
 /// Calculates tax amount only
 pub fn calculate_tax(subtotal: f64) -> f64 {
-    subtotal * TAX
+    todo!("subtotal * TAX")
 }
 
 #[cfg(test)]

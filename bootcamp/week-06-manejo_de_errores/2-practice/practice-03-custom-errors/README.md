@@ -6,16 +6,19 @@ Crear tipos de error expresivos que proporcionen contexto útil para debugging.
 
 ## 📋 Ejercicios
 
-### Ejercicio 1: Definir el Enum
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
 
-Crea un enum `ConfigError` con variantes para diferentes tipos de errores:
+### Ejercicio 1: Conocer el Enum
+
+Revisa el enum `ConfigError`, ya definido, con variantes para diferentes tipos de errores:
 
 ```rust
 enum ConfigError {
-    ArchivoNoEncontrado(String),
-    ErrorLectura(io::Error),
-    CampoFaltante(String),
-    ValorInvalido { campo, valor, mensaje },
+    FileNotFound(String),
+    ReadError(io::Error),
+    MissingField(String),
+    InvalidValue { field, value, message },
 }
 ```
 
@@ -50,7 +53,7 @@ impl From<io::Error> for ConfigError { ... }
 Función que usa el tipo de error:
 
 ```rust
-fn cargar_config(ruta: &str) -> Result<Config, ConfigError>
+fn load_config(path: &str) -> Result<Config, ConfigError>
 ```
 
 ## ▶️ Ejecución
@@ -64,11 +67,11 @@ cargo test
 
 - `#[derive(Debug)]` para Debug automático
 - `write!(f, "mensaje")` para Display
-- `Some(&self.causa)` para source()
+- `Some(err)` para source()
 
 ## ✅ Criterios de Éxito
 
-- [ ] Enum con todas las variantes
+- [ ] Todas las variantes se usan en `load_config`
 - [ ] Display muestra mensajes útiles
 - [ ] source() retorna la causa cuando aplica
 - [ ] From permite usar ? con io::Error

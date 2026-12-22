@@ -35,27 +35,22 @@ impl Product {
 
     /// Calculates total inventory value
     pub fn inventory_value(&self) -> f64 {
-        self.price * self.stock as f64
+        todo!("price * stock")
     }
 
     /// Checks if stock is below threshold
     pub fn low_stock(&self, threshold: u32) -> bool {
-        self.stock < threshold
+        todo!("stock below threshold")
     }
 
     /// Updates stock (entry)
     pub fn add_stock(&mut self, quantity: u32) {
-        self.stock += quantity;
+        todo!("Increase stock")
     }
 
     /// Updates stock (exit), returns true if successful
     pub fn remove_stock(&mut self, quantity: u32) -> bool {
-        if self.stock >= quantity {
-            self.stock -= quantity;
-            true
-        } else {
-            false
-        }
+        todo!("Subtract only if there is enough stock; return whether it was removed")
     }
 }
 

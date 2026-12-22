@@ -9,6 +9,11 @@
 
 ## Ejercicios
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+En las funciones que devuelven `impl Iterator` hay un `TODO` con un iterador vacío, porque ahí `todo!()`
+no compila.
+
 ### Ejercicio 1: Bounds Básicos
 
 Crea funciones genéricas con trait bounds.

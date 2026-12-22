@@ -15,6 +15,9 @@ Aprender a agregar y usar dependencias externas de crates.io en proyectos Rust.
 
 ## 📋 Instrucciones
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ### Ejercicio 1: Serialización con Serde
 
 Crea un sistema de eventos serializable:
@@ -138,7 +141,7 @@ impl EventManager {
     
     pub fn export_json(&self) -> String { /* TODO */ }
     
-    pub fn import_json(&mut self, json: &str) -> Result<usize, String> { /* TODO */ }
+    pub fn import_json(json: &str) -> Result<Self, String> { /* TODO */ }
 }
 ```
 

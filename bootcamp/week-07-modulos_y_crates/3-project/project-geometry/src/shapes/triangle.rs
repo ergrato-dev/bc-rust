@@ -23,73 +23,47 @@ impl Triangle {
 
     /// Creates an equilateral triangle
     pub fn equilateral(side: f64) -> Self {
-        Self {
-            side_a: side,
-            side_b: side,
-            side_c: side,
-        }
+        todo!("Three equal sides")
     }
 
     /// Creates an isosceles triangle
     pub fn isosceles(base: f64, equal_side: f64) -> Self {
-        Self {
-            side_a: base,
-            side_b: equal_side,
-            side_c: equal_side,
-        }
+        todo!("side_a = base; the other two are equal")
     }
 
     /// Checks if it's equilateral
     pub fn is_equilateral(&self) -> bool {
-        let epsilon = 0.0001;
-        (self.side_a - self.side_b).abs() < epsilon && (self.side_b - self.side_c).abs() < epsilon
+        todo!("Compare the sides with a tolerance of 0.0001")
     }
 
     /// Checks if it's isosceles
     pub fn is_isosceles(&self) -> bool {
-        let epsilon = 0.0001;
-        (self.side_a - self.side_b).abs() < epsilon
-            || (self.side_b - self.side_c).abs() < epsilon
-            || (self.side_a - self.side_c).abs() < epsilon
+        todo!("At least two equal sides, with a tolerance of 0.0001")
     }
 
     /// Checks if it's scalene (all sides different)
     pub fn is_scalene(&self) -> bool {
-        !self.is_isosceles()
+        todo!("All sides different")
     }
 
     /// Checks the triangle inequality
     fn satisfies_triangle_inequality(&self) -> bool {
-        self.side_a + self.side_b > self.side_c
-            && self.side_b + self.side_c > self.side_a
-            && self.side_a + self.side_c > self.side_b
+        todo!("Each pair of sides adds up to more than the third")
     }
 
     /// Calculates the semi-perimeter (useful for Heron's formula)
     pub fn semi_perimeter(&self) -> f64 {
-        (self.side_a + self.side_b + self.side_c) / 2.0
+        todo!("Half of the perimeter")
     }
 }
 
 impl Shape for Triangle {
     fn name(&self) -> &str {
-        if self.is_equilateral() {
-            "Equilateral Triangle"
-        } else if self.is_isosceles() {
-            "Isosceles Triangle"
-        } else {
-            "Scalene Triangle"
-        }
+        todo!("\"Equilateral Triangle\", \"Isosceles Triangle\" or \"Scalene Triangle\"")
     }
 
     fn is_valid(&self) -> bool {
-        // All sides must be positive and finite
-        let sides_positive = self.side_a > 0.0 && self.side_b > 0.0 && self.side_c > 0.0;
-
-        let sides_finite =
-            self.side_a.is_finite() && self.side_b.is_finite() && self.side_c.is_finite();
-
-        sides_positive && sides_finite && self.satisfies_triangle_inequality()
+        todo!("Positive and finite sides that satisfy the triangle inequality")
     }
 }
 

@@ -51,7 +51,7 @@ let ceros = vec![0; 10];  // [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
 ```rust
 // Pre-reservar espacio (evita realocaciones)
-let mut v = Vec::with_capacity(100);
+let mut v: Vec<i32> = Vec::with_capacity(100);
 println!("Longitud: {}", v.len());       // 0
 println!("Capacidad: {}", v.capacity()); // 100
 ```
@@ -91,7 +91,7 @@ v.extend([4, 5, 6]);
 
 ### Acceso por índice `[]`
 
-```rust
+```rust,should_panic
 let v = vec![10, 20, 30, 40];
 
 let segundo = v[1];  // 20
@@ -158,7 +158,7 @@ let mut v = vec![1, 2, 3];
 let ultimo = v.pop();  // Some(3)
 // v = [1, 2]
 
-let vacio: Vec<i32> = vec![];
+let mut vacio: Vec<i32> = vec![];
 let nada = vacio.pop();  // None
 ```
 
@@ -234,7 +234,7 @@ for s in v {  // v se mueve aquí
 
 ### Información
 
-```rust
+```rust,ignore
 let v = vec![1, 2, 3, 4, 5];
 
 v.len()        // 5 - número de elementos
@@ -246,7 +246,7 @@ v.last()       // Some(&5)
 
 ### Búsqueda
 
-```rust
+```rust,ignore
 let v = vec![10, 20, 30, 20, 40];
 
 v.contains(&20)           // true
@@ -269,7 +269,7 @@ v.dedup();     // Elimina duplicados consecutivos
 
 ### El problema clásico
 
-```rust
+```rust,compile_fail
 let mut v = vec![1, 2, 3, 4, 5];
 let primero = &v[0];  // Préstamo inmutable
 
@@ -311,26 +311,6 @@ fn main() {
     // Tu código aquí...
 }
 ```
-
-<details>
-<summary>Ver solución</summary>
-
-```rust
-fn main() {
-    let mut numeros = vec![1, 2, 3, 4, 5];
-    
-    numeros.push(6);
-    numeros.insert(0, 0);
-    
-    for n in &mut numeros {
-        *n *= 2;
-    }
-    
-    println!("{:?}", numeros);  // [0, 2, 4, 6, 8, 10, 12]
-}
-```
-
-</details>
 
 ---
 

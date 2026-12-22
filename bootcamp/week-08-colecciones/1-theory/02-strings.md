@@ -241,7 +241,7 @@ let slice = &s[0..4];  // ✅ "Зд" (2 caracteres)
 
 ### Información
 
-```rust
+```rust,ignore
 let s = String::from("Hola mundo");
 
 s.len()           // 10 (bytes, no caracteres)
@@ -251,7 +251,7 @@ s.chars().count() // 10 (caracteres)
 
 ### Búsqueda
 
-```rust
+```rust,ignore
 let s = String::from("Hola mundo");
 
 s.contains("mundo")      // true
@@ -262,7 +262,7 @@ s.find("mundo")          // Some(5)
 
 ### Transformación
 
-```rust
+```rust,ignore
 let s = String::from("  Hola Mundo  ");
 
 s.to_lowercase()     // "  hola mundo  "
@@ -297,10 +297,10 @@ for linea in texto.lines() {
 ```rust
 let mut s = String::from("Hola");
 
-s.clear();              // Vaciar
-s.truncate(2);          // Mantener solo primeros 2 bytes
-s.insert(0, '¡');       // Insertar char
-s.insert_str(5, "!");   // Insertar &str
+s.truncate(2);          // Mantener solo primeros 2 bytes: "Ho"
+s.insert(0, '¡');       // Insertar char: "¡Ho"
+s.insert_str(4, "la!"); // Insertar &str en el byte 4 ('¡' ocupa 2): "¡Hola!"
+s.clear();              // Vaciar: ""
 ```
 
 ---
@@ -329,7 +329,7 @@ fn guardar_nombre(nombre: String) {
 }
 
 // O genérica con Into<String>
-fn guardar_nombre<S: Into<String>>(nombre: S) {
+fn guardar_nombre_flexible<S: Into<String>>(nombre: S) {
     let nombre = nombre.into();
 }
 ```
@@ -340,7 +340,7 @@ fn guardar_nombre<S: Into<String>>(nombre: S) {
 
 ### Error 1: Indexación directa
 
-```rust
+```rust,compile_fail
 // ❌ No compila
 let s = String::from("Hola");
 let c = s[0];
@@ -351,7 +351,7 @@ let c = s.chars().next().unwrap();
 
 ### Error 2: Slice en medio de carácter UTF-8
 
-```rust
+```rust,should_panic
 // ❌ Panic en runtime
 let s = "🦀🦀🦀";
 let slice = &s[0..2];  // 🦀 ocupa 4 bytes
@@ -362,7 +362,7 @@ let slice = &s[0..4];  // "🦀"
 
 ### Error 3: Concatenar sin considerar ownership
 
-```rust
+```rust,compile_fail
 // ❌ s1 ya no es válido después
 let s1 = String::from("Hola");
 let s2 = s1 + " mundo";
@@ -390,24 +390,6 @@ fn main() {
     // Tu código aquí...
 }
 ```
-
-<details>
-<summary>Ver solución</summary>
-
-```rust
-fn main() {
-    let frase = String::from("rust es genial");
-    
-    let mayusculas = frase.to_uppercase();
-    let reemplazado = mayusculas.replace("GENIAL", "INCREÍBLE");
-    let palabras = reemplazado.split_whitespace().count();
-    
-    println!("{}", reemplazado);  // "RUST ES INCREÍBLE"
-    println!("Palabras: {}", palabras);  // 3
-}
-```
-
-</details>
 
 ---
 

@@ -6,12 +6,15 @@ Dominar técnicas de conversión entre tipos de error y agregar contexto.
 
 ## 📋 Ejercicios
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ### Ejercicio 1: map_err
 
 Convierte errores a mensajes descriptivos:
 
 ```rust
-fn parsear_puerto(s: &str) -> Result<u16, String>
+fn parse_port(s: &str) -> Result<u16, String>
 ```
 
 ### Ejercicio 2: Box<dyn Error>
@@ -19,7 +22,7 @@ fn parsear_puerto(s: &str) -> Result<u16, String>
 Maneja errores heterogéneos:
 
 ```rust
-fn leer_y_parsear(ruta: &str) -> Result<i32, Box<dyn Error>>
+fn read_and_parse(path: &str) -> Result<i32, Box<dyn Error>>
 ```
 
 ### Ejercicio 3: Agregar Contexto
@@ -27,7 +30,7 @@ fn leer_y_parsear(ruta: &str) -> Result<i32, Box<dyn Error>>
 Envuelve errores con información adicional:
 
 ```rust
-fn leer_con_contexto(ruta: &str) -> Result<i32, ErrorConContexto>
+fn read_with_context(path: &str) -> Result<i32, ErrorWithContext>
 ```
 
 ### Ejercicio 4: Múltiples Operaciones
@@ -35,13 +38,13 @@ fn leer_con_contexto(ruta: &str) -> Result<i32, ErrorConContexto>
 Procesa varios archivos con manejo de errores:
 
 ```rust
-fn sumar_archivos(rutas: &[&str]) -> Result<i64, String>
+fn sum_files(paths: &[&str]) -> Result<i64, String>
 ```
 
 ### Bonus: Collect Results
 
 ```rust
-fn parsear_todos(strings: &[&str]) -> Result<Vec<i32>, String>
+fn parse_all(strings: &[&str]) -> Result<Vec<i32>, String>
 ```
 
 ## ▶️ Ejecución

@@ -5,6 +5,13 @@
 Desarrollar un sistema completo de gestión de inventario que demuestre dominio de
 las colecciones de Rust: `Vec<T>`, `String`, `HashMap<K, V>` e iteradores.
 
+## 🚦 Cómo Empezar
+
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+Empieza por `product.rs` y `transaction.rs`, sigue con `inventory.rs` y termina en `reports.rs`
+(`summary_report` y `transactions_report` ya están resueltos como ejemplo).
+
 ## 📋 Requisitos Funcionales
 
 ### 1. Gestión de Productos
@@ -39,8 +46,7 @@ project-inventory/
 ├── src/
 │   ├── main.rs          # Punto de entrada y demo
 │   ├── lib.rs           # Re-exportaciones
-│   ├── product.rs      # Struct Producto
-│   ├── categoria.rs     # Gestión de categorías
+│   ├── product.rs      # Struct Product
 │   ├── inventory.rs    # Sistema de inventario
 │   ├── transaction.rs   # Movimientos de stock
 │   └── reports.rs      # Generación de reportes

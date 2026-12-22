@@ -29,36 +29,22 @@ fn create_range(n: i32) -> Vec<i32> {
 
 /// Agrega un elemento al final si no existe
 fn add_if_not_exists(vec: &mut Vec<i32>, value: i32) -> bool {
-    if vec.contains(&value) {
-        false
-    } else {
-        vec.push(value);
-        true
-    }
+    todo!("Usa contains(); devuelve true solo si lo agregó")
 }
 
 /// Elimina la primera ocurrencia de un valor
 fn remove_first_occurrence(vec: &mut Vec<i32>, value: i32) -> Option<i32> {
-    if let Some(pos) = vec.iter().position(|&x| x == value) {
-        Some(vec.remove(pos))
-    } else {
-        None
-    }
+    todo!("position() y luego remove()")
 }
 
 /// Obtiene el elemento en la posición de forma segura
 fn get_safe(vec: &[i32], index: usize) -> Option<i32> {
-    vec.get(index).copied()
+    todo!("get() y copied()")
 }
 
 /// Actualiza el elemento en la posición si existe
 fn update_at_position(vec: &mut [i32], index: usize, new_value: i32) -> bool {
-    if let Some(element) = vec.get_mut(index) {
-        *element = new_value;
-        true
-    } else {
-        false
-    }
+    todo!("get_mut(); devuelve si el índice existía")
 }
 
 fn demo_basic_operations() {
@@ -96,21 +82,17 @@ fn sum(vec: &[i32]) -> i32 {
 
 /// Calcula el promedio (devuelve None si está vacío)
 fn average(vec: &[i32]) -> Option<f64> {
-    if vec.is_empty() {
-        None
-    } else {
-        Some(sum(vec) as f64 / vec.len() as f64)
-    }
+    todo!("None si está vacío; reutiliza sum()")
 }
 
 /// Encuentra el valor mínimo
 fn minimum(vec: &[i32]) -> Option<i32> {
-    vec.iter().min().copied()
+    todo!("iter().min() y copied()")
 }
 
 /// Encuentra el valor máximo
 fn maximum(vec: &[i32]) -> Option<i32> {
-    vec.iter().max().copied()
+    todo!("Ver minimum()")
 }
 
 /// Cuenta cuántos elementos cumplen una condición
@@ -118,7 +100,7 @@ fn count_if<F>(vec: &[i32], predicate: F) -> usize
 where
     F: Fn(&i32) -> bool,
 {
-    vec.iter().filter(|x| predicate(x)).count()
+    todo!("filter() y count()")
 }
 
 /// Estructura para almacenar estadísticas
@@ -133,17 +115,7 @@ struct Statistics {
 
 /// Calcula todas las estadísticas de un vector
 fn calculate_statistics(vec: &[i32]) -> Option<Statistics> {
-    if vec.is_empty() {
-        return None;
-    }
-
-    Some(Statistics {
-        sum: sum(vec),
-        average: average(vec).unwrap(),
-        minimum: minimum(vec).unwrap(),
-        maximum: maximum(vec).unwrap(),
-        count: vec.len(),
-    })
+    todo!("None si está vacío; reutiliza las funciones anteriores")
 }
 
 fn demo_statistics() {
@@ -181,7 +153,7 @@ fn transform<F>(vec: &[i32], transformation: F) -> Vec<i32>
 where
     F: Fn(i32) -> i32,
 {
-    vec.iter().map(|&x| transformation(x)).collect()
+    todo!("map() y collect()")
 }
 
 /// Filtra y transforma en una sola operación
@@ -190,26 +162,17 @@ where
     P: Fn(&i32) -> bool,
     T: Fn(i32) -> i32,
 {
-    vec.iter()
-        .filter(|x| predicate(x))
-        .map(|&x| transformation(x))
-        .collect()
+    todo!("Encadena filter() y map()")
 }
 
 /// Agrupa números en pares e impares
 fn group_even_odd(vec: &[i32]) -> (Vec<i32>, Vec<i32>) {
-    vec.iter().partition(|x| *x % 2 == 0)
+    todo!("partition() divide en dos colecciones")
 }
 
 /// Elimina duplicados manteniendo el orden
 fn remove_duplicates(vec: &[i32]) -> Vec<i32> {
-    let mut seen = Vec::new();
-    for &n in vec {
-        if !seen.contains(&n) {
-            seen.push(n);
-        }
-    }
-    seen
+    todo!("Recorre y guarda solo los no vistos, en orden de aparición")
 }
 
 fn demo_filtering() {
@@ -260,7 +223,7 @@ impl Product {
     }
 
     fn total_value(&self) -> f64 {
-        self.price * self.quantity as f64
+        todo!("price * quantity")
     }
 }
 
@@ -279,69 +242,47 @@ impl Inventory {
 
     /// Agrega un nuevo producto
     fn add(&mut self, name: &str, price: f64, quantity: u32) -> u32 {
-        let id = self.next_id;
-        self.products
-            .push(Product::new(id, name, price, quantity));
-        self.next_id += 1;
-        id
+        todo!("Usa next_id como id, súbelo en 1 y devuelve el id asignado")
     }
 
     /// Busca un producto por ID
     fn find(&self, id: u32) -> Option<&Product> {
-        self.products.iter().find(|p| p.id == id)
+        todo!("iter().find()")
     }
 
     /// Busca un producto por nombre (parcial, case-insensitive)
     fn find_by_name(&self, name: &str) -> Vec<&Product> {
-        let name_lower = name.to_lowercase();
-        self.products
-            .iter()
-            .filter(|p| p.name.to_lowercase().contains(&name_lower))
-            .collect()
+        todo!("Compara en minúsculas con contains()")
     }
 
     /// Actualiza la cantidad de un producto
     fn update_quantity(&mut self, id: u32, quantity: u32) -> bool {
-        if let Some(product) = self.products.iter_mut().find(|p| p.id == id) {
-            product.quantity = quantity;
-            true
-        } else {
-            false
-        }
+        todo!("iter_mut().find(); devuelve si existía")
     }
 
     /// Elimina un producto por ID
     fn delete(&mut self, id: u32) -> Option<Product> {
-        if let Some(pos) = self.products.iter().position(|p| p.id == id) {
-            Some(self.products.remove(pos))
-        } else {
-            None
-        }
+        todo!("position() y remove()")
     }
 
     /// Productos con stock bajo (< umbral)
     fn low_stock(&self, threshold: u32) -> Vec<&Product> {
-        self.products
-            .iter()
-            .filter(|p| p.quantity < threshold)
-            .collect()
+        todo!("Cantidad menor que threshold")
     }
 
     /// Valor total del inventario
     fn total_value(&self) -> f64 {
-        self.products.iter().map(|p| p.total_value()).sum()
+        todo!("Suma los total_value() de cada producto")
     }
 
     /// Productos ordenados por precio
     fn sorted_by_price(&self) -> Vec<&Product> {
-        let mut products: Vec<_> = self.products.iter().collect();
-        products.sort_by(|a, b| a.price.partial_cmp(&b.price).unwrap());
-        products
+        todo!("Vec<&Product> y sort_by() con total_cmp()")
     }
 
     /// Cantidad total de productos
     fn total_quantity(&self) -> u32 {
-        self.products.iter().map(|p| p.quantity).sum()
+        todo!("map() y sum()")
     }
 }
 
@@ -555,5 +496,25 @@ mod tests {
         assert!(deleted.is_some());
         assert_eq!(deleted.unwrap().name, "Test");
         assert!(inv.products.is_empty());
+    }
+
+    #[test]
+    fn test_calculate_statistics() {
+        let stats = calculate_statistics(&[2, 4, 6]).unwrap();
+        assert_eq!((stats.sum, stats.minimum, stats.maximum, stats.count), (12, 2, 6, 3));
+        assert_eq!(stats.average, 4.0);
+        assert!(calculate_statistics(&[]).is_none());
+    }
+
+    #[test]
+    fn test_inventory_update_sort_and_count() {
+        let mut inv = Inventory::new();
+        let id = inv.add("Caro", 50.0, 1);
+        inv.add("Barato", 5.0, 2);
+
+        assert!(inv.update_quantity(id, 10));
+        assert!(!inv.update_quantity(999, 10));
+        assert_eq!(inv.total_quantity(), 12);
+        assert_eq!(inv.sorted_by_price()[0].name, "Barato");
     }
 }

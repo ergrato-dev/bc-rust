@@ -6,12 +6,15 @@ Aprender a usar `Result<T, E>` para manejar errores de forma segura y expresiva.
 
 ## 📋 Ejercicios
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ### Ejercicio 1: División Segura
 
 Implementa una función que divide dos números, retornando error si el divisor es cero.
 
 ```rust
-fn dividir(dividendo: f64, divisor: f64) -> Result<f64, String>
+fn divide(dividend: f64, divisor: f64) -> Result<f64, String>
 ```
 
 ### Ejercicio 2: Parsear Edad

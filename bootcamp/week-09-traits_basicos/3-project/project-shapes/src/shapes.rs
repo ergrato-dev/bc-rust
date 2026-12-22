@@ -140,7 +140,7 @@ impl Rectangle {
     
     /// Verifica si es un cuadrado
     pub fn is_square(&self) -> bool {
-        (self.width - self.height).abs() < f64::EPSILON
+        todo!("Compara los lados con f64::EPSILON")
     }
 }
 
@@ -152,50 +152,37 @@ impl Default for Rectangle {
 
 impl fmt::Display for Rectangle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Rectangle({}x{})", self.width, self.height)
+        todo!("\"Rectangle(2x3)\"")
     }
 }
 
 impl Shape for Rectangle {
     fn area(&self) -> f64 {
-        self.width * self.height
+        todo!("ancho × alto")
     }
     
     fn perimeter(&self) -> f64 {
-        2.0 * (self.width + self.height)
+        todo!("2 × (ancho + alto)")
     }
     
     fn name(&self) -> &str {
-        "Rectangle"
+        todo!("\"Rectangle\"")
     }
 }
 
 impl Drawable for Rectangle {
     fn draw(&self) -> String {
-        self.draw_with('#')
+        todo!("Reutiliza draw_with() con #")
     }
     
     fn draw_with(&self, c: char) -> String {
-        let width = self.width.ceil() as usize;
-        let height = self.height.ceil() as usize;
-        let mut result = String::new();
-        
-        for _ in 0..height {
-            for _ in 0..width {
-                result.push(c);
-            }
-            result.push('\n');
-        }
-        
-        result
+        todo!("Una línea de c por cada unidad de alto; redondea con ceil()")
     }
 }
 
 impl Transformable for Rectangle {
     fn scale(&mut self, factor: f64) {
-        let factor = factor.abs();
-        self.width *= factor;
-        self.height *= factor;
+        todo!("Usa factor.abs(), como Circle")
     }
 }
 
@@ -204,8 +191,7 @@ impl Positionable for Rectangle {
     fn y(&self) -> f64 { self.y }
     
     fn move_by(&mut self, dx: f64, dy: f64) {
-        self.x += dx;
-        self.y += dy;
+        todo!("Ver Circle")
     }
 }
 
@@ -236,7 +222,7 @@ impl Square {
     
     /// Convierte a rectángulo
     pub fn to_rectangle(&self) -> Rectangle {
-        Rectangle::with_position(self.side, self.side, self.x, self.y)
+        todo!("Conserva la posición")
     }
 }
 
@@ -248,21 +234,21 @@ impl Default for Square {
 
 impl fmt::Display for Square {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Square(side={})", self.side)
+        todo!("\"Square(side=2)\"")
     }
 }
 
 impl Shape for Square {
     fn area(&self) -> f64 {
-        self.side * self.side
+        todo!("lado × lado")
     }
     
     fn perimeter(&self) -> f64 {
-        4.0 * self.side
+        todo!("4 × lado")
     }
     
     fn name(&self) -> &str {
-        "Square"
+        todo!("\"Square\"")
     }
 }
 
@@ -272,23 +258,13 @@ impl Drawable for Square {
     }
     
     fn draw_with(&self, c: char) -> String {
-        let side = self.side.ceil() as usize;
-        let mut result = String::new();
-        
-        for _ in 0..side {
-            for _ in 0..side {
-                result.push(c);
-            }
-            result.push('\n');
-        }
-        
-        result
+        todo!("¿Puedes reutilizar to_rectangle()?")
     }
 }
 
 impl Transformable for Square {
     fn scale(&mut self, factor: f64) {
-        self.side *= factor.abs();
+        todo!("Ver Circle")
     }
 }
 
@@ -297,8 +273,7 @@ impl Positionable for Square {
     fn y(&self) -> f64 { self.y }
     
     fn move_by(&mut self, dx: f64, dy: f64) {
-        self.x += dx;
-        self.y += dy;
+        todo!("Ver Circle")
     }
 }
 
@@ -321,20 +296,7 @@ pub struct Triangle {
 impl Triangle {
     /// Crea un nuevo triángulo si los lados son válidos
     pub fn new(a: f64, b: f64, c: f64) -> Option<Self> {
-        let (a, b, c) = (a.abs(), b.abs(), c.abs());
-        
-        // Verificar desigualdad triangular
-        if a + b > c && b + c > a && a + c > b {
-            Some(Self { 
-                side_a: a, 
-                side_b: b, 
-                side_c: c,
-                x: 0.0,
-                y: 0.0,
-            })
-        } else {
-            None
-        }
+        todo!("None si no se cumple la desigualdad triangular; usa abs()")
     }
     
     /// Crea un triángulo equilátero
@@ -350,43 +312,27 @@ impl Triangle {
     
     /// Crea un triángulo isósceles
     pub fn isosceles(base: f64, equal_side: f64) -> Option<Self> {
-        Self::new(base, equal_side, equal_side)
+        todo!("Reutiliza new()")
     }
     
     /// Crea un triángulo rectángulo
     pub fn right_triangle(leg_a: f64, leg_b: f64) -> Self {
-        let hypotenuse = (leg_a * leg_a + leg_b * leg_b).sqrt();
-        Self { 
-            side_a: leg_a.abs(), 
-            side_b: leg_b.abs(), 
-            side_c: hypotenuse,
-            x: 0.0,
-            y: 0.0,
-        }
+        todo!("Calcula la hipotenusa con sqrt()")
     }
     
     /// Verifica si es equilátero
     pub fn is_equilateral(&self) -> bool {
-        let eps = f64::EPSILON;
-        (self.side_a - self.side_b).abs() < eps && 
-        (self.side_b - self.side_c).abs() < eps
+        todo!("Los tres lados iguales, con tolerancia")
     }
     
     /// Verifica si es isósceles
     pub fn is_isosceles(&self) -> bool {
-        let eps = 1e-10;
-        (self.side_a - self.side_b).abs() < eps ||
-        (self.side_b - self.side_c).abs() < eps ||
-        (self.side_a - self.side_c).abs() < eps
+        todo!("Al menos dos lados iguales, con tolerancia")
     }
     
     /// Verifica si es rectángulo (teorema de Pitágoras)
     pub fn is_right_triangle(&self) -> bool {
-        let mut sides = [self.side_a, self.side_b, self.side_c];
-        sides.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        
-        let eps = 1e-10;
-        (sides[0] * sides[0] + sides[1] * sides[1] - sides[2] * sides[2]).abs() < eps
+        todo!("Ordena los lados y aplica Pitágoras con tolerancia")
     }
 }
 
@@ -398,24 +344,21 @@ impl Default for Triangle {
 
 impl fmt::Display for Triangle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Triangle({:.2}, {:.2}, {:.2})", 
-            self.side_a, self.side_b, self.side_c)
+        todo!("\"Triangle(3.00, 4.00, 5.00)\"")
     }
 }
 
 impl Shape for Triangle {
     fn area(&self) -> f64 {
-        // Fórmula de Herón
-        let s = self.perimeter() / 2.0;
-        (s * (s - self.side_a) * (s - self.side_b) * (s - self.side_c)).sqrt()
+        todo!("Fórmula de Herón")
     }
     
     fn perimeter(&self) -> f64 {
-        self.side_a + self.side_b + self.side_c
+        todo!("Suma de los lados")
     }
     
     fn name(&self) -> &str {
-        "Triangle"
+        todo!("\"Triangle\"")
     }
 }
 
@@ -425,29 +368,13 @@ impl Drawable for Triangle {
     }
     
     fn draw_with(&self, c: char) -> String {
-        let height = ((self.side_a + self.side_b + self.side_c) / 3.0).ceil() as usize;
-        let height = height.max(3);
-        let mut result = String::new();
-        
-        for i in 0..height {
-            let spaces = height - i - 1;
-            let chars = 2 * i + 1;
-            
-            result.push_str(&" ".repeat(spaces));
-            result.push_str(&c.to_string().repeat(chars));
-            result.push('\n');
-        }
-        
-        result
+        todo!("Pirámide: en la fila i van (alto - i - 1) espacios y (2i + 1) caracteres; alto = lado medio, mínimo 3")
     }
 }
 
 impl Transformable for Triangle {
     fn scale(&mut self, factor: f64) {
-        let factor = factor.abs();
-        self.side_a *= factor;
-        self.side_b *= factor;
-        self.side_c *= factor;
+        todo!("Escala los tres lados")
     }
 }
 
@@ -456,8 +383,7 @@ impl Positionable for Triangle {
     fn y(&self) -> f64 { self.y }
     
     fn move_by(&mut self, dx: f64, dy: f64) {
-        self.x += dx;
-        self.y += dy;
+        todo!("Ver Circle")
     }
 }
 
@@ -470,28 +396,28 @@ impl ComparableShape for Triangle {}
 /// Convertir Square a Rectangle
 impl From<Square> for Rectangle {
     fn from(square: Square) -> Self {
-        Rectangle::with_position(square.side, square.side, square.x, square.y)
+        todo!("Reutiliza to_rectangle()")
     }
 }
 
 /// Convertir f64 (radius) a Circle
 impl From<f64> for Circle {
     fn from(radius: f64) -> Self {
-        Circle::new(radius)
+        todo!("Reutiliza new()")
     }
 }
 
 /// Convertir tupla (width, height) a Rectangle
 impl From<(f64, f64)> for Rectangle {
     fn from((width, height): (f64, f64)) -> Self {
-        Rectangle::new(width, height)
+        todo!("Reutiliza new()")
     }
 }
 
 /// Convertir f64 (side) a Square
 impl From<f64> for Square {
     fn from(side: f64) -> Self {
-        Square::new(side)
+        todo!("Reutiliza new()")
     }
 }
 
@@ -743,5 +669,39 @@ mod tests {
         
         assert_eq!(c1, c2);
         assert_ne!(c1, c3);
+    }
+
+    // --- Tests adicionales ---
+
+    #[test]
+    fn test_scale_rectangle_and_triangle() {
+        let mut r = Rectangle::new(2.0, 3.0);
+        r.scale(-2.0); // el signo se ignora
+        assert_eq!((r.width, r.height), (4.0, 6.0));
+
+        let t = Triangle::equilateral(1.0).scaled(3.0);
+        assert_eq!(t.perimeter(), 9.0);
+    }
+
+    #[test]
+    fn test_draw_rectangle_and_triangle() {
+        assert_eq!(Rectangle::new(3.0, 2.0).draw(), "###\n###\n");
+        assert_eq!(Triangle::equilateral(3.0).draw(), "  ^\n ^^^\n^^^^^\n");
+    }
+
+    #[test]
+    fn test_isosceles_and_display() {
+        let t = Triangle::isosceles(4.0, 5.0).unwrap();
+        assert!(t.is_isosceles());
+        assert!(!t.is_equilateral());
+        assert_eq!(Rectangle::new(2.0, 3.0).to_string(), "Rectangle(2x3)");
+        assert_eq!(Square::new(2.0).to_string(), "Square(side=2)");
+    }
+
+    #[test]
+    fn test_move_rectangle() {
+        let mut r = Rectangle::with_position(1.0, 1.0, 1.0, 2.0);
+        r.move_by(1.0, 1.0);
+        assert_eq!(r.position(), (2.0, 3.0));
     }
 }

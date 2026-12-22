@@ -10,7 +10,7 @@
 
 > **Haz que los estados inválidos sean irrepresentables**
 
-```rust
+```rust,ignore
 // ❌ Malo: puede tener email vacío
 struct Usuario {
     email: String,  // ¿Qué pasa si está vacío?
@@ -38,7 +38,7 @@ struct Usuario {
 
 ## Patrón: Validación en Construcción
 
-```rust
+```rust,ignore
 struct Config {
     puerto: u16,
     max_conexiones: u32,
@@ -70,7 +70,7 @@ impl Config {
 
 ## Patrón: Builder con Validación
 
-```rust
+```rust,ignore
 #[derive(Default)]
 struct ConfigBuilder {
     puerto: Option<u16>,
@@ -113,7 +113,7 @@ let config = ConfigBuilder::default()
 
 A veces quieres **todos** los errores, no solo el primero:
 
-```rust
+```rust,ignore
 fn validar_formulario(form: &Formulario) -> Result<(), Vec<String>> {
     let mut errores = Vec::new();
     
@@ -143,7 +143,7 @@ fn validar_formulario(form: &Formulario) -> Result<(), Vec<String>> {
 
 ## Patrón: Retry con Backoff
 
-```rust
+```rust,ignore
 fn con_reintentos<T, E, F>(mut operacion: F, max: u32) -> Result<T, E>
 where
     F: FnMut() -> Result<T, E>,
@@ -152,7 +152,7 @@ where
     loop {
         match operacion() {
             Ok(v) => return Ok(v),
-            Err(e) if intentos < max => {
+            Err(_) if intentos < max => {
                 intentos += 1;
                 std::thread::sleep(
                     std::time::Duration::from_millis(100 * 2u64.pow(intentos))
@@ -171,7 +171,7 @@ let resultado = con_reintentos(|| conectar_servidor(), 3)?;
 
 ## Patrón: Fallback
 
-```rust
+```rust,ignore
 fn obtener_config() -> Config {
     cargar_archivo("config.toml")
         .or_else(|_| cargar_archivo("config.default.toml"))
@@ -184,7 +184,7 @@ fn obtener_config() -> Config {
 
 ## Patrón: Logging de Errores
 
-```rust
+```rust,ignore
 fn procesar(datos: &str) -> Result<(), AppError> {
     parsear(datos)
         .map_err(|e| {
@@ -205,7 +205,7 @@ fn procesar(datos: &str) -> Result<(), AppError> {
 
 ### ❌ Swallowing Errors
 
-```rust
+```rust,ignore
 // MAL: El error se pierde
 let _ = archivo.write_all(datos);
 
@@ -217,7 +217,7 @@ if let Err(e) = archivo.write_all(datos) {
 
 ### ❌ Panic en Bibliotecas
 
-```rust
+```rust,ignore
 // MAL: Una biblioteca no debería hacer panic
 pub fn parsear(s: &str) -> Dato {
     s.parse().unwrap()  // ¡No!
@@ -231,7 +231,7 @@ pub fn parsear(s: &str) -> Result<Dato, ParseError> {
 
 ### ❌ String como Único Tipo de Error
 
-```rust
+```rust,ignore
 // MAL: Pierde información estructurada
 fn cargar() -> Result<Data, String>
 
@@ -241,7 +241,7 @@ fn cargar() -> Result<Data, CargarError>
 
 ### ❌ Unwrap en Producción
 
-```rust
+```rust,ignore
 // MAL: Puede causar pánico
 let config = leer_config().unwrap();
 
@@ -269,7 +269,7 @@ let config = leer_config().unwrap_or_else(|e| {
 
 ## Documentando Errores
 
-```rust
+```rust,ignore
 /// Carga la configuración desde un archivo.
 ///
 /// # Errors

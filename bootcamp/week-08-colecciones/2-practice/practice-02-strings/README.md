@@ -9,6 +9,9 @@
 
 ## 📋 Ejercicios
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ### Ejercicio 1: Conversiones
 Practicar conversiones entre String y &str.
 

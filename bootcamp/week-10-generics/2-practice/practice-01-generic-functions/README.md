@@ -28,12 +28,15 @@ fn comparar<T: PartialOrd>(a: T, b: T) -> bool {
 
 ## 📝 Ejercicios
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ### Ejercicio 1: Función Identidad
 
 Implementa una función que devuelve el mismo valor que recibe.
 
 ```rust
-fn identidad<T>(valor: T) -> T
+fn identity<T>(value: T) -> T
 ```
 
 **Dificultad**: ⭐
@@ -45,7 +48,7 @@ fn identidad<T>(valor: T) -> T
 Implementa una función que intercambia dos valores.
 
 ```rust
-fn intercambiar<T>(a: T, b: T) -> (T, T)
+fn swap<T>(a: T, b: T) -> (T, T)
 ```
 
 **Dificultad**: ⭐
@@ -57,7 +60,7 @@ fn intercambiar<T>(a: T, b: T) -> (T, T)
 Implementa una función que devuelve el mayor de dos valores.
 
 ```rust
-fn mayor<T: PartialOrd>(a: T, b: T) -> T
+fn larger<T: PartialOrd>(a: T, b: T) -> T
 ```
 
 **Pista**: Usa el operador `>` para comparar.
@@ -71,10 +74,10 @@ fn mayor<T: PartialOrd>(a: T, b: T) -> T
 Implementa una función que devuelve el primer elemento de un slice.
 
 ```rust
-fn primero<T: Clone>(elementos: &[T]) -> Option<T>
+fn first<T: Clone>(elements: &[T]) -> Option<T>
 ```
 
-**Pista**: Usa `.first().cloned()` o maneja el caso vacío manualmente.
+**Pista**: Los slices tienen un método que ya devuelve `Option<&T>`.
 
 **Dificultad**: ⭐⭐
 
@@ -85,7 +88,7 @@ fn primero<T: Clone>(elementos: &[T]) -> Option<T>
 Implementa una función que cuenta los elementos de un slice.
 
 ```rust
-fn contar<T>(elementos: &[T]) -> usize
+fn count<T>(elements: &[T]) -> usize
 ```
 
 **Dificultad**: ⭐

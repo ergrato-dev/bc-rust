@@ -39,21 +39,19 @@ struct Punto<T> {
     y: T,
 }
 
-fn main() {
-    let entero = Punto { x: 5, y: 10 };
-    let flotante = Punto { x: 1.0, y: 4.0 };
-    
-    // ❌ Error: x e y deben ser del mismo tipo
-    // let mixto = Punto { x: 5, y: 4.0 };
-}
-
-// Solución: dos parámetros de tipo
+// Solución para tipos distintos: dos parámetros de tipo
 struct PuntoMixto<T, U> {
     x: T,
     y: U,
 }
 
 fn main() {
+    let entero = Punto { x: 5, y: 10 };
+    let flotante = Punto { x: 1.0, y: 4.0 };
+    
+    // ❌ Error: x e y deben ser del mismo tipo
+    // let mixto = Punto { x: 5, y: 4.0 };
+
     let mixto = PuntoMixto { x: 5, y: 4.0 };  // ✅ OK
 }
 ```
@@ -92,7 +90,7 @@ impl<T> Contenedor<T> {
 
 ### Métodos con Trait Bounds
 
-```rust
+```rust,ignore
 impl<T> Contenedor<T> {
     fn new(valor: T) -> Self {
         Self { valor }
@@ -186,7 +184,7 @@ fn dividir(a: i32, b: i32) -> Resultado<i32, String> {
 
 ### Option y Result de la Biblioteca Estándar
 
-```rust
+```rust,ignore
 // Definición de Option<T>
 enum Option<T> {
     Some(T),

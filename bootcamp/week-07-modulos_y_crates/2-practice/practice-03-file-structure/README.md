@@ -4,7 +4,7 @@
 
 Aprender a organizar código Rust en múltiples archivos y carpetas usando el estilo moderno (Rust 2018+).
 
-## 📋 Estructura a Crear
+## 📋 Estructura del Proyecto
 
 ```
 src/
@@ -21,7 +21,10 @@ src/
 
 ## 📋 Instrucciones
 
-### Paso 1: Crear `products.rs`
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
+### Paso 1: Revisar `products.rs`
 
 ```rust
 // src/products.rs
@@ -33,7 +36,7 @@ pub use inventory::Product;
 pub use pricing::calculate_final_price;
 ```
 
-### Paso 2: Crear `products/inventory.rs`
+### Paso 2: Completar `products/inventory.rs`
 
 ```rust
 // src/products/inventory.rs
@@ -43,7 +46,7 @@ pub struct Product {
     pub id: u32,
     pub name: String,
     pub quantity: u32,
-    base_price: f64,  // privado
+    price: f64,  // privado: se lee con base_price()
 }
 
 impl Product {
@@ -53,7 +56,7 @@ impl Product {
     }
     
     pub fn base_price(&self) -> f64 {
-        self.base_price
+        self.price
     }
     
     pub fn add_stock(&mut self, quantity: u32) {
@@ -68,7 +71,7 @@ impl Product {
 }
 ```
 
-### Paso 3: Crear `products/pricing.rs`
+### Paso 3: Completar `products/pricing.rs`
 
 ```rust
 // src/products/pricing.rs
@@ -77,7 +80,7 @@ use super::inventory::Product;
 pub const TAX: f64 = 0.21;
 
 pub fn calculate_final_price(product: &Product, quantity: u32) -> f64 {
-    // TODO: base_price * cantidad * (1 + IVA)
+    // TODO: base_price * quantity * (1 + TAX)
     todo!()
 }
 
@@ -87,14 +90,14 @@ pub fn apply_discount(price: f64, percentage: f64) -> f64 {
 }
 ```
 
-### Paso 4: Crear módulo `sales`
+### Paso 4: Completar el módulo `sales`
 
-Crea la misma estructura para ventas con:
+`sales` tiene la misma estructura. Implementa:
 
 - `Cart`: lista de productos y cantidades
-- `Factura`: genera resumen de compra
+- `Invoice`: genera la factura a partir del carrito (`generate()` ya está resuelto)
 
-### Paso 5: Actualizar `main.rs`
+### Paso 5: Revisar `main.rs`
 
 ```rust
 // src/main.rs
@@ -156,8 +159,8 @@ mod tests {
 | Criterio | Puntos |
 |----------|--------|
 | Estructura de archivos correcta | 30% |
-| Módulo productos funcional | 25% |
-| Módulo ventas funcional | 25% |
+| Módulo `products` funcional | 25% |
+| Módulo `sales` funcional | 25% |
 | Tests en cada módulo | 20% |
 
 ## 💡 Pistas

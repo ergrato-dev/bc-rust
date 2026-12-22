@@ -82,7 +82,7 @@ Todo proyecto Rust tiene un **árbol de módulos** con raíz en:
 - `main.rs` para binarios
 - `lib.rs` para bibliotecas
 
-```
+```text
 crate (raíz)
 ├── main.rs o lib.rs
 ├── mod animales
@@ -96,7 +96,7 @@ crate (raíz)
 
 ## Referencia a la Raíz con crate
 
-```rust
+```rust,ignore
 mod utilidades {
     pub fn helper() {
         println!("Helper");

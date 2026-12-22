@@ -21,25 +21,33 @@ project-shapes/
 │   ├── main.rs
 │   ├── lib.rs
 │   ├── traits.rs      # Definición de traits
-│   ├── formas.rs      # Implementación de formas
+│   ├── shapes.rs      # Implementación de formas
 │   └── canvas.rs      # Canvas para dibujar
 └── README.md
 ```
 
-## Traits Implementados
+## Cómo Empezar
 
-- `Forma`: área, perímetro, nombre
-- `Dibujable`: dibujar en ASCII
-- `Transformable`: escalar, trasladar
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+`Circle` ya está resuelto como ejemplo: `Rectangle`, `Square` y `Triangle` siguen el mismo patrón.
+
+## Traits
+
+- `Shape`: área, perímetro, nombre
+- `Drawable`: dibujar en ASCII
+- `Transformable`: escalar
+- `Positionable`: posición y desplazamiento
+- `ComparableShape`: comparar áreas
 - `Display`: formato legible
 - `Default`: valores por defecto
 
-## Formas Implementadas
+## Formas
 
-- Círculo
-- Rectángulo
-- Triángulo
-- Cuadrado
+- `Circle` (ejemplo)
+- `Rectangle`
+- `Square`
+- `Triangle`
 
 ## Ejecutar
 
@@ -59,19 +67,19 @@ cargo test --package project-shapes
 use project_shapes::*;
 
 fn main() {
-    let circulo = Circulo::new(5.0);
-    let rectangulo = Rectangulo::new(10.0, 5.0);
+    let circle = Circle::new(5.0);
+    let rectangle = Rectangle::new(10.0, 5.0);
     
-    println!("Círculo: área = {:.2}", circulo.area());
-    println!("Rectángulo: perímetro = {:.2}", rectangulo.perimetro());
+    println!("Círculo: área = {:.2}", circle.area());
+    println!("Rectángulo: perímetro = {:.2}", rectangle.perimeter());
     
     // Polimorfismo con trait bounds
-    imprimir_info(&circulo);
-    imprimir_info(&rectangulo);
+    print_info(&circle);
+    print_info(&rectangle);
 }
 
-fn imprimir_info(forma: &impl Forma) {
+fn print_info(shape: &impl Shape) {
     println!("{}: área={:.2}, perímetro={:.2}", 
-        forma.nombre(), forma.area(), forma.perimetro());
+        shape.name(), shape.area(), shape.perimeter());
 }
 ```

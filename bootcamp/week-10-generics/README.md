@@ -49,7 +49,7 @@ Al finalizar esta semana, serás capaz de:
 
 ## 🗺️ Mapa Conceptual
 
-```
+```text
                     GENERICS
                        │
         ┌──────────────┼──────────────┐
@@ -116,7 +116,7 @@ impl<T> Punto<T> {
 
 ### Trait Bounds
 
-```rust
+```rust,ignore
 // Sintaxis con :
 fn imprimir<T: Display>(valor: T) {
     println!("{}", valor);
@@ -143,7 +143,7 @@ where
 
 ### 1. Olvidar Trait Bounds
 
-```rust
+```rust,ignore
 // ❌ Error: T no implementa Display
 fn imprimir<T>(valor: T) {
     println!("{}", valor);
@@ -157,7 +157,7 @@ fn imprimir<T: Display>(valor: T) {
 
 ### 2. Tipos Incompatibles en Struct
 
-```rust
+```rust,compile_fail
 struct Punto<T> {
     x: T,
     y: T,  // ⚠️ x e y deben ser del mismo tipo
@@ -176,6 +176,8 @@ struct Punto<T, U> {
 ### 3. Bounds en impl vs en Método
 
 ```rust
+use std::fmt::Display;
+
 struct Contenedor<T> {
     valor: T,
 }
@@ -209,7 +211,7 @@ let resultado = "42".parse::<i32>().unwrap();
 
 ### Inferencia de Tipos
 
-```rust
+```rust,ignore
 // El compilador infiere T = i32
 let x = identidad(5);
 
@@ -219,7 +221,7 @@ let s = identidad("hola");
 
 ## 📊 Distribución del Tiempo
 
-```
+```text
 ┌─────────────────────────────────────────────────────┐
 │                    4 HORAS                          │
 ├─────────────┬─────────────┬─────────────┬───────────┤

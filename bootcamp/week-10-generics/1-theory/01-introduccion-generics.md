@@ -84,7 +84,7 @@ No hay overhead en runtime: el código genérico se convierte en código especí
 
 ## Anatomía de un Tipo Genérico
 
-```
+```text
 fn mayor<T: PartialOrd>(a: T, b: T) -> T
    │    │  │           │      │      │
    │    │  │           │      │      └── Tipo de retorno (genérico)
@@ -107,7 +107,7 @@ fn mayor<T: PartialOrd>(a: T, b: T) -> T
 | `R` | Return (retorno) |
 | `S` | State (estado) |
 
-```rust
+```rust,ignore
 // Ejemplos de la biblioteca estándar
 enum Result<T, E> { Ok(T), Err(E) }
 enum Option<T> { Some(T), None }
@@ -124,7 +124,7 @@ struct HashMap<K, V> { ... }
 | Errores | Claros, en el trait bound | Largos, en el uso |
 | Concepto | Trait bounds | Concepts (C++20) |
 
-```rust
+```rust,compile_fail
 // Rust: error en la DEFINICIÓN si falta bound
 fn sumar<T>(a: T, b: T) -> T {
     a + b  // ❌ Error: T no implementa Add

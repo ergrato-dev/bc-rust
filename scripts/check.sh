@@ -8,8 +8,8 @@ python3 scripts/check-links.py
 
 # Bloques de código de la teoría. Etiquetas: compile_fail = error a propósito;
 # ignore = fragmento suelto. Las semanas se añaden aquí al revisarlas.
-for semana in 01 02 03 04 05; do
-  for md in bootcamp/week-"$semana"-*/{README.md,1-theory/*.md,5-glossary/README.md}; do
+for semana in 01 02 03 04 05 06 07 08 09 10; do
+  for md in bootcamp/week-"$semana"-*/{README.md,1-theory/*.md,5-glossary/*.md}; do
     salida=$(rustdoc --test --edition 2024 "$md" 2>&1) || { echo "$salida"; exit 1; }
   done
 done
@@ -17,6 +17,7 @@ done
 # Ejercicios que NO compilan hasta que el aprendiz los completa.
 NO_COMPILAN=(
   practice-01-basic-enums          # sem. 05: faltan las variantes del enum
+  practice-03-derivable-traits     # sem. 09: faltan los #[derive]
   practice-01-macro-rules-basic    # sem. 18: las macros están por escribir
   practice-02-macro-rules-advanced
   practice-03-custom-derive

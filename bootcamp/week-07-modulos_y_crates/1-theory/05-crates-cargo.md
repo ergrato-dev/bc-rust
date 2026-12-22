@@ -12,7 +12,7 @@ Un **crate** es una unidad de compilación en Rust:
 - **Binary crate**: Produce un ejecutable
 - **Library crate**: Produce código reutilizable
 
-```
+```text
 mi_proyecto/
 ├── Cargo.toml    ← Manifiesto del crate
 └── src/
@@ -73,7 +73,7 @@ otro = { git = "https://github.com/..." }   # Git
 
 ## Versiones Semánticas
 
-```
+```text
 MAJOR.MINOR.PATCH
   ^1.2.3
 ```
@@ -91,7 +91,7 @@ MAJOR.MINOR.PATCH
 
 ## Usar Crates Externos
 
-```rust
+```rust,ignore
 // Cargo.toml
 // [dependencies]
 // rand = "0.10.4"
@@ -108,7 +108,7 @@ fn main() {
     
     // Fecha actual
     let ahora = OffsetDateTime::now_utc();
-    println!("Fecha: {}", ahora.format("%Y-%m-%d %H:%M:%S"));
+    println!("Fecha: {}", ahora.date()); // AAAA-MM-DD
 }
 ```
 
@@ -169,7 +169,7 @@ quick-xml = { version = "0.23", optional = true }
 
 Múltiples crates relacionados:
 
-```
+```text
 mi_workspace/
 ├── Cargo.toml          ← Workspace root
 ├── crate_a/

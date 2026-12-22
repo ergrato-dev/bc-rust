@@ -63,12 +63,12 @@ fn main() {
 }
 
 // ============================================================================
-// EXERCISE 1: Define the error type
+// EXERCISE 1: The error type
 // ============================================================================
 
 #[derive(Debug)]
 enum ConfigError {
-    // TODO: Define variants:
+    // Variants (already defined):
     // - FileNotFound(String) - file path
     // - ReadError(io::Error) - underlying I/O error
     // - MissingField(String) - field name

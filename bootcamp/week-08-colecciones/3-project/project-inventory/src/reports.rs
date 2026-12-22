@@ -46,92 +46,17 @@ impl<'a> ReportGenerator<'a> {
 
     /// Generates a report of products by category
     pub fn category_report(&self) -> String {
-        let mut report = String::new();
-
-        report.push_str("\n📁 PRODUCTS BY CATEGORY\n");
-        report.push_str("─".repeat(50).as_str());
-        report.push('\n');
-
-        for category in self.inventory.categories() {
-            let products = self.inventory.search_by_category(&category);
-            let value: f64 = products.iter().map(|p| p.inventory_value()).sum();
-
-            report.push_str(&format!("\n🏷️  {} ({} products, value: ${:.2})\n",
-                category, products.len(), value));
-
-            for product in products {
-                report.push_str(&format!(
-                    "   • {} - ${:.2} (Stock: {})\n",
-                    product.name, product.price, product.stock
-                ));
-            }
-        }
-
-        report
+        todo!("For each category: name, number of products, value, and one line per product")
     }
 
     /// Generates a stock alerts report
     pub fn alerts_report(&self, low_threshold: u32) -> String {
-        let mut report = String::new();
-
-        report.push_str("\n⚠️  STOCK ALERTS\n");
-        report.push_str("─".repeat(50).as_str());
-        report.push('\n');
-
-        // Out of stock
-        let out_of_stock = self.inventory.out_of_stock_products();
-        if !out_of_stock.is_empty() {
-            report.push_str("\n🔴 OUT OF STOCK:\n");
-            for product in &out_of_stock {
-                report.push_str(&format!("   • {} [{}]\n", product.name, product.category));
-            }
-        }
-
-        // Low stock
-        let low_stock: Vec<_> = self.inventory.low_stock_products(low_threshold)
-            .into_iter()
-            .filter(|p| p.stock > 0)
-            .collect();
-
-        if !low_stock.is_empty() {
-            report.push_str(&format!("\n🟡 LOW STOCK (< {} units):\n", low_threshold));
-            for product in low_stock {
-                report.push_str(&format!(
-                    "   • {} - {} units [{}]\n",
-                    product.name, product.stock, product.category
-                ));
-            }
-        }
-
-        if out_of_stock.is_empty() && self.inventory.low_stock_products(low_threshold).is_empty() {
-            report.push_str("\n✅ No stock alerts\n");
-        }
-
-        report
+        todo!("Header \"STOCK ALERTS\", products without stock, products below the threshold, or a message if there are none")
     }
 
     /// Generates a top products by value report
     pub fn top_value_report(&self, n: usize) -> String {
-        let mut report = String::new();
-
-        report.push_str(&format!("\n🏆 TOP {} PRODUCTS BY VALUE\n", n));
-        report.push_str("─".repeat(50).as_str());
-        report.push('\n');
-
-        let top = self.inventory.top_products_by_value(n);
-
-        for (i, product) in top.iter().enumerate() {
-            report.push_str(&format!(
-                "   {}. {} - ${:.2} ({}×${:.2})\n",
-                i + 1,
-                product.name,
-                product.inventory_value(),
-                product.stock,
-                product.price
-            ));
-        }
-
-        report
+        todo!("One numbered line per product of top_products_by_value(n)")
     }
 
     /// Generates a transaction history report
@@ -231,5 +156,14 @@ mod tests {
         
         assert!(report.contains("STOCK ALERTS"));
         assert!(report.contains("Chair")); // Stock = 3 < 5
+    }
+
+    #[test]
+    fn test_top_value_report() {
+        let inv = create_test_inventory();
+        let report = ReportGenerator::new(&inv).top_value_report(1);
+
+        assert!(report.contains("Laptop"));
+        assert!(!report.contains("Mouse"));
     }
 }

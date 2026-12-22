@@ -52,44 +52,39 @@ impl<T, const N: usize> Bounded<T, N> {
     /// assert_eq!(container.insert(3), Err(3)); // Returns the value
     /// ```
     pub fn insert(&mut self, value: T) -> Result<(), T> {
-        if self.elements.len() < N {
-            self.elements.push(value);
-            Ok(())
-        } else {
-            Err(value)
-        }
+        todo!("Err(value) if there are already N elements")
     }
 
     /// Removes and returns the last inserted element.
     ///
     /// Returns `None` if the container is empty.
     pub fn remove(&mut self) -> Option<T> {
-        self.elements.pop()
+        todo!("Take the last inserted element")
     }
 
     /// Returns the current number of elements.
     pub fn len(&self) -> usize {
-        self.elements.len()
+        todo!("Number of elements")
     }
 
     /// Returns the maximum capacity of the container.
     pub fn capacity(&self) -> usize {
-        N
+        todo!("The const generic N")
     }
 
     /// Checks if the container is full.
     pub fn is_full(&self) -> bool {
-        self.elements.len() >= N
+        todo!("Compare len() with N")
     }
 
     /// Checks if the container is empty.
     pub fn is_empty(&self) -> bool {
-        self.elements.is_empty()
+        todo!("true if there are no elements")
     }
 
     /// Returns a reference to the element at the given index.
     pub fn get(&self, index: usize) -> Option<&T> {
-        self.elements.get(index)
+        todo!("Vec has get()")
     }
 }
 
@@ -101,10 +96,7 @@ impl<T, const N: usize> Default for Bounded<T, N> {
 
 impl<T: Debug, const N: usize> Debug for Bounded<T, N> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Bounded")
-            .field("capacity", &N)
-            .field("elements", &self.elements)
-            .finish()
+        todo!("Show capacity and elements with f.debug_struct()")
     }
 }
 

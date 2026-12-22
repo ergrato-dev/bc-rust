@@ -40,7 +40,7 @@ fn main() {
 
 ## Consumiendo Results con match
 
-```rust
+```rust,ignore
 fn main() {
     match dividir(10.0, 2.0) {
         Ok(resultado) => println!("Resultado: {}", resultado),
@@ -55,7 +55,7 @@ fn main() {
 
 ### unwrap y expect
 
-```rust
+```rust,ignore
 // unwrap: pánico si es Err
 let valor = Ok(42).unwrap();  // 42
 let boom = Err("fallo").unwrap();  // ¡Pánico!
@@ -70,7 +70,7 @@ let valor = resultado.expect("Debería funcionar");
 
 ### unwrap_or y unwrap_or_else
 
-```rust
+```rust,ignore
 // Valor por defecto
 let n = resultado.unwrap_or(0);
 
@@ -85,7 +85,7 @@ let n = resultado.unwrap_or_else(|e| {
 
 ### map y map_err
 
-```rust
+```rust,ignore
 // Transformar el valor Ok
 let doble: Result<i32, &str> = Ok(21).map(|n| n * 2);  // Ok(42)
 
@@ -160,7 +160,7 @@ let maybe_error: Option<&str> = resultado.err();   // None
 
 Fallback si es Err:
 
-```rust
+```rust,ignore
 let r1: Result<i32, &str> = Err("fallo");
 let r2: Result<i32, &str> = Ok(42);
 
@@ -266,24 +266,11 @@ let (exitos, errores): (Vec<_>, Vec<_>) = strings
 
 Encadena estas operaciones con `and_then`:
 
-```rust
+```rust,ignore
 fn obtener_config(path: &str) -> Result<String, Error>
 fn parsear_config(s: &str) -> Result<Config, Error>
 fn validar_config(c: Config) -> Result<Config, Error>
 ```
-
-<details>
-<summary>Ver respuesta</summary>
-
-```rust
-fn cargar_config(path: &str) -> Result<Config, Error> {
-    obtener_config(path)
-        .and_then(|s| parsear_config(&s))
-        .and_then(validar_config)
-}
-```
-
-</details>
 
 ---
 

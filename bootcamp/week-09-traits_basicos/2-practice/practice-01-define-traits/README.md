@@ -8,21 +8,24 @@
 
 ## Ejercicios
 
-### Ejercicio 1: Trait Describible
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
 
-Define un trait `Describible` con métodos para obtener descripción y tipo.
+### Ejercicio 1: Trait `Describable`
 
-### Ejercicio 2: Trait Calculable
+Trait `Describable`: completa su método default `info()`.
 
-Define un trait `Calculable` para operaciones matemáticas.
+### Ejercicio 2: Trait `Calculable`
+
+Completa el método default `is_large()` e implementa el trait para `Circle` y `Rectangle`.
 
 ### Ejercicio 3: Trait con Métodos Default
 
-Define un trait `Saludable` con método default.
+Completa los métodos default de `Greetable` e implementa `Robot`, que sobrescribe uno.
 
-### Ejercicio 4: Trait Validable
+### Ejercicio 4: Trait `Validatable`
 
-Define un trait para validar datos.
+Completa el método default `validate()` e implementa el trait para `Age` (`Email` es el ejemplo).
 
 ## Ejecutar Tests
 

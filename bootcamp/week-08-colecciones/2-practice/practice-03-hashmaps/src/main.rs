@@ -34,19 +34,17 @@ where
 
 /// Obtiene un valor o un default si no existe
 fn get_or_default<'a>(map: &'a HashMap<String, i32>, key: &str, default: &'a i32) -> &'a i32 {
-    map.get(key).unwrap_or(default)
+    todo!("get() y unwrap_or()")
 }
 
 /// Elimina entradas con valor menor a un umbral
 fn remove_less_than(map: &mut HashMap<String, i32>, threshold: i32) {
-    map.retain(|_, v| *v >= threshold);
+    todo!("retain() conserva lo que cumple la condición")
 }
 
 /// Invierte un mapa (valor -> clave)
 fn invert_map(map: &HashMap<String, String>) -> HashMap<String, String> {
-    map.iter()
-        .map(|(k, v)| (v.clone(), k.clone()))
-        .collect()
+    todo!("Recorre, intercambia clave y valor (clone) y collect()")
 }
 
 /// Fusiona dos mapas, sumando valores para claves duplicadas
@@ -54,11 +52,7 @@ fn merge_adding(
     map1: &HashMap<String, i32>,
     map2: &HashMap<String, i32>,
 ) -> HashMap<String, i32> {
-    let mut result = map1.clone();
-    for (key, value) in map2 {
-        *result.entry(key.clone()).or_insert(0) += value;
-    }
-    result
+    todo!("Clona map1 y suma cada valor de map2 con entry()")
 }
 
 fn demo_basic_operations() {
@@ -118,15 +112,7 @@ fn increment(map: &mut HashMap<String, i32>, key: &str) {
 
 /// Establece un valor solo si la clave no existe
 fn set_if_absent(map: &mut HashMap<String, String>, key: &str, value: &str) -> bool {
-    use std::collections::hash_map::Entry;
-    
-    match map.entry(key.to_string()) {
-        Entry::Vacant(e) => {
-            e.insert(value.to_string());
-            true
-        }
-        Entry::Occupied(_) => false,
-    }
+    todo!("match con Entry::Vacant y Entry::Occupied")
 }
 
 /// Actualiza un valor si existe, de lo contrario inserta un default
@@ -138,16 +124,12 @@ fn update_or_insert<F>(
 ) where
     F: FnOnce(&mut i32),
 {
-    map.entry(key.to_string())
-        .and_modify(update)
-        .or_insert(default);
+    todo!("and_modify() y or_insert()")
 }
 
 /// Agrega un elemento a la lista asociada a una clave
 fn add_to_list(map: &mut HashMap<String, Vec<String>>, key: &str, value: &str) {
-    map.entry(key.to_string())
-        .or_default()
-        .push(value.to_string());
+    todo!("or_default() crea el Vec vacío")
 }
 
 fn demo_entry_api() {
@@ -209,10 +191,7 @@ fn most_frequent<T>(elements: &[T]) -> Option<(T, usize)>
 where
     T: Eq + std::hash::Hash + Clone,
 {
-    let frequency = count_frequency(elements);
-    frequency
-        .into_iter()
-        .max_by_key(|(_, count)| *count)
+    todo!("Reutiliza count_frequency() y max_by_key()")
 }
 
 /// Agrupa elementos por el resultado de una función
@@ -221,38 +200,17 @@ where
     K: Eq + std::hash::Hash,
     F: Fn(&T) -> K,
 {
-    let mut groups: HashMap<K, Vec<T>> = HashMap::new();
-    for element in elements {
-        let key = classifier(&element);
-        groups.entry(key).or_default().push(element);
-    }
-    groups
+    todo!("Calcula la clave con classifier(&element) antes de mover el elemento")
 }
 
 /// Cuenta palabras en un texto
 fn count_words(text: &str) -> HashMap<String, usize> {
-    let mut frequency = HashMap::new();
-    for word in text.split_whitespace() {
-        let clean_word = word
-            .trim_matches(|c: char| !c.is_alphabetic())
-            .to_lowercase();
-        if !clean_word.is_empty() {
-            *frequency.entry(clean_word).or_insert(0) += 1;
-        }
-    }
-    frequency
+    todo!("Quita puntuación, pasa a minúsculas e ignora las vacías")
 }
 
 /// Genera un histograma de texto
 fn histogram(frequency: &HashMap<String, usize>) -> String {
-    let mut result = String::new();
-    let mut items: Vec<_> = frequency.iter().collect();
-    items.sort_by(|a, b| b.1.cmp(a.1));
-
-    for (word, count) in items.iter().take(5) {
-        result.push_str(&format!("{}: {}\n", word, "#".repeat(**count)));
-    }
-    result
+    todo!("Hasta 5 palabras de mayor a menor: \"palabra: ###\\n\"")
 }
 
 fn demo_counter_grouping() {
@@ -319,8 +277,7 @@ impl Contact {
     }
 
     fn with_tag(mut self, tag: &str) -> Self {
-        self.tags.push(tag.to_string());
-        self
+        todo!("Ver with_email()")
     }
 }
 
@@ -337,64 +294,42 @@ impl AddressBook {
 
     /// Agrega o actualiza un contacto
     fn add(&mut self, contact: Contact) {
-        self.contacts.insert(contact.name.clone(), contact);
+        todo!("La clave es el nombre")
     }
 
     /// Busca un contacto por nombre exacto
     fn find(&self, name: &str) -> Option<&Contact> {
-        self.contacts.get(name)
+        todo!("get()")
     }
 
     /// Busca contactos que contengan el texto en el nombre
     fn find_partial(&self, text: &str) -> Vec<&Contact> {
-        let text_lower = text.to_lowercase();
-        self.contacts
-            .values()
-            .filter(|c| c.name.to_lowercase().contains(&text_lower))
-            .collect()
+        todo!("values() y contains() en minúsculas")
     }
 
     /// Busca contactos por etiqueta
     fn find_by_tag(&self, tag: &str) -> Vec<&Contact> {
-        self.contacts
-            .values()
-            .filter(|c| c.tags.iter().any(|e| e == tag))
-            .collect()
+        todo!("any() sobre las etiquetas")
     }
 
     /// Elimina un contacto
     fn delete(&mut self, name: &str) -> Option<Contact> {
-        self.contacts.remove(name)
+        todo!("remove()")
     }
 
     /// Lista todos los contactos ordenados por nombre
     fn list_all(&self) -> Vec<&Contact> {
-        let mut contacts: Vec<_> = self.contacts.values().collect();
-        contacts.sort_by(|a, b| a.name.cmp(&b.name));
-        contacts
+        todo!("Ordena por nombre")
     }
 
     /// Obtiene todas las etiquetas únicas
     fn unique_tags(&self) -> Vec<String> {
-        let mut tags: Vec<String> = self
-            .contacts
-            .values()
-            .flat_map(|c| c.tags.clone())
-            .collect();
-        tags.sort();
-        tags.dedup();
-        tags
+        todo!("flat_map(), sort() y dedup()")
     }
 
     /// Cuenta contactos por etiqueta
     fn count_by_tag(&self) -> HashMap<String, usize> {
-        let mut count = HashMap::new();
-        for contact in self.contacts.values() {
-            for tag in &contact.tags {
-                *count.entry(tag.clone()).or_insert(0) += 1;
-            }
-        }
-        count
+        todo!("entry() por cada etiqueta de cada contacto")
     }
 
     /// Exporta la agenda como texto
@@ -645,5 +580,31 @@ mod tests {
 
         let tags = address_book.unique_tags();
         assert_eq!(tags, vec!["x", "y", "z"]);
+    }
+
+    #[test]
+    fn test_update_or_insert() {
+        let mut map = HashMap::from([("a".to_string(), 1)]);
+        update_or_insert(&mut map, "a", 0, |v| *v += 10);
+        update_or_insert(&mut map, "b", 7, |v| *v += 10);
+        assert_eq!(map["a"], 11);
+        assert_eq!(map["b"], 7);
+    }
+
+    #[test]
+    fn test_histogram() {
+        let freq = HashMap::from([("rust".to_string(), 3), ("es".to_string(), 1)]);
+        assert_eq!(histogram(&freq), "rust: ###\nes: #\n");
+    }
+
+    #[test]
+    fn test_address_book_list_count_and_export() {
+        let mut address_book = AddressBook::new();
+        address_book.add(Contact::new("Beto", "2").with_tag("x"));
+        address_book.add(Contact::new("Ana", "1").with_tag("x"));
+
+        assert_eq!(address_book.list_all()[0].name, "Ana");
+        assert_eq!(address_book.count_by_tag()["x"], 2);
+        assert!(address_book.export().contains("Beto"));
     }
 }

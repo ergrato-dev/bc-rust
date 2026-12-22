@@ -80,7 +80,7 @@ fn main() {
 
 ## pub(crate) - Público en el Crate
 
-```rust
+```rust,ignore
 mod interno {
     // Solo visible dentro de este crate
     pub(crate) fn funcion_interna() {
@@ -294,7 +294,7 @@ pub mod bueno {
 
 ## Resumen
 
-```rust
+```rust,ignore
 // Niveles de visibilidad:
 fn privada() {}           // Solo este módulo
 pub fn publica() {}       // Todos

@@ -88,7 +88,7 @@ fn calculate(text: &str, divisor: f64) -> Result<f64, String> {
     // 2. Divide by divisor using the divide function
     // 
     // HINT: You can use:
-    //   text.parse::<f64>().map_err(|_| "...".to_string())?.pipe(|n| divide(n, divisor))
+    //   let n = text.parse::<f64>().map_err(...)?;   and then call divide(n, divisor)
     // Or:
     //   text.parse::<f64>().map_err(...).and_then(|n| divide(n, divisor))
     todo!("Implement calculate")

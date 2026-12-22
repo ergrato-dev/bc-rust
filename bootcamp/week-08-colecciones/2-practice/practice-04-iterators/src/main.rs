@@ -31,24 +31,22 @@ fn sum_elements(numbers: &[i32]) -> i32 {
 
 /// Duplica elementos in-place usando iter_mut() - préstamo mutable
 fn double_elements(numbers: &mut [i32]) {
-    for num in numbers.iter_mut() {
-        *num *= 2;
-    }
+    todo!("iter_mut() y *num")
 }
 
 /// Convierte a mayúsculas consumiendo el vector - into_iter()
 fn to_uppercase_vec(words: Vec<String>) -> Vec<String> {
-    words.into_iter().map(|s| s.to_uppercase()).collect()
+    todo!("into_iter() y map()")
 }
 
 /// Filtra y transforma sin consumir el original
 fn filter_positives(numbers: &[i32]) -> Vec<i32> {
-    numbers.iter().filter(|&&n| n > 0).copied().collect()
+    todo!("filter() y copied()")
 }
 
 /// Encuentra el máximo sin consumir
 fn find_maximum(numbers: &[i32]) -> Option<i32> {
-    numbers.iter().copied().max()
+    todo!("max()")
 }
 
 fn demo_iterator_types() {
@@ -96,61 +94,47 @@ fn map_squares(numbers: &[i32]) -> Vec<i32> {
 
 /// Filtra elementos que cumplen un predicado
 fn filter_evens(numbers: &[i32]) -> Vec<i32> {
-    numbers.iter().filter(|&&n| n % 2 == 0).copied().collect()
+    todo!("filter() con n % 2 == 0")
 }
 
 /// Combina filter y map
 fn squares_of_evens(numbers: &[i32]) -> Vec<i32> {
-    numbers
-        .iter()
-        .filter(|&&n| n % 2 == 0)
-        .map(|n| n * n)
-        .collect()
+    todo!("filter() y map()")
 }
 
 /// Usa enumerate para obtener índices
 fn with_indices(elements: &[&str]) -> Vec<(usize, String)> {
-    elements
-        .iter()
-        .enumerate()
-        .map(|(i, s)| (i, s.to_string()))
-        .collect()
+    todo!("enumerate()")
 }
 
 /// Combina dos iteradores con zip
 fn combine_pairs(first: &[i32], second: &[i32]) -> Vec<(i32, i32)> {
-    first.iter().zip(second.iter()).map(|(&a, &b)| (a, b)).collect()
+    todo!("zip()")
 }
 
 /// Aplana estructuras anidadas con flat_map
 fn flatten_nested(nested: &[Vec<i32>]) -> Vec<i32> {
-    nested.iter().flat_map(|v| v.iter().copied()).collect()
+    todo!("flat_map()")
 }
 
 /// Toma los primeros n elementos
 fn first_n(elements: &[i32], n: usize) -> Vec<i32> {
-    elements.iter().take(n).copied().collect()
+    todo!("take()")
 }
 
 /// Salta los primeros n elementos
 fn skip_first_n(elements: &[i32], n: usize) -> Vec<i32> {
-    elements.iter().skip(n).copied().collect()
+    todo!("skip()")
 }
 
 /// Toma mientras se cumple la condición
 fn take_while_positive(elements: &[i32]) -> Vec<i32> {
-    elements.iter().take_while(|&&n| n > 0).copied().collect()
+    todo!("take_while()")
 }
 
 /// Cadena de operaciones
 fn complete_pipeline(numbers: &[i32]) -> Vec<i32> {
-    numbers
-        .iter()
-        .filter(|&&n| n > 0)         // Solo positivos
-        .map(|n| n * 2)               // Duplicar
-        .filter(|&n| n < 20)          // Menores que 20
-        .take(3)                      // Solo 3 primeros
-        .collect()
+    todo!("Positivos, duplicados, menores que 20 y solo los 3 primeros")
 }
 
 fn demo_adapters() {
@@ -205,7 +189,7 @@ fn to_vector(iter: impl Iterator<Item = i32>) -> Vec<i32> {
 
 /// Recolecta en un HashMap
 fn to_hashmap(pairs: impl Iterator<Item = (String, i32)>) -> HashMap<String, i32> {
-    pairs.collect()
+    todo!("collect() sirve para varias colecciones")
 }
 
 /// Suma con fold
@@ -215,56 +199,47 @@ fn sum_with_fold(numbers: &[i32]) -> i32 {
 
 /// Producto con fold
 fn product_with_fold(numbers: &[i32]) -> i32 {
-    numbers.iter().fold(1, |acc, &n| acc * n)
+    todo!("Ver sum_with_fold(): ¿qué valor inicial necesita un producto?")
 }
 
 /// Concatena strings con fold
 fn join_with_separator(words: &[&str], separator: &str) -> String {
-    words
-        .iter()
-        .enumerate()
-        .fold(String::new(), |mut acc, (i, word)| {
-            if i > 0 {
-                acc.push_str(separator);
-            }
-            acc.push_str(word);
-            acc
-        })
+    todo!("fold() con un String; enumerate() para no poner el separador al inicio")
 }
 
 /// Reduce para encontrar el máximo
 fn maximum_with_reduce(numbers: &[i32]) -> Option<i32> {
-    numbers.iter().copied().reduce(|max, n| if n > max { n } else { max })
+    todo!("reduce() devuelve None si no hay elementos")
 }
 
 /// Encuentra el primer elemento que cumple
 fn first_even(numbers: &[i32]) -> Option<i32> {
-    numbers.iter().find(|&&n| n % 2 == 0).copied()
+    todo!("find()")
 }
 
 /// Encuentra la posición del primer elemento que cumple
 fn position_greater_than(numbers: &[i32], threshold: i32) -> Option<usize> {
-    numbers.iter().position(|&n| n > threshold)
+    todo!("position()")
 }
 
 /// Verifica si algún elemento cumple
 fn any_negative(numbers: &[i32]) -> bool {
-    numbers.iter().any(|&n| n < 0)
+    todo!("any()")
 }
 
 /// Verifica si todos los elementos cumplen
 fn all_positive(numbers: &[i32]) -> bool {
-    numbers.iter().all(|&n| n > 0)
+    todo!("all()")
 }
 
 /// Cuenta elementos que cumplen
 fn count_evens(numbers: &[i32]) -> usize {
-    numbers.iter().filter(|&&n| n % 2 == 0).count()
+    todo!("filter() y count()")
 }
 
 /// Particiona en dos grupos
 fn partition_by_parity(numbers: &[i32]) -> (Vec<i32>, Vec<i32>) {
-    numbers.iter().partition(|&&n| n % 2 == 0)
+    todo!("partition()")
 }
 
 fn demo_consumers() {
@@ -349,7 +324,7 @@ impl Product {
     }
 
     fn inventory_value(&self) -> f64 {
-        self.price * self.stock as f64
+        todo!("price * stock")
     }
 }
 
@@ -364,107 +339,62 @@ impl Inventory {
 
     /// Filtra productos por categoría
     fn by_category(&self, category: &str) -> Vec<&Product> {
-        self.products
-            .iter()
-            .filter(|p| p.category == category)
-            .collect()
+        todo!("filter() por categoría")
     }
 
     /// Productos con stock bajo
     fn low_stock(&self, threshold: u32) -> Vec<&Product> {
-        self.products
-            .iter()
-            .filter(|p| p.stock < threshold)
-            .collect()
+        todo!("stock menor que threshold")
     }
 
     /// Valor total del inventario
     fn total_value(&self) -> f64 {
-        self.products.iter().map(|p| p.inventory_value()).sum()
+        todo!("Suma los inventory_value()")
     }
 
     /// Producto más caro
     fn most_expensive(&self) -> Option<&Product> {
-        self.products
-            .iter()
-            .max_by(|a, b| a.price.partial_cmp(&b.price).unwrap())
+        todo!("max_by() con total_cmp()")
     }
 
     /// Producto más barato
     fn cheapest(&self) -> Option<&Product> {
-        self.products
-            .iter()
-            .min_by(|a, b| a.price.partial_cmp(&b.price).unwrap())
+        todo!("min_by() con total_cmp()")
     }
 
     /// Precio promedio
     fn average_price(&self) -> f64 {
-        if self.products.is_empty() {
-            return 0.0;
-        }
-        let total: f64 = self.products.iter().map(|p| p.price).sum();
-        total / self.products.len() as f64
+        todo!("0.0 si no hay productos")
     }
 
     /// Nombres de productos ordenados por precio
     fn names_by_price(&self) -> Vec<String> {
-        let mut products: Vec<&Product> = self.products.iter().collect();
-        products.sort_by(|a, b| a.price.partial_cmp(&b.price).unwrap());
-        products.iter().map(|p| p.name.clone()).collect()
+        todo!("Ordena las referencias y luego extrae los nombres")
     }
 
     /// Agrupa productos por categoría
     fn group_by_category(&self) -> HashMap<String, Vec<&Product>> {
-        let mut groups: HashMap<String, Vec<&Product>> = HashMap::new();
-        for product in &self.products {
-            groups.entry(product.category.clone())
-                .or_default()
-                .push(product);
-        }
-        groups
+        todo!("entry() y or_default()")
     }
 
     /// Valor total por categoría
     fn value_by_category(&self) -> HashMap<String, f64> {
-        self.group_by_category()
-            .into_iter()
-            .map(|(cat, prods)| {
-                let value: f64 = prods.iter().map(|p| p.inventory_value()).sum();
-                (cat, value)
-            })
-            .collect()
+        todo!("Reutiliza group_by_category()")
     }
 
     /// Busca productos por nombre (contiene)
     fn search(&self, text: &str) -> Vec<&Product> {
-        let text_lower = text.to_lowercase();
-        self.products
-            .iter()
-            .filter(|p| p.name.to_lowercase().contains(&text_lower))
-            .collect()
+        todo!("contains() en minúsculas")
     }
 
     /// Aplicar descuento a una categoría
     fn apply_discount(&mut self, category: &str, percentage: f64) {
-        self.products
-            .iter_mut()
-            .filter(|p| p.category == category)
-            .for_each(|p| {
-                p.price *= 1.0 - (percentage / 100.0);
-            });
+        todo!("iter_mut(), filter() y for_each()")
     }
 
     /// Estadísticas por categoría
     fn statistics(&self) -> Vec<(String, usize, f64, f64)> {
-        self.group_by_category()
-            .into_iter()
-            .map(|(cat, prods)| {
-                let quantity = prods.len();
-                let avg_price = prods.iter().map(|p| p.price).sum::<f64>() / quantity as f64;
-                let total_value = prods.iter().map(|p| p.inventory_value()).sum();
-                (cat, quantity, avg_price, total_value)
-            })
-            .collect()
+        todo!("Por categoría: (nombre, cantidad, precio promedio, valor total)")
     }
 
     /// Genera reporte de inventario
@@ -762,5 +692,36 @@ mod tests {
         inv.apply_discount("X", 10.0);
         assert_eq!(inv.products[0].price, 90.0);
         assert_eq!(inv.products[1].price, 200.0);
+    }
+
+    #[test]
+    fn test_with_indices() {
+        assert_eq!(with_indices(&["a", "b"]), vec![(0, "a".to_string()), (1, "b".to_string())]);
+    }
+
+    #[test]
+    fn test_complete_pipeline() {
+        assert_eq!(complete_pipeline(&[-1, 4, 30, 5, 6, 7]), vec![8, 10, 12]);
+    }
+
+    #[test]
+    fn test_collect_targets() {
+        assert_eq!(to_vector(1..=3), vec![1, 2, 3]);
+        assert_eq!(to_hashmap([("a".to_string(), 1)].into_iter())["a"], 1);
+    }
+
+    #[test]
+    fn test_inventory_prices_and_categories() {
+        let inv = Inventory::new(vec![
+            Product::new(1, "Caro", 30.0, "X", 1),
+            Product::new(2, "Barato", 10.0, "X", 2),
+        ]);
+        assert_eq!(inv.cheapest().unwrap().name, "Barato");
+        assert_eq!(inv.average_price(), 20.0);
+        assert_eq!(Inventory::new(vec![]).average_price(), 0.0);
+        assert_eq!(inv.names_by_price(), vec!["Barato", "Caro"]);
+        assert_eq!(inv.group_by_category()["X"].len(), 2);
+        assert_eq!(inv.value_by_category()["X"], 50.0);
+        assert_eq!(inv.statistics(), vec![("X".to_string(), 2, 20.0, 50.0)]);
     }
 }

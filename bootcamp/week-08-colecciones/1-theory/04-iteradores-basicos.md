@@ -359,7 +359,7 @@ let numeros: Vec<i32> = strings.iter()
 
 ### Filtrar y mapear
 
-```rust
+```rust,ignore
 struct Producto {
     nombre: String,
     precio: f64,
@@ -377,7 +377,7 @@ let ofertas: Vec<&str> = productos.iter()
 
 ### Sumar campo de structs
 
-```rust
+```rust,ignore
 let total: f64 = productos.iter()
     .filter(|p| p.en_stock)
     .map(|p| p.precio)
@@ -433,24 +433,6 @@ fn main() {
     // Tu código aquí...
 }
 ```
-
-<details>
-<summary>Ver solución</summary>
-
-```rust
-fn main() {
-    let numeros = vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    
-    let suma: i32 = numeros.iter()
-        .filter(|x| *x % 2 != 0)  // Impares
-        .map(|x| x * x)           // Cuadrado
-        .sum();                    // Sumar
-    
-    println!("Suma: {}", suma);  // 165
-}
-```
-
-</details>
 
 ---
 

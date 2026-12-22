@@ -121,7 +121,7 @@ mod tests {
     #[test]
     fn test_identity_numbers() {
         assert_eq!(identity(42), 42);
-        assert_eq!(identity(3.14), 3.14);
+        assert_eq!(identity(2.5), 2.5);
         assert_eq!(identity(-100), -100);
     }
 

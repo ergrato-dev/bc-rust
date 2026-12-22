@@ -10,7 +10,7 @@
 
 Sin el operador `?`, el código se vuelve muy anidado:
 
-```rust
+```rust,ignore
 fn procesar_archivo(ruta: &str) -> Result<Datos, Error> {
     let archivo = match File::open(ruta) {
         Ok(f) => f,
@@ -35,7 +35,7 @@ fn procesar_archivo(ruta: &str) -> Result<Datos, Error> {
 
 ## La Solución: Operador ?
 
-```rust
+```rust,ignore
 fn procesar_archivo(ruta: &str) -> Result<Datos, Error> {
     let archivo = File::open(ruta)?;
     let contenido = leer_contenido(archivo)?;
@@ -52,7 +52,7 @@ fn procesar_archivo(ruta: &str) -> Result<Datos, Error> {
 
 El operador `?` es equivalente a:
 
-```rust
+```rust,ignore
 // Esto:
 let valor = expresion?;
 
@@ -72,7 +72,7 @@ Nota el `.into()` - convierte automáticamente tipos de error.
 1. La función debe retornar `Result<T, E>` (o `Option<T>`)
 2. El tipo de error debe ser convertible al tipo de error de la función
 
-```rust
+```rust,compile_fail
 // ✅ Correcto - retorna Result
 fn leer(ruta: &str) -> Result<String, io::Error> {
     let contenido = std::fs::read_to_string(ruta)?;
@@ -162,7 +162,7 @@ fn leer_numero(ruta: &str) -> Result<i32, MiError> {
 
 Para prototipos o cuando no quieres definir un tipo de error:
 
-```rust
+```rust,ignore
 use std::error::Error;
 
 fn hacer_cosas() -> Result<(), Box<dyn Error>> {
@@ -181,7 +181,7 @@ Acepta **cualquier tipo de error**.
 
 A veces el error original no tiene suficiente información:
 
-```rust
+```rust,ignore
 use std::fs;
 
 fn leer_config(ruta: &str) -> Result<Config, String> {
@@ -199,7 +199,7 @@ fn leer_config(ruta: &str) -> Result<Config, String> {
 
 ## Patrón: ok_or para Option → Result
 
-```rust
+```rust,ignore
 fn obtener_usuario(id: u32) -> Option<Usuario> {
     // ...
 }
@@ -218,7 +218,7 @@ fn procesar_usuario(id: u32) -> Result<String, &'static str> {
 
 Cuidado: `?` en closures requiere que el closure retorne Result:
 
-```rust
+```rust,ignore
 fn procesar_lista(items: &[&str]) -> Result<Vec<i32>, ParseIntError> {
     items
         .iter()
@@ -244,7 +244,7 @@ fn procesar_con_try(items: &[&str]) -> Result<Vec<i32>, ParseIntError> {
 
 En Rust nightly, puedes usar `try` blocks:
 
-```rust
+```rust,ignore
 #![feature(try_blocks)]
 
 fn main() {
@@ -273,7 +273,7 @@ fn main() {
 
 Refactoriza usando `?`:
 
-```rust
+```rust,ignore
 fn cargar(path: &str) -> Result<Data, Error> {
     match std::fs::read_to_string(path) {
         Ok(s) => {
@@ -286,20 +286,6 @@ fn cargar(path: &str) -> Result<Data, Error> {
     }
 }
 ```
-
-<details>
-<summary>Ver respuesta</summary>
-
-```rust
-fn cargar(path: &str) -> Result<Data, Error> {
-    let s = std::fs::read_to_string(path)?;
-    let d = serde_json::from_str(&s)?;
-    Ok(d)
-}
-```
-(Asumiendo que Error implementa From para ambos tipos de error)
-
-</details>
 
 ---
 

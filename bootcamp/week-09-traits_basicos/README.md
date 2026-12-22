@@ -75,7 +75,7 @@ fn crear_descripcion(d: &impl Describible) -> String {
 
 ## 📁 Estructura de la Semana
 
-```
+```text
 week-09-traits_basicos/
 ├── README.md
 ├── RUBRICA_EVALUACION.md

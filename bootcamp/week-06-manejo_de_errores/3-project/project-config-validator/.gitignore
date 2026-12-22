@@ -1,0 +1,2 @@
+# Los tests que fallan a medias dejan sus archivos temporales
+*.config

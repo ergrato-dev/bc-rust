@@ -48,48 +48,51 @@ impl Punto<f64> {
 
 ## 📝 Ejercicios
 
-### Ejercicio 1: Par Genérico
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
+### Ejercicio 1: `Pair` Genérico
 
 Implementa un struct que almacena dos valores del mismo tipo.
 
 ```rust
-struct Par<T> { ... }
+struct Pair<T> { ... }
 ```
 
 **Métodos**:
-- `new(primero, segundo)` - Constructor
-- `primero(&self)` - Referencia al primer elemento
-- `segundo(&self)` - Referencia al segundo elemento
-- `invertir(self)` - Nuevo Par con elementos intercambiados
+- `new(first, second)` - Constructor
+- `first(&self)` - Referencia al primer elemento
+- `second(&self)` - Referencia al segundo elemento
+- `swap(self)` - Nuevo `Pair` con elementos intercambiados
 
 **Dificultad**: ⭐⭐
 
 ---
 
-### Ejercicio 2: Caja Genérica
+### Ejercicio 2: `Wrapper` Genérico
 
 Implementa un contenedor simple para cualquier valor.
 
 ```rust
-struct Caja<T> { ... }
+struct Wrapper<T> { ... }
 ```
 
 **Métodos**:
-- `new(valor)` - Constructor
-- `valor(&self)` - Referencia al contenido
-- `desenvolver(self)` - Consume y devuelve el valor
+- `new(value)` - Constructor
+- `value(&self)` - Referencia al contenido
+- `unwrap_value(self)` - Consume y devuelve el valor
 - `map<U, F>(self, f)` - Transforma el contenido
 
 **Dificultad**: ⭐⭐⭐
 
 ---
 
-### Ejercicio 3: Punto Genérico
+### Ejercicio 3: `Point` Genérico
 
 Implementa un punto 2D con métodos generales y especializados.
 
 ```rust
-struct Punto<T> { ... }
+struct Point<T> { ... }
 ```
 
 **Métodos generales** (para cualquier T):
@@ -98,46 +101,46 @@ struct Punto<T> { ... }
 - `y(&self)` - Referencia a y
 
 **Métodos especializados** (solo para f64):
-- `distancia_origen(&self)` - Calcula √(x² + y²)
+- `distance_to_origin(&self)` - Calcula √(x² + y²)
 
 **Dificultad**: ⭐⭐⭐
 
 ---
 
-### Ejercicio 4: Resultado Simplificado
+### Ejercicio 4: `SimpleResult`
 
 Implementa un enum similar a `Result`.
 
 ```rust
-enum Resultado<T, E> { ... }
+enum SimpleResult<T, E> { ... }
 ```
 
 **Métodos**:
-- `exito(valor)` - Crea variante exitosa
-- `fallo(error)` - Crea variante fallida
-- `es_exito(&self)` - Verifica si es éxito
-- `es_fallo(&self)` - Verifica si es fallo
-- `obtener_valor(self)` - Extrae valor si es éxito
+- `success(value)` - Crea variante exitosa
+- `failure(error)` - Crea variante fallida
+- `is_success(&self)` - Verifica si es éxito
+- `is_failure(&self)` - Verifica si es fallo
+- `get_value(self)` - Extrae valor si es éxito
 
 **Dificultad**: ⭐⭐⭐
 
 ---
 
-### Ejercicio 5: Pila Genérica
+### Ejercicio 5: `Stack` Genérico
 
 Implementa una pila (stack) LIFO usando `Vec`.
 
 ```rust
-struct Pila<T> { ... }
+struct Stack<T> { ... }
 ```
 
 **Métodos**:
 - `new()` - Crea pila vacía
-- `push(&mut self, valor)` - Agrega al tope
+- `push(&mut self, value)` - Agrega al tope
 - `pop(&mut self)` - Remueve del tope
 - `peek(&self)` - Mira el tope sin remover
 - `len(&self)` - Cantidad de elementos
-- `esta_vacia(&self)` - Verifica si está vacía
+- `is_empty(&self)` - Verifica si está vacía
 
 **Dificultad**: ⭐⭐
 

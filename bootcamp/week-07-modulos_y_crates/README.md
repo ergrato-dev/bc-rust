@@ -51,7 +51,7 @@ Al finalizar esta semana, serás capaz de:
 
 ## 🔑 Conceptos Clave
 
-```rust
+```rust,ignore
 // Módulo inline
 mod matematicas {
     pub fn sumar(a: i32, b: i32) -> i32 { a + b }
@@ -70,7 +70,7 @@ pub(super)  // público para el módulo padre
 
 ## 📁 Estructura de la Semana
 
-```
+```text
 week-07-modulos_y_crates/
 ├── README.md
 ├── RUBRICA_EVALUACION.md

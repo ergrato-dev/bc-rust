@@ -37,20 +37,26 @@ project-container/
     └── integration.rs   # Tests de integración
 ```
 
+## 🚦 Cómo Empezar
+
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+`Queue` ya está resuelta como ejemplo. Sigue con `Deque`, `Bounded` y `Cache`, en ese orden.
+
 ## 📝 Requisitos por Componente
 
-### 1. Cola<T> - FIFO Queue
+### 1. Queue<T> - Cola FIFO (ya resuelta, como ejemplo)
 
 ```rust
-pub struct Cola<T> { ... }
+pub struct Queue<T> { ... }
 
-impl<T> Cola<T> {
+impl<T> Queue<T> {
     pub fn new() -> Self;
-    pub fn encolar(&mut self, valor: T);
-    pub fn desencolar(&mut self) -> Option<T>;
-    pub fn frente(&self) -> Option<&T>;
+    pub fn enqueue(&mut self, value: T);
+    pub fn dequeue(&mut self) -> Option<T>;
+    pub fn front(&self) -> Option<&T>;
     pub fn len(&self) -> usize;
-    pub fn esta_vacia(&self) -> bool;
+    pub fn is_empty(&self) -> bool;
 }
 ```
 
@@ -65,12 +71,12 @@ pub struct Deque<T> { ... }
 
 impl<T> Deque<T> {
     pub fn new() -> Self;
-    pub fn push_frente(&mut self, valor: T);
-    pub fn push_atras(&mut self, valor: T);
-    pub fn pop_frente(&mut self) -> Option<T>;
-    pub fn pop_atras(&mut self) -> Option<T>;
-    pub fn frente(&self) -> Option<&T>;
-    pub fn atras(&self) -> Option<&T>;
+    pub fn push_front(&mut self, value: T);
+    pub fn push_back(&mut self, value: T);
+    pub fn pop_front(&mut self) -> Option<T>;
+    pub fn pop_back(&mut self) -> Option<T>;
+    pub fn front(&self) -> Option<&T>;
+    pub fn back(&self) -> Option<&T>;
     pub fn len(&self) -> usize;
 }
 ```
@@ -79,22 +85,22 @@ impl<T> Deque<T> {
 
 ---
 
-### 3. Limitado<T, N> - Contenedor con Capacidad Fija
+### 3. Bounded<T, N> - Contenedor con Capacidad Fija
 
 ```rust
-pub struct Limitado<T, const N: usize> { ... }
+pub struct Bounded<T, const N: usize> { ... }
 
-impl<T, const N: usize> Limitado<T, N> {
+impl<T, const N: usize> Bounded<T, N> {
     pub fn new() -> Self;
-    pub fn insertar(&mut self, valor: T) -> Result<(), T>;
-    pub fn remover(&mut self) -> Option<T>;
+    pub fn insert(&mut self, value: T) -> Result<(), T>;
+    pub fn remove(&mut self) -> Option<T>;
     pub fn len(&self) -> usize;
-    pub fn capacidad(&self) -> usize;
-    pub fn esta_lleno(&self) -> bool;
+    pub fn capacity(&self) -> usize;
+    pub fn is_full(&self) -> bool;
 }
 ```
 
-**Nota**: `insertar` devuelve `Err(valor)` si está lleno (devuelve el valor rechazado).
+**Nota**: `insert` devuelve `Err(value)` si está lleno (devuelve el valor rechazado).
 
 ---
 
@@ -104,10 +110,10 @@ impl<T, const N: usize> Limitado<T, N> {
 pub struct Cache<K, V> { ... }
 
 impl<K: Eq + Hash + Clone, V> Cache<K, V> {
-    pub fn new(capacidad: usize) -> Self;
-    pub fn insertar(&mut self, clave: K, valor: V);
-    pub fn obtener(&mut self, clave: &K) -> Option<&V>;
-    pub fn contiene(&self, clave: &K) -> bool;
+    pub fn new(capacity: usize) -> Self;
+    pub fn insert(&mut self, key: K, value: V);
+    pub fn get(&mut self, key: &K) -> Option<&V>;
+    pub fn contains(&self, key: &K) -> bool;
     pub fn len(&self) -> usize;
 }
 ```
@@ -127,7 +133,7 @@ cargo test
 cargo test -- --nocapture
 
 # Solo tests de un módulo
-cargo test cola::
+cargo test queue::
 cargo test deque::
 ```
 
@@ -135,20 +141,20 @@ cargo test deque::
 
 | Criterio | Puntos |
 |----------|--------|
-| Cola<T> funcional con tests | 20 |
+| Queue<T> funcional con tests | 20 |
 | Deque<T> funcional con tests | 20 |
-| Limitado<T, N> con const generics | 25 |
+| Bounded<T, N> con const generics | 25 |
 | Cache<K, V> con trait bounds | 25 |
 | Código limpio y documentado | 10 |
 | **Total** | **100** |
 
 ## 💡 Tips de Implementación
 
-### Para Cola y Deque
+### Para Queue y Deque
 - Usa `VecDeque` internamente para eficiencia
 - O implementa con `Vec` si prefieres más control
 
-### Para Limitado
+### Para Bounded
 - `const N: usize` define la capacidad máxima
 - Considera usar un `Vec` con verificación manual de tamaño
 

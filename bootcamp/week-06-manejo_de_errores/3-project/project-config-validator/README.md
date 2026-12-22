@@ -12,15 +12,22 @@ Sistema robusto para cargar, validar y procesar archivos de configuración con m
 - Validar tipos y rangos de valores
 - Implementar Display para errores legibles
 
+## 🚦 Cómo Empezar
+
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+`Config::load` ya está resuelto: muestra cómo se acumulan los errores. Implementa en orden
+`parse_content`, `validate_required`, los `extract_*` y `Display` de `ConfigError`.
+
 ## 📁 Formato del Archivo
 
 ```ini
 # Comentario
-nombre = MiApp
+name = MyApp
 version = 1.0.0
-puerto = 8080
+port = 8080
 host = localhost
-max_conexiones = 100
+max_connections = 100
 timeout_ms = 5000
 debug = true
 ```
@@ -29,11 +36,11 @@ debug = true
 
 ```
 Config
-├── nombre: String (requerido)
+├── name: String (requerido)
 ├── version: String (default: "0.0.0")
-├── puerto: u16 (requerido)
+├── port: u16 (requerido)
 ├── host: String (default: "localhost")
-├── max_conexiones: u32 (default: 100, rango: 1-10000)
+├── max_connections: u32 (default: 100, rango: 1-10000)
 ├── timeout_ms: u64 (default: 3000)
 └── debug: bool (default: false)
 ```
@@ -43,11 +50,11 @@ Config
 | Error | Descripción |
 |-------|-------------|
 | `IoError` | Error al leer el archivo |
-| `FormatoInvalido` | Línea sin formato `clave=valor` |
-| `CampoFaltante` | Campo requerido no presente |
-| `ValorVacio` | Campo presente pero sin valor |
-| `TipoIncorrecto` | Valor no es del tipo esperado |
-| `FueraDeRango` | Valor fuera del rango permitido |
+| `InvalidFormat` | Línea sin formato `clave=valor` |
+| `MissingField` | Campo requerido no presente |
+| `EmptyValue` | Campo presente pero sin valor |
+| `WrongType` | Valor no es del tipo esperado |
+| `OutOfRange` | Valor fuera del rango permitido |
 
 ## ▶️ Ejecución
 
@@ -66,23 +73,23 @@ cargo test -- --nocapture
 
 ### Configuración válida:
 ```
-✓ Configuración cargada exitosamente:
+✓ Configuration loaded successfully:
 
-  Nombre:          MiApp
-  Versión:         1.0.0
+  Name:            MyApp
+  Version:         1.0.0
   Host:            localhost
-  Puerto:          8080
-  Max conexiones:  100
+  Port:            8080
+  Max connections: 100
   Timeout:         5000ms
   Debug:           true
 ```
 
 ### Configuración con errores:
 ```
-✗ Se encontraron 3 errores:
-  • Valor vacío para campo 'nombre'
-  • Campo 'puerto': esperado número entero 0-65535, encontrado 'abc'
-  • Campo 'max_conexiones': valor -50 fuera de rango (1-10000)
+✗ Found 3 errors:
+  • Empty value for field 'name'
+  • Field 'port': expected integer 0-65535, found 'abc'
+  • Field 'max_connections': value -50 out of range (1-10000)
 ```
 
 ## ✅ Criterios de Evaluación
@@ -97,8 +104,8 @@ cargo test -- --nocapture
 
 ## 💡 Extensiones Opcionales
 
-1. **Soporte para includes**: `include = otro.config`
-2. **Variables de entorno**: `puerto = ${PORT:8080}`
+1. **Soporte para includes**: `include = other.config`
+2. **Variables de entorno**: `port = ${PORT:8080}`
 3. **Secciones**: `[database]`, `[server]`
 4. **Serialización**: Guardar config modificada
 

@@ -257,7 +257,7 @@ fn main() {
 
 Implementaciones que aplican a todos los tipos que cumplen ciertos bounds:
 
-```rust
+```rust,ignore
 // En la std: ToString para todo lo que implemente Display
 impl<T: Display> ToString for T {
     fn to_string(&self) -> String {

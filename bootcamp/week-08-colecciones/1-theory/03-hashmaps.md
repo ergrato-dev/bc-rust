@@ -50,7 +50,7 @@ mapa.insert(String::from("azul"), 10);
 
 ### Con capacidad inicial
 
-```rust
+```rust,ignore
 // Pre-reservar espacio para evitar realocaciones
 let mut mapa = HashMap::with_capacity(100);
 ```
@@ -58,6 +58,8 @@ let mut mapa = HashMap::with_capacity(100);
 ### Desde iterador de tuplas
 
 ```rust
+use std::collections::HashMap;
+
 let pares = vec![
     (String::from("rojo"), 1),
     (String::from("verde"), 2),
@@ -70,6 +72,8 @@ let mapa: HashMap<String, i32> = pares.into_iter().collect();
 ### Desde dos vectores con zip
 
 ```rust
+use std::collections::HashMap;
+
 let claves = vec!["rojo", "verde", "azul"];
 let valores = vec![1, 2, 3];
 
@@ -86,6 +90,8 @@ let mapa: HashMap<&str, i32> = claves
 ### `insert` - Insertar o reemplazar
 
 ```rust
+use std::collections::HashMap;
+
 let mut puntuaciones = HashMap::new();
 
 // Insertar nuevos
@@ -100,6 +106,8 @@ println!("Valor anterior: {:?}", anterior);  // Some(10)
 ### `insert` devuelve el valor anterior
 
 ```rust
+use std::collections::HashMap;
+
 let mut mapa = HashMap::new();
 
 let v1 = mapa.insert("clave", 1);  // None (no existía)
@@ -113,6 +121,8 @@ let v2 = mapa.insert("clave", 2);  // Some(1) (reemplazado)
 ### `get` - Acceso seguro
 
 ```rust
+use std::collections::HashMap;
+
 let mut mapa = HashMap::new();
 mapa.insert(String::from("azul"), 10);
 
@@ -134,6 +144,8 @@ let valor = mapa.get("rojo").unwrap_or(&0);
 ### Acceso con `[]`
 
 ```rust
+use std::collections::HashMap;
+
 let mapa: HashMap<&str, i32> = [("azul", 10)].into_iter().collect();
 
 // ⚠️ PANIC si la clave no existe
@@ -143,7 +155,7 @@ let valor = mapa["azul"];  // 10
 
 ### `contains_key` - Verificar existencia
 
-```rust
+```rust,ignore
 if mapa.contains_key("azul") {
     println!("Existe la clave azul");
 }
@@ -156,6 +168,8 @@ if mapa.contains_key("azul") {
 ### Obtener referencia mutable
 
 ```rust
+use std::collections::HashMap;
+
 let mut mapa = HashMap::new();
 mapa.insert("contador", 0);
 
@@ -171,6 +185,8 @@ if let Some(valor) = mapa.get_mut("contador") {
 ### `remove` - Eliminar por clave
 
 ```rust
+use std::collections::HashMap;
+
 let mut mapa = HashMap::new();
 mapa.insert("clave", 100);
 
@@ -181,7 +197,7 @@ let no_existe = mapa.remove("otra");   // None
 
 ### `clear` - Vaciar todo
 
-```rust
+```rust,ignore
 mapa.clear();
 ```
 
@@ -192,6 +208,8 @@ mapa.clear();
 ### Iterar claves y valores
 
 ```rust
+use std::collections::HashMap;
+
 let mapa: HashMap<&str, i32> = [
     ("rojo", 1),
     ("verde", 2),
@@ -217,6 +235,8 @@ for valor in mapa.values() {
 ### Iterar con mutabilidad
 
 ```rust
+use std::collections::HashMap;
+
 let mut mapa: HashMap<&str, i32> = [
     ("a", 1),
     ("b", 2),
@@ -242,6 +262,8 @@ La Entry API es la forma más eficiente de:
 ### `entry` + `or_insert`
 
 ```rust
+use std::collections::HashMap;
+
 let mut mapa = HashMap::new();
 
 // Insertar solo si no existe
@@ -255,7 +277,7 @@ println!("{:?}", mapa);  // {"clave": 0}
 
 ### `or_insert_with` - Insertar con función
 
-```rust
+```rust,ignore
 let mut mapa = HashMap::new();
 
 // Útil cuando crear el valor es costoso
@@ -268,6 +290,8 @@ mapa.entry("clave").or_insert_with(|| {
 ### Patrón contador
 
 ```rust
+use std::collections::HashMap;
+
 let texto = "hola mundo mundo hola hola";
 let mut contador = HashMap::new();
 
@@ -283,6 +307,8 @@ for palabra in texto.split_whitespace() {
 ### `or_default` - Insertar valor por defecto
 
 ```rust
+use std::collections::HashMap;
+
 let mut mapa: HashMap<&str, Vec<i32>> = HashMap::new();
 
 // Inserta Vec vacío si no existe
@@ -295,6 +321,8 @@ mapa.entry("numeros").or_default().push(2);
 ### `and_modify` - Modificar si existe
 
 ```rust
+use std::collections::HashMap;
+
 let mut mapa = HashMap::new();
 mapa.insert("clave", 1);
 
@@ -312,6 +340,8 @@ mapa.entry("clave")
 ### Tipos Copy
 
 ```rust
+use std::collections::HashMap;
+
 let mut mapa = HashMap::new();
 
 let clave = 1;
@@ -326,6 +356,8 @@ println!("{}, {}", clave, valor);
 ### Tipos no-Copy (String)
 
 ```rust
+use std::collections::HashMap;
+
 let mut mapa = HashMap::new();
 
 let clave = String::from("favorito");
@@ -340,6 +372,8 @@ mapa.insert(clave, valor);
 ### Solución: Referencias o Clone
 
 ```rust
+use std::collections::HashMap;
+
 // Opción 1: Usar referencias (necesita lifetimes)
 let clave = String::from("favorito");
 let valor = String::from("azul");
@@ -358,6 +392,8 @@ mapa.insert(clave.clone(), valor.clone());
 ### Contador de frecuencias
 
 ```rust
+use std::collections::HashMap;
+
 fn contar_palabras(texto: &str) -> HashMap<&str, usize> {
     let mut contador = HashMap::new();
     
@@ -372,8 +408,11 @@ fn contar_palabras(texto: &str) -> HashMap<&str, usize> {
 ### Agrupar por clave
 
 ```rust
-fn agrupar_por_inicial(palabras: &[&str]) -> HashMap<char, Vec<&str>> {
-    let mut grupos = HashMap::new();
+use std::collections::HashMap;
+
+// 'a indica que el mapa guarda los mismos &str que recibe (lifetimes: semana 11)
+fn agrupar_por_inicial<'a>(palabras: &[&'a str]) -> HashMap<char, Vec<&'a str>> {
+    let mut grupos: HashMap<char, Vec<&str>> = HashMap::new();
     
     for palabra in palabras {
         if let Some(inicial) = palabra.chars().next() {
@@ -429,35 +468,6 @@ fn main() {
     // Tu código aquí...
 }
 ```
-
-<details>
-<summary>Ver solución</summary>
-
-```rust
-use std::collections::HashMap;
-
-fn main() {
-    let votos = vec!["rojo", "azul", "rojo", "verde", "azul", "rojo"];
-    
-    // Contar votos
-    let mut conteo = HashMap::new();
-    for voto in votos {
-        *conteo.entry(voto).or_insert(0) += 1;
-    }
-    
-    // Encontrar ganador
-    let ganador = conteo
-        .iter()
-        .max_by_key(|&(_, cuenta)| cuenta)
-        .map(|(color, _)| *color);
-    
-    // Imprimir
-    println!("Resultados: {:?}", conteo);
-    println!("Ganador: {:?}", ganador);
-}
-```
-
-</details>
 
 ---
 

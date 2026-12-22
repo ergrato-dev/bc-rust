@@ -2,7 +2,7 @@
 
 ## Sintaxis de Implementación
 
-```rust
+```rust,ignore
 impl NombreTrait for TipoConcreto {
     fn metodo(&self) -> ReturnType {
         // implementación
@@ -296,7 +296,7 @@ fn main() {
 
 ### Error 1: Olvidar Implementar Método Requerido
 
-```rust
+```rust,compile_fail
 trait Animal {
     fn sonido(&self) -> String;
     fn moverse(&self);
@@ -314,7 +314,7 @@ impl Animal for Pez {
 
 ### Error 2: Firma Incorrecta
 
-```rust
+```rust,compile_fail
 trait Sumable {
     fn sumar(&self, otro: &Self) -> Self;
 }

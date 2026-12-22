@@ -6,6 +6,9 @@ Dominar los niveles de visibilidad en Rust (`pub`, `pub(crate)`, `pub(super)`, p
 
 ## 📋 Instrucciones
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ### Ejercicio 1: Cuenta Bancaria Segura
 
 Implementa una cuenta bancaria donde el saldo esté protegido:
@@ -13,7 +16,7 @@ Implementa una cuenta bancaria donde el saldo esté protegido:
 ```rust
 mod bank {
     pub struct BankAccount {
-        holder: String,           // privado - solo el módulo banco
+        holder: String,           // privado - solo el módulo bank
         balance: f64,                // privado - protegido
         pub account_number: String, // público - visible externamente
     }
@@ -100,7 +103,7 @@ mod users {
     
     impl User {
         pub fn new(name: &str, email: &str, password: &str) -> Self {
-            // TODO: Hashear password (simular con formato)
+            // TODO: Usar NEXT_ID y hash_password()
             todo!()
         }
         
@@ -162,7 +165,7 @@ mod tests {
 
 | Criterio | Puntos |
 |----------|--------|
-| Encapsulación de CuentaBancaria | 30% |
+| Encapsulación de `BankAccount` | 30% |
 | Niveles de visibilidad correctos | 25% |
 | Usuario con campos protegidos | 25% |
 | Tests pasan | 20% |

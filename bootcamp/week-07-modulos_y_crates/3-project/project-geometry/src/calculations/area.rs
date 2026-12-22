@@ -7,23 +7,18 @@ use crate::shapes::triangle::Triangle;
 
 /// Calculates the area of a circle: π × r²
 pub fn circle_area(circle: &Circle) -> f64 {
-    super::PI * circle.radius.powi(2)
+    todo!("π × r². Use super::PI")
 }
 
 /// Calculates the area of a rectangle: width × height
 pub fn rectangle_area(rectangle: &Rectangle) -> f64 {
-    rectangle.width * rectangle.height
+    todo!("width × height")
 }
 
 /// Calculates the area of a triangle using Heron's formula
 /// A = √(s(s-a)(s-b)(s-c)) where s is the semi-perimeter
 pub fn triangle_area(triangle: &Triangle) -> f64 {
-    let s = triangle.semi_perimeter();
-    let a = triangle.side_a;
-    let b = triangle.side_b;
-    let c = triangle.side_c;
-
-    (s * (s - a) * (s - b) * (s - c)).sqrt()
+    todo!("Heron's formula with semi_perimeter()")
 }
 
 #[cfg(test)]

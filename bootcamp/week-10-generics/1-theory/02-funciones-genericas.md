@@ -4,7 +4,7 @@
 
 Una función genérica declara uno o más **parámetros de tipo** entre `<>` después del nombre:
 
-```rust
+```rust,ignore
 fn nombre<T>(parametro: T) -> T {
     // cuerpo
 }
@@ -68,7 +68,7 @@ fn main() {
 
 Sin trait bounds, no puedes hacer mucho con un tipo genérico:
 
-```rust
+```rust,compile_fail
 // ❌ Error: no sabemos qué operaciones tiene T
 fn imprimir<T>(valor: T) {
     println!("{}", valor);  // Error: T no implementa Display
@@ -82,7 +82,7 @@ fn imprimir<T: std::fmt::Display>(valor: T) {
 
 ### Sintaxis de Bounds
 
-```rust
+```rust,ignore
 // Sintaxis 1: después del parámetro de tipo
 fn foo<T: Trait>(x: T) { }
 
@@ -279,6 +279,7 @@ fn sumar_i32(a: i32, b: i32) -> i32 {
 
 // Versión genérica: cualquier tipo que implemente Add
 use std::ops::Add;
+use std::time::Duration;
 
 fn sumar<T: Add<Output = T>>(a: T, b: T) -> T {
     a + b
@@ -291,7 +292,8 @@ fn main() {
     
     // Solo la genérica funciona para otros tipos
     let r3 = sumar(1.5, 2.5);
-    let r4 = sumar(String::from("Hola "), String::from("Mundo"));
+    let r4 = sumar(Duration::from_secs(1), Duration::from_millis(500));
+    // String no sirve aquí: implementa Add<&str>, no Add<String>
 }
 ```
 

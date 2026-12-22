@@ -16,6 +16,8 @@ trait Iterator {
 ### Bound (Restricción)
 Requisito que un tipo genérico debe cumplir, típicamente implementar ciertos traits.
 ```rust
+use std::fmt::Display;
+
 fn print<T: Display>(x: T) { }  // T debe implementar Display
 ```
 
@@ -37,6 +39,8 @@ Sinónimo de trait bound. Restricción sobre un tipo genérico.
 ### Dynamic Dispatch
 Resolución de métodos en tiempo de ejecución usando una vtable. Se usa con `dyn Trait`.
 ```rust
+use std::fmt::Display;
+
 fn process(x: &dyn Display) { }  // Dispatch dinámico
 ```
 
@@ -80,7 +84,7 @@ fn make_iter() -> impl Iterator<Item = i32> {
 
 ### Inference (Inferencia de Tipos)
 Capacidad del compilador de deducir tipos automáticamente.
-```rust
+```rust,ignore
 let x = identity(42);  // T inferido como i32
 ```
 
@@ -88,7 +92,7 @@ let x = identity(42);  // T inferido como i32
 
 ### Monomorphization
 Proceso donde el compilador genera código especializado para cada tipo concreto usado con un genérico.
-```rust
+```rust,ignore
 // Rust genera versiones separadas:
 identity::<i32>(42);    // Código para i32
 identity::<String>(s);  // Código para String
@@ -97,6 +101,8 @@ identity::<String>(s);  // Código para String
 ### Multiple Bounds (Múltiples Restricciones)
 Requerir que un tipo implemente varios traits.
 ```rust
+use std::fmt::Debug;
+
 fn foo<T: Clone + Debug>(x: T) { }  // T debe ser Clone Y Debug
 ```
 
@@ -124,7 +130,7 @@ struct Tagged<T>(PhantomData<T>);
 
 ### Specialization (Especialización)
 Capacidad de proporcionar implementaciones más específicas para ciertos tipos. (Feature inestable en Rust)
-```rust
+```rust,ignore
 // Impl general
 impl<T> Trait for T { }
 // Impl especializada
@@ -134,12 +140,16 @@ impl Trait for i32 { }  // Más específica
 ### Static Dispatch
 Resolución de métodos en tiempo de compilación. Los genéricos usan static dispatch.
 ```rust
+use std::fmt::Display;
+
 fn print<T: Display>(x: T) { }  // Static dispatch
 ```
 
 ### Supertrait
 Trait que otro trait requiere como prerequisito.
 ```rust
+use std::fmt::Display;
+
 trait Printable: Display {  // Display es supertrait
     fn print(&self) {
         println!("{}", self);
@@ -167,7 +177,7 @@ Parámetro que representa un tipo en una definición genérica.
 
 ### Type State
 Patrón donde los estados de un objeto se representan como tipos diferentes.
-```rust
+```rust,ignore
 struct Door<State> { _state: PhantomData<State> }
 struct Open;
 struct Closed;

@@ -15,28 +15,28 @@ enum Result<T, E> {
 ### panic!
 Macro que causa la terminación abrupta del programa (o del thread). Se usa para errores irrecuperables o bugs.
 
-```rust
+```rust,should_panic
 panic!("Algo salió terriblemente mal");
 ```
 
 ### unwrap()
 Método que extrae el valor de un `Result` u `Option`. Hace panic si es `Err` o `None`.
 
-```rust
+```rust,ignore
 let valor = resultado.unwrap(); // ¡Peligroso!
 ```
 
 ### expect(msg)
 Similar a `unwrap()` pero permite especificar un mensaje de error personalizado.
 
-```rust
+```rust,ignore
 let valor = resultado.expect("El archivo debería existir");
 ```
 
 ### Operador ?
 Operador que propaga errores automáticamente. Extrae el valor si es `Ok`, retorna el error si es `Err`.
 
-```rust
+```rust,ignore
 let valor = operacion()?; // Propaga Err si falla
 ```
 
@@ -48,41 +48,41 @@ let valor = operacion()?; // Propaga Err si falla
 Transforma el valor `Ok(T)` a `Ok(U)` usando la función f. No afecta `Err`.
 
 ```rust
-let doble = Ok(5).map(|x| x * 2); // Ok(10)
+let doble: Result<i32, String> = Ok(5).map(|x| x * 2); // Ok(10)
 ```
 
 ### map_err(f)
 Transforma el valor `Err(E)` a `Err(F)` usando la función f. No afecta `Ok`.
 
 ```rust
-let mejor_error = Err("error").map_err(|e| format!("Falló: {}", e));
+let mejor_error: Result<i32, String> = Err("error").map_err(|e| format!("Falló: {}", e));
 ```
 
 ### and_then(f)
 Encadena operaciones que retornan Result. También conocido como `flatMap` o `bind`.
 
-```rust
+```rust,ignore
 let resultado = Ok(5).and_then(|x| dividir(x, 2));
 ```
 
 ### or_else(f)
 Maneja el error y retorna otro Result. Útil para recuperación.
 
-```rust
+```rust,ignore
 let valor = leer_cache().or_else(|_| leer_archivo());
 ```
 
 ### unwrap_or(default)
 Retorna el valor `Ok` o el default proporcionado.
 
-```rust
+```rust,ignore
 let puerto = config.parse().unwrap_or(8080);
 ```
 
 ### unwrap_or_else(f)
 Como `unwrap_or` pero el default se calcula con un closure (lazy).
 
-```rust
+```rust,ignore
 let config = leer_config().unwrap_or_else(|_| Config::default());
 ```
 
@@ -93,7 +93,7 @@ let config = leer_config().unwrap_or_else(|_| Config::default());
 ### std::error::Error
 Trait que define el comportamiento de un tipo de error.
 
-```rust
+```rust,ignore
 trait Error: Debug + Display {
     fn source(&self) -> Option<&(dyn Error + 'static)> { None }
 }
@@ -102,7 +102,7 @@ trait Error: Debug + Display {
 ### source()
 Método que retorna la causa subyacente de un error, si existe.
 
-```rust
+```rust,ignore
 impl Error for MiError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         Some(&self.causa)
@@ -123,7 +123,7 @@ Trait para mostrar un error con información de debugging.
 ### From<T>
 Trait para conversión de tipos. Permite que `?` convierta errores automáticamente.
 
-```rust
+```rust,ignore
 impl From<io::Error> for MiError {
     fn from(err: io::Error) -> Self {
         MiError::Io(err)
@@ -150,7 +150,7 @@ Error al parsear un string a número flotante.
 ### Box<dyn Error>
 Tipo que puede contener cualquier error. Útil para aplicaciones.
 
-```rust
+```rust,ignore
 fn main() -> Result<(), Box<dyn Error>> {
     // ...
 }
@@ -175,7 +175,7 @@ Información adicional agregada a un error para facilitar debugging.
 ### Type Alias para Result
 Patrón común en bibliotecas para simplificar firmas.
 
-```rust
+```rust,ignore
 pub type Result<T> = std::result::Result<T, MiError>;
 ```
 
@@ -186,7 +186,7 @@ pub type Result<T> = std::result::Result<T, MiError>;
 ### thiserror
 Macro derive para implementar Error fácilmente. Ideal para bibliotecas.
 
-```rust
+```rust,ignore
 #[derive(Error, Debug)]
 enum MiError {
     #[error("Error de I/O: {0}")]
@@ -197,7 +197,7 @@ enum MiError {
 ### anyhow
 Manejo de errores simplificado para aplicaciones. Proporciona contexto.
 
-```rust
+```rust,ignore
 use anyhow::{Context, Result};
 
 fn foo() -> Result<()> {

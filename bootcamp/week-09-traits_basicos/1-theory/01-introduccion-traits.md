@@ -28,7 +28,7 @@ struct Gato {
 
 ### La Solución: Traits
 
-```rust
+```rust,ignore
 // Definimos el comportamiento compartido
 trait Animal {
     fn hablar(&self) -> String;
@@ -52,7 +52,7 @@ impl Animal for Gato {
 
 ### Definir un Trait
 
-```rust
+```rust,ignore
 trait NombreDelTrait {
     // Método requerido (sin cuerpo)
     fn metodo_requerido(&self) -> TipoRetorno;
@@ -128,7 +128,7 @@ impl Resumen for Tweet {
 
 ## Uso del Trait
 
-```rust
+```rust,ignore
 fn main() {
     let articulo = Articulo {
         titulo: String::from("Rust es genial"),

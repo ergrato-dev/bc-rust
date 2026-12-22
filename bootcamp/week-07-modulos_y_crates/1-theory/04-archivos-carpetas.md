@@ -28,14 +28,14 @@ fn main() {
 ## Módulo en Archivo Separado
 
 ### Estructura:
-```
+```text
 src/
 ├── main.rs
 └── matematicas.rs
 ```
 
 ### main.rs:
-```rust
+```rust,ignore
 mod matematicas;  // Declara el módulo (busca matematicas.rs)
 
 fn main() {
@@ -60,7 +60,7 @@ pub fn restar(a: i32, b: i32) -> i32 {
 
 ### Opción 1: Carpeta con mod.rs (estilo antiguo)
 
-```
+```text
 src/
 ├── main.rs
 └── matematicas/
@@ -70,7 +70,7 @@ src/
 ```
 
 ### matematicas/mod.rs:
-```rust
+```rust,ignore
 pub mod basicas;
 pub mod avanzadas;
 
@@ -83,7 +83,7 @@ pub use basicas::restar;
 
 ## Opción 2: Archivo con Nombre del Módulo (estilo moderno)
 
-```
+```text
 src/
 ├── main.rs
 ├── matematicas.rs     ← Punto de entrada del módulo
@@ -93,7 +93,7 @@ src/
 ```
 
 ### matematicas.rs:
-```rust
+```rust,ignore
 pub mod basicas;
 pub mod avanzadas;
 
@@ -108,7 +108,7 @@ pub use basicas::restar;
 ## Ejemplo Completo
 
 ### Estructura del Proyecto:
-```
+```text
 mi_proyecto/
 ├── Cargo.toml
 └── src/
@@ -121,7 +121,7 @@ mi_proyecto/
 ```
 
 ### main.rs:
-```rust
+```rust,ignore
 mod config;
 mod db;
 
@@ -153,7 +153,7 @@ impl Config {
 ```
 
 ### db.rs:
-```rust
+```rust,ignore
 mod conexion;
 mod consultas;
 
@@ -201,7 +201,7 @@ impl Conexion {
 ```
 
 ### db/consultas.rs:
-```rust
+```rust,ignore
 use super::Conexion;
 
 pub fn ejecutar(conn: &Conexion, sql: &str) {
@@ -225,25 +225,25 @@ pub fn ejecutar(conn: &Conexion, sql: &str) {
 ## lib.rs vs main.rs
 
 ### Binario (ejecutable):
-```
+```text
 src/
 └── main.rs  ← Punto de entrada
 ```
 
 ### Biblioteca:
-```
+```text
 src/
 └── lib.rs   ← Punto de entrada
 ```
 
 ### Ambos:
-```
+```text
 src/
 ├── main.rs  ← Binario
 └── lib.rs   ← Biblioteca
 ```
 
-```rust
+```rust,ignore
 // main.rs puede usar la biblioteca:
 use mi_crate::funcion_de_lib;
 
@@ -256,7 +256,7 @@ fn main() {
 
 ## Múltiples Binarios
 
-```
+```text
 src/
 ├── lib.rs
 ├── main.rs
@@ -297,7 +297,7 @@ mod tests {
 ## Estructura Recomendada para Proyectos
 
 ### Proyecto Pequeño:
-```
+```text
 src/
 ├── main.rs
 ├── lib.rs (opcional)
@@ -306,7 +306,7 @@ src/
 ```
 
 ### Proyecto Mediano:
-```
+```text
 src/
 ├── main.rs
 ├── lib.rs
@@ -322,7 +322,7 @@ src/
 ```
 
 ### Proyecto Grande:
-```
+```text
 src/
 ├── main.rs
 ├── lib.rs

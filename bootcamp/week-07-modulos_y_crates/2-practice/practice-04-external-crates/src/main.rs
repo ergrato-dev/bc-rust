@@ -23,27 +23,19 @@ pub struct Event {
 
 impl Event {
     pub fn new(title: &str, description: &str) -> Self {
-        Self {
-            id: TokenGenerator::generate_id(),
-            title: title.to_string(),
-            description: description.to_string(),
-            date: OffsetDateTime::now_utc(),
-            participants: Vec::new(),
-        }
+        todo!("id con TokenGenerator::generate_id(), fecha con OffsetDateTime::now_utc()")
     }
 
     pub fn to_json(&self) -> String {
-        serde_json::to_string_pretty(self).unwrap_or_else(|_| "{}".to_string())
+        todo!("serde_json::to_string_pretty(); si falla devuelve \"{{}}\"")
     }
 
     pub fn from_json(json: &str) -> Result<Self, serde_json::Error> {
-        serde_json::from_str(json)
+        todo!("serde_json::from_str()")
     }
 
     pub fn add_participant(&mut self, name: &str) {
-        if !self.participants.contains(&name.to_string()) {
-            self.participants.push(name.to_string());
-        }
+        todo!("Agrega el nombre solo si no está repetido")
     }
 }
 
@@ -56,29 +48,17 @@ pub struct TokenGenerator;
 impl TokenGenerator {
     /// Genera un token alfanumérico de longitud específica
     pub fn generate_token(length: usize) -> String {
-        let mut rng = rand::rng();
-        (0..length)
-            .map(|_| {
-                let idx = rng.random_range(0..62);
-                match idx {
-                    0..=9 => (b'0' + idx) as char,
-                    10..=35 => (b'A' + idx - 10) as char,
-                    _ => (b'a' + idx - 36) as char,
-                }
-            })
-            .collect()
+        todo!("length caracteres de 0-9, A-Z y a-z con rand::rng() y random_range()")
     }
 
     /// Genera un ID numérico aleatorio
     pub fn generate_id() -> u64 {
-        let mut rng = rand::rng();
-        rng.random_range(100000..999999)
+        todo!("Número de seis cifras con random_range()")
     }
 
     /// Genera un código de verificación de 6 dígitos
     pub fn generate_verification_code() -> String {
-        let mut rng = rand::rng();
-        format!("{:06}", rng.random_range(0..1000000))
+        todo!("Seis dígitos, con ceros a la izquierda: formato {{:06}}")
     }
 
     /// Genera un UUID simplificado
@@ -107,20 +87,11 @@ pub struct Task {
 
 impl Task {
     pub fn new(title: &str, days_limit: Option<i64>) -> Self {
-        let now = OffsetDateTime::now_utc();
-        let due_date = days_limit.map(|days| now + Duration::days(days));
-
-        Self {
-            id: TokenGenerator::generate_id(),
-            title: title.to_string(),
-            created_at: now,
-            due_date,
-            completed: None,
-        }
+        todo!("due_date = ahora + Duration::days(días), solo si hay límite")
     }
 
     pub fn complete(&mut self) {
-        self.completed = Some(OffsetDateTime::now_utc());
+        todo!("Guarda la fecha actual en completed")
     }
 
     pub fn is_completed(&self) -> bool {
@@ -128,22 +99,11 @@ impl Task {
     }
 
     pub fn is_overdue(&self) -> bool {
-        if self.is_completed() {
-            return false;
-        }
-
-        match self.due_date {
-            Some(limit) => OffsetDateTime::now_utc() > limit,
-            None => false,
-        }
+        todo!("false si está completada o no tiene límite; si no, compara el límite con la fecha actual")
     }
 
     pub fn time_remaining(&self) -> Option<Duration> {
-        if self.is_completed() {
-            return None;
-        }
-
-        self.due_date.map(|limit| limit - OffsetDateTime::now_utc())
+        todo!("None si está completada o no tiene límite; si no, límite - ahora")
     }
 
     pub fn time_description(&self) -> String {
@@ -180,10 +140,7 @@ impl EventManager {
     }
 
     pub fn create_event(&mut self, title: &str, description: &str) -> u64 {
-        let event = Event::new(title, description);
-        let id = event.id;
-        self.events.insert(id, event);
-        id
+        todo!("Crea el evento, guárdalo por id y devuelve el id")
     }
 
     pub fn get_event(&self, id: u64) -> Option<&Event> {
@@ -191,13 +148,7 @@ impl EventManager {
     }
 
     pub fn add_participant(&mut self, event_id: u64, name: &str) -> Result<(), String> {
-        match self.events.get_mut(&event_id) {
-            Some(event) => {
-                event.add_participant(name);
-                Ok(())
-            }
-            None => Err(format!("Evento {} no encontrado", event_id)),
-        }
+        todo!("Busca con get_mut(); Err si el evento no existe")
     }
 
     pub fn list_events(&self) -> Vec<&Event> {
@@ -205,15 +156,15 @@ impl EventManager {
     }
 
     pub fn remove_event(&mut self, id: u64) -> bool {
-        self.events.remove(&id).is_some()
+        todo!("true si el evento existía")
     }
 
     pub fn export_json(&self) -> String {
-        serde_json::to_string_pretty(self).unwrap_or_else(|_| "{}".to_string())
+        todo!("Como Event::to_json()")
     }
 
     pub fn import_json(json: &str) -> Result<Self, String> {
-        serde_json::from_str(json).map_err(|e| format!("Error al parsear JSON: {}", e))
+        todo!("serde_json::from_str() con map_err() para dar contexto")
     }
 
     pub fn amount(&self) -> usize {
@@ -289,7 +240,7 @@ fn main() {
     // Exportar e importar
     let export = manager.export_json();
     println!("\nGestor exportado (primeros 200 chars):");
-    println!("{}...", &export[..export.len().min(200)]);
+    println!("{}...", export.chars().take(200).collect::<String>());
 
     let imported = EventManager::import_json(&export).expect("Error al importar");
     println!("\nEventos después de importar: {}", imported.amount());

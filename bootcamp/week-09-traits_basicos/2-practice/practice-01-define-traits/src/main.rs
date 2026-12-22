@@ -20,7 +20,7 @@ trait Describable {
     
     /// Método default que combina tipo y descripción
     fn info(&self) -> String {
-        format!("[{}] {}", self.type_name(), self.description())
+        todo!("Formato: \"[tipo] descripción\"")
     }
 }
 
@@ -42,7 +42,7 @@ trait Calculable {
     
     /// Verifica si el área es grande (> 100)
     fn is_large(&self) -> bool {
-        self.area() > 100.0
+        todo!("Área mayor que 100")
     }
 }
 
@@ -61,12 +61,12 @@ trait Greetable {
     
     /// Saluda con el nombre
     fn greet(&self) -> String {
-        format!("Hola, soy {}", self.name())
+        todo!("\"Hola, soy {{nombre}}\", con self.name()")
     }
     
     /// Se despide con el nombre
     fn farewell(&self) -> String {
-        format!("Adiós de {}", self.name())
+        todo!("\"Adiós de {{nombre}}\"")
     }
 }
 
@@ -88,11 +88,7 @@ trait Validatable {
     
     /// Valida y retorna Result
     fn validate(&self) -> Result<(), String> {
-        if self.is_valid() {
-            Ok(())
-        } else {
-            Err(self.error_message().unwrap_or_else(|| "Error desconocido".to_string()))
-        }
+        todo!("Ok(()) si es válido; si no, Err con error_message() o \"Error desconocido\"")
     }
 }
 
@@ -122,11 +118,11 @@ struct Circle {
 
 impl Calculable for Circle {
     fn area(&self) -> f64 {
-        std::f64::consts::PI * self.radius * self.radius
+        todo!("π × r²: usa std::f64::consts::PI")
     }
     
     fn perimeter(&self) -> f64 {
-        2.0 * std::f64::consts::PI * self.radius
+        todo!("2πr")
     }
 }
 
@@ -137,11 +133,11 @@ struct Rectangle {
 
 impl Calculable for Rectangle {
     fn area(&self) -> f64 {
-        self.width * self.height
+        todo!("ancho × alto")
     }
     
     fn perimeter(&self) -> f64 {
-        2.0 * (self.width + self.height)
+        todo!("2 × (ancho + alto)")
     }
 }
 
@@ -161,12 +157,12 @@ struct Robot {
 
 impl Greetable for Robot {
     fn name(&self) -> &str {
-        &self.id
+        todo!("El nombre de un robot es su id")
     }
     
     // Sobrescribimos el método default
     fn greet(&self) -> String {
-        format!("BEEP BOOP. Unidad {} en línea.", self.name())
+        todo!("Sobrescribe el default: \"BEEP BOOP. Unidad X100 en línea.\"")
     }
 }
 
@@ -196,17 +192,11 @@ struct Age {
 
 impl Validatable for Age {
     fn is_valid(&self) -> bool {
-        self.value >= 0 && self.value <= 150
+        todo!("De 0 a 150")
     }
     
     fn error_message(&self) -> Option<String> {
-        if self.value < 0 {
-            Some("La edad no puede ser negativa".to_string())
-        } else if self.value > 150 {
-            Some("La edad no puede ser mayor a 150".to_string())
-        } else {
-            None
-        }
+        todo!("Un mensaje para negativa y otro para mayor a 150; None si es válida. Ver Email")
     }
 }
 

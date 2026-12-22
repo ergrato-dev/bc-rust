@@ -16,7 +16,7 @@ trait Saludar {
 **Definición**: Implementación de los métodos de un trait para un tipo específico.  
 **Sintaxis**: `impl Trait for Type { ... }`  
 **Ejemplo**:
-```rust
+```rust,ignore
 impl Saludar for Persona {
     fn saludar(&self) -> String {
         format!("Hola, soy {}", self.nombre)
@@ -29,6 +29,8 @@ impl Saludar for Persona {
 **Sintaxis**: `<T: Trait>` o `where T: Trait`  
 **Ejemplo**:
 ```rust
+use std::fmt::Display;
+
 fn imprimir<T: Display>(valor: T) {
     println!("{}", valor);
 }
@@ -38,7 +40,7 @@ fn imprimir<T: Display>(valor: T) {
 **Definición**: Tipo que permite polimorfismo dinámico usando traits.  
 **Sintaxis**: `&dyn Trait` o `Box<dyn Trait>`  
 **Ejemplo**:
-```rust
+```rust,ignore
 let forma: &dyn Forma = &circulo;
 ```
 
@@ -49,14 +51,14 @@ let forma: &dyn Forma = &circulo;
 ### Self Method (Método de instancia)
 **Definición**: Método que recibe `self`, `&self` o `&mut self`.  
 **Uso**: Operar sobre una instancia del tipo.  
-```rust
+```rust,ignore
 fn area(&self) -> f64;
 ```
 
 ### Associated Method (Método asociado)
 **Definición**: Método sin parámetro `self`, asociado al tipo.  
 **Uso**: Constructores, funciones de utilidad.  
-```rust
+```rust,ignore
 fn new(radio: f64) -> Self;
 ```
 
@@ -140,13 +142,13 @@ struct Punto { x: i32, y: i32 }
 ### From / Into
 **Definición**: Conversiones infalibles entre tipos.  
 **Nota**: Implementar From da Into automáticamente.  
-```rust
+```rust,ignore
 impl From<i32> for MiTipo { ... }
 ```
 
 ### TryFrom / TryInto
 **Definición**: Conversiones que pueden fallar (retornan Result).  
-```rust
+```rust,ignore
 impl TryFrom<String> for MiTipo {
     type Error = ParseError;
     fn try_from(s: String) -> Result<Self, Self::Error> { ... }
@@ -173,7 +175,7 @@ impl TryFrom<String> for MiTipo {
 ### Blanket Implementation
 **Definición**: Implementación de un trait para todos los tipos que cumplen ciertos bounds.  
 **Ejemplo**:
-```rust
+```rust,ignore
 impl<T: Display> ToString for T { ... }
 ```
 
@@ -181,6 +183,8 @@ impl<T: Display> ToString for T { ... }
 **Definición**: Trait que requiere otro trait como prerequisito.  
 **Sintaxis**: `trait SubTrait: SuperTrait { ... }`  
 ```rust
+use std::fmt::Debug;
+
 trait Animal: Debug {
     fn nombre(&self) -> &str;
 }
@@ -236,6 +240,8 @@ fn crear_iter() -> impl Iterator<Item = i32> {
 ### impl Trait (Argument position)
 **Uso**: Simplificar bounds en argumentos.  
 ```rust
+use std::fmt::Display;
+
 fn imprimir(valor: impl Display) {
     println!("{}", valor);
 }
@@ -243,7 +249,7 @@ fn imprimir(valor: impl Display) {
 
 ### where Clause
 **Uso**: Bounds más legibles para casos complejos.  
-```rust
+```rust,ignore
 fn procesar<T, U>(t: T, u: U) -> i32
 where
     T: Display + Clone,

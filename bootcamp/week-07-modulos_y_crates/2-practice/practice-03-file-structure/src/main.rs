@@ -59,9 +59,9 @@ fn main() {
 
     // Reduce stock after sale
     println!("\n--- Updating Stock ---");
-    laptop.reduce_stock(1);
-    mouse.reduce_stock(2);
-    keyboard.reduce_stock(1);
+    laptop.reduce_stock(1).expect("enough laptops");
+    mouse.reduce_stock(2).expect("enough mice");
+    keyboard.reduce_stock(1).expect("enough keyboards");
 
     println!("Laptop stock: {}", laptop.quantity);
     println!("Mouse stock: {}", mouse.quantity);

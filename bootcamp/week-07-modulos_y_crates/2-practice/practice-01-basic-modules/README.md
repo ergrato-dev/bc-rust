@@ -6,16 +6,19 @@ Aprender a crear y organizar módulos en Rust, entender la declaración `mod` y 
 
 ## 📋 Instrucciones
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ### Ejercicio 1: Módulos Inline
 
-Crea módulos inline para una calculadora básica:
+Completa los módulos inline de una calculadora básica:
 
 ```rust
-// TODO: Crear un módulo 'operaciones' con funciones:
-// - add(a: i32, b: i32) -> i32
+// Módulo 'operations' con funciones:
+// - add(a: i32, b: i32) -> i32   (ya resuelta, como ejemplo)
 // - subtract(a: i32, b: i32) -> i32
 
-// TODO: Crear un submódulo 'avanzadas' dentro de 'operaciones' con:
+// Submódulo 'advanced' dentro de 'operations' con:
 // - multiply(a: i32, b: i32) -> i32
 // - divide(a: i32, b: i32) -> Option<i32>
 
@@ -35,12 +38,12 @@ Implementa módulos que usen `super` y `self`:
 
 ```rust
 mod library {
-    pub const NAME: &str = "Biblioteca Rust";
+    pub const NAME: &str = "Rust Library";
     
     pub mod books {
         pub fn full_title(title: &str) -> String {
-            // TODO: Usar super:: para acceder a NOMBRE
-            // Retornar: "NOMBRE: titulo"
+            // TODO: Usar super:: para acceder a NAME
+            // Retornar: "NAME: title"
             todo!()
         }
         
@@ -52,7 +55,7 @@ mod library {
         }
         
         pub fn process_public(title: &str) -> String {
-            // TODO: Usar self:: para llamar a internal::procesar
+            // TODO: Usar self:: para llamar a internal::process
             todo!()
         }
     }
@@ -61,21 +64,21 @@ mod library {
 
 ### Ejercicio 3: Árbol de Módulos
 
-Crea la siguiente estructura de módulos:
+Completa esta estructura de módulos (`Car` es el ejemplo ya resuelto):
 
 ```
 crate
-├── vehiculos
-│   ├── terrestres
-│   │   ├── automovil (struct Automovil)
-│   │   └── motocicleta (struct Motocicleta)
-│   └── aereos
-│       └── avion (struct Avion)
+├── vehicles
+│   ├── ground
+│   │   ├── car (struct Car)
+│   │   └── motorcycle (struct Motorcycle)
+│   └── aerial
+│       └── airplane (struct Airplane)
 └── main
 ```
 
 Cada struct debe tener:
-- Un campo `marca: String`
+- Un campo `brand: String`
 - Un método `describe() -> String`
 
 ## ✅ Tests
@@ -101,7 +104,7 @@ mod tests {
     #[test]
     fn test_library() {
         let title = library::books::full_title("El Quijote");
-        assert!(title.contains("Biblioteca Rust"));
+        assert!(title.contains("Rust Library"));
         assert!(title.contains("El Quijote"));
     }
 

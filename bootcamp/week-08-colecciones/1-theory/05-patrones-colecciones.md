@@ -83,8 +83,9 @@ let (izq, der) = v.split_at(3);
 // izq = [1, 2, 3], der = [4, 5, 6]
 
 // Partir por condición
-let (pares, impares): (Vec<_>, Vec<_>) = v.iter()
-    .partition(|&&n| n % 2 == 0);
+let (pares, impares): (Vec<i32>, Vec<i32>) = v.iter()
+    .copied()
+    .partition(|n| n % 2 == 0);
 ```
 
 ### Deduplicar
@@ -114,7 +115,7 @@ let unicos: Vec<i32> = v.into_iter()
 
 ### Preferir &str en funciones
 
-```rust
+```rust,ignore
 // ❌ Requiere String, fuerza conversiones
 fn procesar(s: String) { }
 
@@ -176,7 +177,7 @@ fn validar_email(email: &str) -> bool {
 
 ### Entry API para evitar doble lookup
 
-```rust
+```rust,ignore
 use std::collections::HashMap;
 
 // ❌ Dos lookups
@@ -191,6 +192,8 @@ mapa.entry(clave).or_insert(valor);
 ### Contador de frecuencias
 
 ```rust
+use std::collections::HashMap;
+
 fn contar_chars(s: &str) -> HashMap<char, usize> {
     let mut contador = HashMap::new();
     for c in s.chars() {
@@ -202,7 +205,7 @@ fn contar_chars(s: &str) -> HashMap<char, usize> {
 
 ### Agrupar elementos
 
-```rust
+```rust,ignore
 fn agrupar_por<T, K, F>(items: Vec<T>, key_fn: F) -> HashMap<K, Vec<T>>
 where
     K: Eq + std::hash::Hash,
@@ -244,7 +247,7 @@ where
 
 ### Encadenar transformaciones
 
-```rust
+```rust,ignore
 let resultado: Vec<String> = datos.iter()
     .filter(|x| x.es_valido())
     .map(|x| x.transformar())
@@ -281,7 +284,7 @@ for chunk in v.chunks(2) {
 
 ### fold vs for
 
-```rust
+```rust,ignore
 // Cuando el resultado es un valor acumulado
 let suma: i32 = v.iter().fold(0, |acc, x| acc + x);
 
@@ -298,7 +301,7 @@ for x in &v {
 
 ### Error 1: Iterar con índices innecesariamente
 
-```rust
+```rust,ignore
 // ❌ Estilo C (válido pero no idiomático)
 for i in 0..vec.len() {
     println!("{}", vec[i]);
@@ -317,7 +320,7 @@ for (i, elemento) in vec.iter().enumerate() {
 
 ### Error 2: Clone innecesario
 
-```rust
+```rust,ignore
 // ❌ Clonar cuando no es necesario
 fn procesar(s: String) { }
 let texto = String::from("hola");
@@ -344,7 +347,7 @@ let suma: i32 = v.iter().map(|x| x * 2).sum();
 
 ### Error 4: Mutar mientras iteras
 
-```rust
+```rust,compile_fail
 // ❌ No compila
 let mut v = vec![1, 2, 3, 4, 5];
 for x in &v {
@@ -364,6 +367,8 @@ if debe_agregar {
 ### Error 5: HashMap con claves String
 
 ```rust
+use std::collections::HashMap;
+
 // ❌ Requiere crear String para cada lookup
 let mut mapa: HashMap<String, i32> = HashMap::new();
 mapa.insert("clave".to_string(), 1);
@@ -379,7 +384,7 @@ let val = mapa.get("clave");  // Funciona directamente
 
 ### Pre-reservar capacidad
 
-```rust
+```rust,ignore
 // Si conoces el tamaño aproximado
 let mut v = Vec::with_capacity(1000);
 let mut s = String::with_capacity(100);
@@ -388,7 +393,7 @@ let mut m = HashMap::with_capacity(50);
 
 ### Usar referencias cuando sea posible
 
-```rust
+```rust,ignore
 // ❌ Clonar datos
 fn procesar(datos: Vec<String>) { }
 
@@ -399,7 +404,7 @@ fn procesar(datos: &[&str]) { }
 
 ### Evitar collect() innecesarios
 
-```rust
+```rust,ignore
 // ❌ Múltiples colecciones intermedias
 let resultado = datos
     .iter()

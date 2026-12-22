@@ -15,7 +15,7 @@ pub trait Shape {
     
     /// Verifica si el área es mayor que un valor
     fn area_greater_than(&self, value: f64) -> bool {
-        self.area() > value
+        todo!("Compara self.area() con el valor")
     }
 }
 
@@ -23,7 +23,7 @@ pub trait Shape {
 pub trait ComparableShape: Shape {
     /// Compara áreas con otra forma
     fn is_larger_than<F: Shape>(&self, other: &F) -> bool {
-        self.area() > other.area()
+        todo!("Compara las dos áreas")
     }
 }
 
@@ -43,9 +43,7 @@ pub trait Transformable {
     
     /// Crea una copia escalada
     fn scaled(&self, factor: f64) -> Self where Self: Sized + Clone {
-        let mut copy = self.clone();
-        copy.scale(factor);
-        copy
+        todo!("Clona, escala la copia y devuélvela")
     }
 }
 

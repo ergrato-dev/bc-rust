@@ -21,15 +21,16 @@ Rust distingue entre dos tipos de errores:
 
 Cuando algo **no debería pasar nunca**:
 
-```rust
+```rust,should_panic
 fn main() {
     panic!("¡Algo salió terriblemente mal!");
 }
 ```
 
 Output:
-```
-thread 'main' panicked at 'Algo salió terriblemente mal!', src/main.rs:2:5
+```text
+thread 'main' panicked at src/main.rs:2:5:
+¡Algo salió terriblemente mal!
 ```
 
 ---
@@ -38,7 +39,7 @@ thread 'main' panicked at 'Algo salió terriblemente mal!', src/main.rs:2:5
 
 ### ✅ Apropiado:
 
-```rust
+```rust,ignore
 // 1. Bugs del programador
 fn get_item(items: &[i32], index: usize) -> i32 {
     items[index]  // Panic si index fuera de rango
@@ -93,7 +94,7 @@ fn main() {
 
 ## Comparación Visual
 
-```
+```text
 ┌─────────────────────────────────────────────┐
 │              ERRORES EN RUST                │
 ├─────────────────────┬───────────────────────┤
@@ -114,7 +115,7 @@ fn main() {
 
 ## Macros de Pánico
 
-```rust
+```rust,ignore
 // panic! - Mensaje personalizado
 panic!("Error crítico: {}", detalle);
 
@@ -150,8 +151,9 @@ RUST_BACKTRACE=1 cargo run
 ```
 
 Output con backtrace:
-```
-thread 'main' panicked at 'index out of bounds'
+```text
+thread 'main' panicked at src/main.rs:2:5:
+index out of bounds: the len is 3 but the index is 99
 stack backtrace:
    0: std::panicking::begin_panic
    1: mi_programa::get_item
@@ -207,16 +209,6 @@ fn main() {
 2. Array accedido con índice negativo
 3. Servidor no responde
 4. Se encontró un None donde siempre debería haber Some
-
-<details>
-<summary>Ver respuestas</summary>
-
-1. `Result` - Error esperado del usuario
-2. `panic!` - Bug del programador
-3. `Result` - Fallo de red recuperable
-4. `panic!` o `unreachable!` - Invariante roto
-
-</details>
 
 ---
 

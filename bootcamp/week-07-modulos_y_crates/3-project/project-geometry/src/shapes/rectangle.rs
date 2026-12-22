@@ -18,34 +18,27 @@ impl Rectangle {
 
     /// Creates a square (width = height)
     pub fn square(side: f64) -> Self {
-        Self {
-            width: side,
-            height: side,
-        }
+        todo!("width and height equal to side")
     }
 
     /// Checks if it's a square
     pub fn is_square(&self) -> bool {
-        (self.width - self.height).abs() < f64::EPSILON
+        todo!("Compare the sides with f64::EPSILON")
     }
 
     /// Returns the diagonal of the rectangle
     pub fn diagonal(&self) -> f64 {
-        (self.width.powi(2) + self.height.powi(2)).sqrt()
+        todo!("Pythagoras: use powi(2) and sqrt()")
     }
 }
 
 impl Shape for Rectangle {
     fn name(&self) -> &str {
-        if self.is_square() {
-            "Square"
-        } else {
-            "Rectangle"
-        }
+        todo!("\"Square\" or \"Rectangle\"")
     }
 
     fn is_valid(&self) -> bool {
-        self.width > 0.0 && self.height > 0.0 && self.width.is_finite() && self.height.is_finite()
+        todo!("Both sides positive and finite. See Circle::is_valid")
     }
 }
 

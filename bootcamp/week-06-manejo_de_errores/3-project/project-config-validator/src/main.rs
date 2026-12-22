@@ -104,24 +104,7 @@ pub enum ConfigError {
 
 impl fmt::Display for ConfigError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            ConfigError::IoError(msg) => write!(f, "I/O error: {}", msg),
-            ConfigError::InvalidFormat { line, content } => {
-                write!(f, "Line {}: invalid format '{}'", line, content)
-            }
-            ConfigError::MissingField(field) => {
-                write!(f, "Required field missing: '{}'", field)
-            }
-            ConfigError::EmptyValue(field) => {
-                write!(f, "Empty value for field '{}'", field)
-            }
-            ConfigError::WrongType { field, expected, found } => {
-                write!(f, "Field '{}': expected {}, found '{}'", field, expected, found)
-            }
-            ConfigError::OutOfRange { field, value, range } => {
-                write!(f, "Field '{}': value {} out of range ({})", field, value, range)
-            }
-        }
+        todo!("match self: one write!(f, ...) per variant, with the messages shown in the README")
     }
 }
 
@@ -192,39 +175,12 @@ impl Config {
 
     /// Parse file content to a HashMap
     fn parse_content(content: &str, errors: &mut Vec<ConfigError>) -> HashMap<String, String> {
-        let mut map = HashMap::new();
-
-        for (line_num, line) in content.lines().enumerate() {
-            let line = line.trim();
-            
-            // Ignore empty lines and comments
-            if line.is_empty() || line.starts_with('#') {
-                continue;
-            }
-
-            // Find the = separator
-            if let Some(pos) = line.find('=') {
-                let key = line[..pos].trim().to_string();
-                let value = line[pos + 1..].trim().to_string();
-                map.insert(key, value);
-            } else {
-                errors.push(ConfigError::InvalidFormat {
-                    line: line_num + 1,
-                    content: line.to_string(),
-                });
-            }
-        }
-
-        map
+        todo!("For each line: skip empty lines and '#' comments, split at '=', trim both parts; without '=' push InvalidFormat (lines start at 1)")
     }
 
     /// Validate that all required fields are present
     fn validate_required(values: &HashMap<String, String>, errors: &mut Vec<ConfigError>) {
-        for field in Self::REQUIRED_FIELDS {
-            if !values.contains_key(*field) {
-                errors.push(ConfigError::MissingField(field.to_string()));
-            }
-        }
+        todo!("Push MissingField for each REQUIRED_FIELDS entry that is not in the map")
     }
 
     /// Extract a required string field
@@ -233,14 +189,7 @@ impl Config {
         field: &str,
         errors: &mut Vec<ConfigError>,
     ) -> String {
-        match values.get(field) {
-            Some(v) if !v.is_empty() => v.clone(),
-            Some(_) => {
-                errors.push(ConfigError::EmptyValue(field.to_string()));
-                String::new()
-            }
-            None => String::new(), // Already reported in validate_required
-        }
+        todo!("Clone the value; if empty push EmptyValue; if missing return String::new() (already reported)")
     }
 
     /// Extract a string field with default value
@@ -249,10 +198,7 @@ impl Config {
         field: &str,
         default: &str,
     ) -> String {
-        values.get(field)
-            .filter(|v| !v.is_empty())
-            .cloned()
-            .unwrap_or_else(|| default.to_string())
+        todo!("The value if present and not empty; otherwise the default")
     }
 
     /// Extract a u16 field
@@ -261,20 +207,7 @@ impl Config {
         field: &str,
         errors: &mut Vec<ConfigError>,
     ) -> u16 {
-        match values.get(field) {
-            Some(v) => match v.parse::<u16>() {
-                Ok(n) => n,
-                Err(_) => {
-                    errors.push(ConfigError::WrongType {
-                        field: field.to_string(),
-                        expected: "integer 0-65535".to_string(),
-                        found: v.clone(),
-                    });
-                    0
-                }
-            }
-            None => 0, // Already reported
-        }
+        todo!("Parse as u16; on failure push WrongType and return 0; if missing return 0 (already reported)")
     }
 
     /// Extract u32 with range validation
@@ -286,39 +219,7 @@ impl Config {
         default: u32,
         errors: &mut Vec<ConfigError>,
     ) -> u32 {
-        match values.get(field) {
-            Some(v) => {
-                // First try as i64 to detect negatives
-                match v.parse::<i64>() {
-                    Ok(n) if n < 0 => {
-                        errors.push(ConfigError::OutOfRange {
-                            field: field.to_string(),
-                            value: v.clone(),
-                            range: format!("{}-{}", min, max),
-                        });
-                        default
-                    }
-                    Ok(n) if (n as u32) < min || (n as u32) > max => {
-                        errors.push(ConfigError::OutOfRange {
-                            field: field.to_string(),
-                            value: v.clone(),
-                            range: format!("{}-{}", min, max),
-                        });
-                        default
-                    }
-                    Ok(n) => n as u32,
-                    Err(_) => {
-                        errors.push(ConfigError::WrongType {
-                            field: field.to_string(),
-                            expected: "integer".to_string(),
-                            found: v.clone(),
-                        });
-                        default
-                    }
-                }
-            }
-            None => default,
-        }
+        todo!("Parse as i64 to detect negatives and big numbers; push OutOfRange or WrongType and return the default. Compare before converting to u32")
     }
 
     /// Extract u64 with default
@@ -327,9 +228,7 @@ impl Config {
         field: &str,
         default: u64,
     ) -> u64 {
-        values.get(field)
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(default)
+        todo!("Parse; if missing or invalid return the default")
     }
 
     /// Extract bool with default
@@ -338,9 +237,7 @@ impl Config {
         field: &str,
         default: bool,
     ) -> bool {
-        values.get(field)
-            .map(|v| matches!(v.to_lowercase().as_str(), "true" | "1" | "yes" | "on"))
-            .unwrap_or(default)
+        todo!("\"true\", \"1\", \"yes\" and \"on\" (any case) are true; if missing return the default")
     }
 }
 
@@ -448,6 +345,16 @@ debug = true
         let errors = result.unwrap_err();
         assert!(errors.iter().any(|e| matches!(e, ConfigError::OutOfRange { .. })));
         fs::remove_file("test_range.config").unwrap();
+    }
+
+    #[test]
+    fn test_out_of_range_does_not_wrap() {
+        // 4294967396 = u32::MAX + 101: "as u32" would turn it into 100
+        fs::write("test_wrap.config", "name = App\nport = 8080\nmax_connections = 4294967396\n").unwrap();
+        let result = Config::load("test_wrap.config");
+        fs::remove_file("test_wrap.config").unwrap();
+        let errors = result.unwrap_err();
+        assert!(errors.iter().any(|e| matches!(e, ConfigError::OutOfRange { .. })));
     }
 
     #[test]

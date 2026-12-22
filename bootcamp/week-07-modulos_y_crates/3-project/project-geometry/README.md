@@ -26,6 +26,12 @@ project-geometry/
     └── integration_test.rs
 ```
 
+## 🚦 Cómo Empezar
+
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+`Circle` ya está resuelto como ejemplo; `Rectangle` y `Triangle` siguen el mismo patrón.
+
 ## 📋 Requisitos
 
 ### 1. Módulo `shapes`
@@ -146,7 +152,7 @@ fn test_full_library() {
 |----------|--------|
 | Estructura de archivos correcta | 25% |
 | Visibilidad apropiada | 20% |
-| Trait Forma implementado | 20% |
+| Trait `Shape` implementado | 20% |
 | Cálculos correctos | 20% |
 | Tests completos | 15% |
 
