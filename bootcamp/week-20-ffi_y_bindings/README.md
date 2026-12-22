@@ -77,13 +77,14 @@ cargo test -p project-ffi-library
 
 # Práctica PyO3 (requiere Python + maturin)
 cd 2-practice/practice-03-pyo3-basic
+uv venv && source .venv/bin/activate
 maturin develop --uv
-python3 -c "import practice_03_pyo3_basic as m; print(m.suma(3, 4))"
+python3 -c "import practice_03_pyo3_basic as m; print(m.sum(3, 4))"
 
 # Práctica napi-rs (requiere Node.js)
 cd 2-practice/practice-04-napi-basic
-napi build --platform
-node -e "const m = require('./index.node'); console.log(m.suma(3, 4))"
+pnpm --package=@napi-rs/cli@3.11.1 dlx napi build --platform
+node -e "const m = require('./index.js'); console.log(m.sum(3, 4))"
 ```
 
 ---
