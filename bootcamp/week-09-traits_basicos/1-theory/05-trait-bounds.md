@@ -360,4 +360,4 @@ impl<T> Caja<T> {  // Sin Clone bound
 
 | ⬅️ Anterior | 🏠 Índice | ➡️ Siguiente |
 |:------------|:--------:|-------------:|
-| [Traits Estándar](04-traits-estandar.md) | [Semana 09](../README.md) | [Práctica 01](../2-practica/practice-01-define-traits/README.md) |
+| [Traits Estándar](04-traits-estandar.md) | [Semana 09](../README.md) | [Práctica 01](../2-practice/practice-01-define-traits/README.md) |

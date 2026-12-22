@@ -6,7 +6,7 @@
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-> 🎓 Bootcamp intensivo de **25 semanas (100 horas)** para dominar Rust desde cero hasta el nivel de **Rust Library/Systems Author**.  
+> 🎓 Bootcamp intensivo de **25 semanas (100 horas de clase)** para dominar Rust desde cero hasta el nivel de **Rust Library/Systems Author**.  
 > 🐳 Entorno containerizado con Docker para desarrollo consistente.
 
 <p align="center">
@@ -27,51 +27,60 @@ Este bootcamp está diseñado para llevar a los estudiantes desde los fundamento
 - 🔒 **Seguridad** - Prevención de errores de memoria en tiempo de compilación
 - 🧵 **Concurrencia** - Fearless concurrency sin data races
 - 🛠️ **Herramientas** - Cargo, rustfmt, clippy, excelente documentación
-- 💼 **Demanda** - Lenguaje más amado por 8 años consecutivos (Stack Overflow)
+- 💼 **Demanda** - Lenguaje más admirado (72 %) en la [encuesta de Stack Overflow de 2025](https://survey.stackoverflow.co/2025/technology/)
 
 ---
 
 ## 🗓️ Estructura del Bootcamp
 
-| Semana | Tema Principal                             | Nivel | Duración |
-| ------ | ------------------------------------------ | ----- | -------- |
-| **1**  | [Setup y Hello World](bootcamp/week-01-introduccion_y_setup)    | 🟢    | 4 horas  |
-| **2**  | [Variables y Tipos](bootcamp/week-02-variables_y_tipos_de_datos)      | 🟢    | 4 horas  |
-| **3**  | [Ownership y Borrowing](bootcamp/week-03-ownership_y_borrowing)       | 🟢    | 4 horas  |
-| **4**  | [Structs y Métodos](bootcamp/week-04-structs_y_metodos)  | 🟡    | 4 horas  |
-| **5**  | [Enums y Pattern Matching](bootcamp/week-05-enums_y_pattern_matching) | 🟡  | 4 horas  |
-| **6**  | [Error Handling](bootcamp/week-06-manejo_de_errores)         | 🟡    | 4 horas  |
-| **7**  | [Módulos y Crates](bootcamp/week-07-modulos_y_crates)       | 🟢    | 4 horas  |
-| **8**  | [Colecciones](bootcamp/week-08-colecciones)            | 🟡    | 4 horas  |
-| **9**  | [Traits Básicos](bootcamp/week-09-traits_basicos)         | 🟡    | 4 horas  |
-| **10** | [Generics](bootcamp/week-10-generics)               | 🟡    | 4 horas  |
-| **11** | [Lifetimes](bootcamp/week-11-lifetimes)              | 🔴    | 4 horas  |
-| **12** | [Closures e Iteradores](bootcamp/week-12-closures_e_iteradores)  | 🟡    | 4 horas  |
-| **13** | [Smart Pointers](bootcamp/week-13-smart_pointers)         | 🔴    | 4 horas  |
-| **14** | [Concurrencia](bootcamp/week-14-concurrencia)           | 🔴    | 4 horas  |
-| **15** | [Async/Await](bootcamp/week-15-async_await)            | 🔴    | 4 horas  |
-| **16** | [Testing y Documentación](bootcamp/week-16-testing_y_documentacion) | 🟡   | 4 horas  |
-| **17** | [API REST con Axum](bootcamp/week-17-api_rest_con_axum)      | 🔴    | 4 horas  |
-| **18** | [Macros: declarativas y proc](bootcamp/week-18-macros)              | 🔴    | 4 horas  |
-| **19** | [`unsafe` Rust y raw pointers](bootcamp/week-19-unsafe_rust)            | 🔴    | 4 horas  |
-| **20** | [FFI y Language Bindings](bootcamp/week-20-ffi_y_bindings)                  | 🔴    | 4 horas  |
-| **21** | [API Design + `crates.io`](bootcamp/week-21-api_design_y_crates)                 | 🔴    | 4 horas  |
-| **22** | [WebAssembly](bootcamp/week-22-webassembly)                              | 🔴    | 4 horas  |
-| **23** | [Benchmarking y Profiling](bootcamp/week-23-benchmarking_y_profiling)                 | 🔴    | 4 horas  |
-| **24** | [`no_std` e Intro a Embedded](bootcamp/week-24-no_std_y_embedded)              | 🔴    | 4 horas  |
-| **25** | [Capstone — Rewrite It In Rust (RIIR)](bootcamp/week-25-capstone_riir)     | 🔴    | 4 horas  |
+Cada semana tiene **4 horas de clase**. El trabajo autónomo es aparte y orientativo.
 
-**Total**: 100 horas de formación intensiva
+| Ruta | Semanas | Horas de clase | Trabajo autónomo |
+| --- | --- | --- | --- |
+| **Base** | 1-17 | 68 h | unas 4 h por semana |
+| **Especialización** | 18-25 | 32 h | unas 8 h por semana |
 
-**Leyenda**: 🟢 Básico | 🟡 Intermedio | 🔴 Avanzado
+### Ruta base (semanas 1-17)
 
-> **Fases del bootcamp**  
-> Fase 1-2 (sem. 1-8): Fundamentos y Control de Flujo  
-> Fase 3-4 (sem. 9-14): Abstracción y Patrones Avanzados  
-> Fase 5 (sem. 15-17): Integración y Producción  
-> Fase 6 (sem. 18-21): Diseño de Librerías  
-> Fase 7 (sem. 22-24): Sistemas y Performance  
-> Capstone (sem. 25): Proyecto RIIR Real
+De cero a una API REST con PostgreSQL. Se puede cursar sola.
+
+| Semana | Tema | Nivel | Estado |
+| --- | --- | --- | --- |
+| [1](bootcamp/week-01-introduccion_y_setup/README.md) | [Setup y Hello World](bootcamp/week-01-introduccion_y_setup/README.md) | 🟢 | ✅ |
+| [2](bootcamp/week-02-variables_y_tipos_de_datos/README.md) | [Variables y Tipos](bootcamp/week-02-variables_y_tipos_de_datos/README.md) | 🟢 | ✅ |
+| [3](bootcamp/week-03-ownership_y_borrowing/README.md) | [Ownership y Borrowing](bootcamp/week-03-ownership_y_borrowing/README.md) | 🟢 | ✅ |
+| [4](bootcamp/week-04-structs_y_metodos/README.md) | [Structs y Métodos](bootcamp/week-04-structs_y_metodos/README.md) | 🟡 | ✅ |
+| [5](bootcamp/week-05-enums_y_pattern_matching/README.md) | [Enums y Pattern Matching](bootcamp/week-05-enums_y_pattern_matching/README.md) | 🟡 | ✅ |
+| [6](bootcamp/week-06-manejo_de_errores/README.md) | [Error Handling](bootcamp/week-06-manejo_de_errores/README.md) | 🟡 | ✅ |
+| [7](bootcamp/week-07-modulos_y_crates/README.md) | [Módulos y Crates](bootcamp/week-07-modulos_y_crates/README.md) | 🟢 | ✅ |
+| [8](bootcamp/week-08-colecciones/README.md) | [Colecciones](bootcamp/week-08-colecciones/README.md) | 🟡 | ✅ |
+| [9](bootcamp/week-09-traits_basicos/README.md) | [Traits Básicos](bootcamp/week-09-traits_basicos/README.md) | 🟡 | ✅ |
+| [10](bootcamp/week-10-generics/README.md) | [Generics](bootcamp/week-10-generics/README.md) | 🟡 | ✅ |
+| [11](bootcamp/week-11-lifetimes/README.md) | [Lifetimes](bootcamp/week-11-lifetimes/README.md) | 🔴 | ✅ |
+| [12](bootcamp/week-12-closures_e_iteradores/README.md) | [Closures e Iteradores](bootcamp/week-12-closures_e_iteradores/README.md) | 🟡 | ✅ |
+| [13](bootcamp/week-13-smart_pointers/README.md) | [Smart Pointers](bootcamp/week-13-smart_pointers/README.md) | 🔴 | ✅ |
+| [14](bootcamp/week-14-concurrencia/README.md) | [Concurrencia](bootcamp/week-14-concurrencia/README.md) | 🔴 | ✅ |
+| [15](bootcamp/week-15-async_await/README.md) | [Async/Await](bootcamp/week-15-async_await/README.md) | 🔴 | ✅ |
+| [16](bootcamp/week-16-testing_y_documentacion/README.md) | [Testing y Documentación](bootcamp/week-16-testing_y_documentacion/README.md) | 🟡 | ✅ |
+| [17](bootcamp/week-17-api_rest_con_axum/README.md) | [API REST con Axum](bootcamp/week-17-api_rest_con_axum/README.md) | 🔴 | ✅ |
+
+### Especialización (semanas 18-25)
+
+Autoría de librerías y sistemas: macros, `unsafe`, FFI, WebAssembly y `no_std`. Requiere la ruta base.
+Las semanas son más densas: reserva más trabajo autónomo.
+
+| Semana | Tema | Nivel | Estado |
+| --- | --- | --- | --- |
+| [18](bootcamp/week-18-macros/README.md) | [Macros: declarativas y proc](bootcamp/week-18-macros/README.md) | 🔴 | ✅ |
+| [19](bootcamp/week-19-unsafe_rust/README.md) | [`unsafe` Rust y raw pointers](bootcamp/week-19-unsafe_rust/README.md) | 🔴 | ✅ |
+| [20](bootcamp/week-20-ffi_y_bindings/README.md) | [FFI y Language Bindings](bootcamp/week-20-ffi_y_bindings/README.md) | 🔴 | ✅ |
+| [21](bootcamp/week-21-api_design_y_crates/README.md) | [API Design + `crates.io`](bootcamp/week-21-api_design_y_crates/README.md) | 🔴 | ✅ |
+| [22](bootcamp/week-22-webassembly/README.md) | [WebAssembly](bootcamp/week-22-webassembly/README.md) | 🔴 | ✅ |
+| [23](bootcamp/week-23-benchmarking_y_profiling/README.md) | [Benchmarking y Profiling](bootcamp/week-23-benchmarking_y_profiling/README.md) | 🔴 | ✅ |
+| [24](bootcamp/week-24-no_std_y_embedded/README.md) | [`no_std` e Intro a Embedded](bootcamp/week-24-no_std_y_embedded/README.md) | 🔴 | ✅ |
+| [25](bootcamp/week-25-capstone_riir/README.md) | [Capstone — Rewrite It In Rust (RIIR)](bootcamp/week-25-capstone_riir/README.md) | 🔴 | ✅ |
+
+**Leyenda**: 🟢 Básico | 🟡 Intermedio | 🔴 Avanzado | ✅ Publicada
 
 ---
 
@@ -112,19 +121,8 @@ docker compose run --rm rust-dev
 
 # Dentro del contenedor
 cargo --version
-rustc --version
-```
 
-### Opción 3: Docker directo
-
-```bash
-# Construir imagen
-docker compose build rust-dev
-
-# Ejecutar contenedor
-docker compose run --rm rust-dev
-
-# Ejecutar un ejercicio específico
+# O ejecutar un ejercicio directamente
 docker compose run --rm rust-dev cargo run -p practice-01-hello-axum
 ```
 
@@ -135,79 +133,59 @@ docker compose run --rm rust-dev cargo run -p practice-01-hello-axum
 ```
 bc-rust/
 ├── .devcontainer/           # Configuración Dev Container
-├── .github/
-│   └── copilot-instructions.md
+├── .github/                 # CI, plantillas e instrucciones
 ├── assets/                  # Recursos visuales
-├── scripts/                 # Scripts de utilidad
 ├── bootcamp/
 │   ├── week-01-introduccion_y_setup/
-│   ├── week-02-variables_y_tipos_de_datos/
-│   ├── ...                  # Semanas 03-17: Fundamentos → API REST
-│   ├── week-18-macros/
-│   ├── week-19-unsafe_rust/
-│   ├── week-20-ffi_y_bindings/
-│   ├── week-21-api_design_y_crates/
-│   ├── week-22-webassembly/
-│   ├── week-23-benchmarking_y_profiling/
-│   ├── week-24-no_std_y_embedded/
+│   ├── ...
 │   └── week-25-capstone_riir/
-├── Cargo.toml               # Workspace configuration
-├── docker-compose.yml
+├── scripts/
+│   ├── check.sh             # Verificación completa (CI)
+│   └── check-links.py       # Enlaces internos
+├── Cargo.toml               # Workspace y versiones de dependencias
+├── docker-compose.yml       # Rust y PostgreSQL
 ├── Dockerfile
-└── README.md
+└── rust-toolchain.toml      # Versión de Rust
 ```
 
 Cada semana contiene:
 
 ```
-week-XX-tema_principal/
+week-NN-slug/
 ├── README.md                # Guía principal
 ├── RUBRICA_EVALUACION.md    # Criterios de evaluación
 ├── 0-assets/                # Diagramas SVG (dark mode)
-├── 1-theory/                # Material teórico (~180-250 líneas)
-├── 2-practice/              # Ejercicios
-│   ├── practice-01-xxx/
-│   │   ├── Cargo.toml
-│   │   ├── src/main.rs
-│   │   └── README.md
-│   └── project-xxx/         # Proyecto integrador
-├── 4-resources/             # Links y referencias externas
-└── 5-glossary/              # Glosario de términos clave
+├── 1-theory/                # Material teórico
+├── 2-practice/              # Ejercicios guiados
+│   └── practice-01-xxx/
+│       ├── Cargo.toml
+│       ├── README.md
+│       └── src/
+├── 3-project/               # Proyecto semanal (*)
+├── 4-resources/             # Enlaces y referencias
+└── 5-glossary/              # Glosario (*)
 ```
+
+(*) Desde la semana 14 el proyecto está en `2-practice/project-xxx/`. En las semanas 13 a 17 el glosario
+está en `4-resources/GLOSARIO.md`.
 
 ---
 
-## � Estadísticas del Proyecto
+## 📈 El Proyecto en Cifras
 
-<table>
-<tr>
-<td align="center"><b>✅ Compila</b></td>
-<td align="center"><b>📝 Tests</b></td>
-<td align="center"><b>📁 Ejercicios</b></td>
-<td align="center"><b>🎯 Proyectos</b></td>
-</tr>
-<tr>
-<td align="center"><code>cargo check</code><br/>✔️ Pasa</td>
-<td align="center"><b>866+</b><br/>tests unitarios</td>
-<td align="center"><b>100+</b><br/>prácticas</td>
-<td align="center"><b>25</b><br/>proyectos semanales</td>
-</tr>
-</table>
+- **97 prácticas** y **25 proyectos**, uno por semana. El de la semana 25 se elige entre 4 opciones.
+- **Unos 1.000 tests**. Los de los ejercicios fallan hasta que los resuelves: ese es su propósito.
+- **126 diagramas** SVG.
 
 ```bash
-# Verificar compilación
-docker compose run --rm rust-dev cargo check --workspace
-
-# Ejecutar tests
-docker compose run --rm rust-dev cargo test --workspace
-
-# Linting
-docker compose run --rm rust-dev cargo clippy --workspace
+# Verificación completa, la misma del CI: compilación, tests y enlaces.
+# Informa aparte de los ejercicios pendientes de resolver.
+docker compose run --rm rust-check
 ```
 
 ---
 
-## �🛠️ Comandos Útiles
+## 🛠️ Comandos Útiles
 
 ### Docker
 
@@ -289,8 +267,8 @@ Cada sesión de 4 horas sigue esta estructura:
 
 - [PyO3 User Guide](https://pyo3.rs/) - Bindings Python (sem. 20)
 - [napi-rs](https://napi.rs/) - Bindings Node.js (sem. 20)
-- [wasm-bindgen Guide](https://rustwasm.github.io/docs/wasm-bindgen/) - WASM (sem. 22)
-- [Criterion.rs](https://bheisler.github.io/criterion.rs/book/) - Benchmarking (sem. 23)
+- [wasm-bindgen Guide](https://wasm-bindgen.github.io/wasm-bindgen/) - WASM (sem. 22)
+- [Criterion.rs](https://criterion-rs.github.io/book/) - Benchmarking (sem. 23)
 
 ### Práctica
 
@@ -308,7 +286,7 @@ Cada sesión de 4 horas sigue esta estructura:
 
 ## 🤝 Contribuir
 
-¡Las contribuciones son bienvenidas! Este es un proyecto **open source** y valoramos tu participación.
+Este es un proyecto **open source**. Las sugerencias y los errores se reciben por **Issues**: el repositorio cierra automáticamente los pull requests externos.
 
 ### Formas de Contribuir
 
@@ -322,8 +300,7 @@ Cada sesión de 4 horas sigue esta estructura:
 
 1. Lee nuestra [Guía de Contribución](CONTRIBUTING.md)
 2. Revisa el [Código de Conducta](CODE_OF_CONDUCT.md)
-3. Busca issues con etiqueta `good first issue`
-4. ¡Haz tu primer PR!
+3. Abre un [Issue](https://github.com/ergrato-dev/bc-rust/issues) con tu propuesta o el error
 
 ---
 
@@ -365,7 +342,7 @@ Si este bootcamp te es útil:
 
 ---
 
-**Última actualización**: Mayo 2026  
-**Versión**: 2.0  
+**Última actualización**: Diciembre 2026  
+**Versión**: 2.1  
 **Autor**: [ergrato-dev](https://github.com/ergrato-dev)  
 **Licencia**: MIT

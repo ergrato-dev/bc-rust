@@ -31,7 +31,7 @@ docker compose run --rm rust-dev
 
 ```bash
 # Navegar al directorio de prácticas
-cd bootcamp/semana-01/2-practica
+cd bootcamp/week-01-introduccion_y_setup/2-practice
 
 # Crear nuevo proyecto
 cargo new mi-primer-proyecto

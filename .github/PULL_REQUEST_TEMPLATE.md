@@ -43,7 +43,7 @@ Breve descripción de los cambios realizados.
 
 ## ✅ Checklist
 
-- [ ] He leído la [guía de contribución](CONTRIBUTING.md)
+- [ ] He leído la [guía de contribución](../CONTRIBUTING.md)
 - [ ] Mi código sigue las convenciones del proyecto
 - [ ] He probado los cambios localmente
 - [ ] He actualizado la documentación (si aplica)

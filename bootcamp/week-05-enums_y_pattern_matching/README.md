@@ -20,36 +20,36 @@ Al finalizar esta semana, serás capaz de:
 
 | Archivo | Tema | Duración |
 |---------|------|----------|
-| [01-definicion-enums.md](1-teoria/01-definicion-enums.md) | Definición y variantes de enums | 20 min |
-| [02-enums-con-datos.md](1-teoria/02-enums-con-datos.md) | Enums con datos asociados | 25 min |
-| [03-pattern-matching.md](1-teoria/03-pattern-matching.md) | match y exhaustividad | 30 min |
-| [04-if-let-while-let.md](1-teoria/04-if-let-while-let.md) | Atajos para pattern matching | 20 min |
-| [05-option-result.md](1-teoria/05-option-result.md) | Option y Result en la stdlib | 25 min |
+| [01-definicion-enums.md](1-theory/01-definicion-enums.md) | Definición y variantes de enums | 20 min |
+| [02-enums-con-datos.md](1-theory/02-enums-con-datos.md) | Enums con datos asociados | 25 min |
+| [03-pattern-matching.md](1-theory/03-pattern-matching.md) | match y exhaustividad | 30 min |
+| [04-if-let-while-let.md](1-theory/04-if-let-while-let.md) | Atajos para pattern matching | 20 min |
+| [05-option-result.md](1-theory/05-option-result.md) | Option y Result en la stdlib | 25 min |
 
 ### 2. Práctica
 
 | Ejercicio | Descripción | Dificultad |
 |-----------|-------------|------------|
-| [Práctica 01](2-practica/practice-01-basic-enums/) | Enums simples y con datos | ⭐ |
-| [Práctica 02](2-practica/practice-02-pattern-matching/) | Pattern matching exhaustivo | ⭐⭐ |
-| [Práctica 03](2-practica/practice-03-option/) | Trabajar con Option | ⭐⭐ |
-| [Práctica 04](2-practica/practice-04-advanced-patterns/) | Guards, bindings, destructuring | ⭐⭐⭐ |
+| [Práctica 01](2-practice/practice-01-basic-enums/) | Enums simples y con datos | ⭐ |
+| [Práctica 02](2-practice/practice-02-pattern-matching/) | Pattern matching exhaustivo | ⭐⭐ |
+| [Práctica 03](2-practice/practice-03-option/) | Trabajar con Option | ⭐⭐ |
+| [Práctica 04](2-practice/practice-04-advanced-patterns/) | Guards, bindings, destructuring | ⭐⭐⭐ |
 
 ### 3. Proyecto Semanal
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [Máquina de Estados](3-proyecto/project-state-machine/) | Sistema de pedidos con estados tipados |
+| [Máquina de Estados](3-project/project-state-machine/) | Sistema de pedidos con estados tipados |
 
 ### 4. Recursos
 
-- [📖 eBooks Gratuitos](4-recursos/ebook-free/README.md)
-- [🎬 Videografía](4-recursos/videografia/README.md)
-- [🌐 Webgrafía](4-recursos/webgrafia/README.md)
+- [📖 eBooks Gratuitos](4-resources/ebook-free/README.md)
+- [🎬 Videografía](4-resources/videografia/README.md)
+- [🌐 Webgrafía](4-resources/webgrafia/README.md)
 
 ### 5. Glosario
 
-- [📖 Términos de Enums](5-glosario/README.md)
+- [📖 Términos de Enums](5-glossary/README.md)
 
 ---
 
@@ -124,4 +124,4 @@ match direccion {
 
 | ← Anterior | Inicio | Siguiente → |
 |------------|--------|-------------|
-| [Semana 04: Structs](../week-04-structs_y_metodos/README.md) | [Bootcamp](../README.md) | [Semana 06: Error Handling](../semana-06/README.md) |
+| [Semana 04: Structs](../week-04-structs_y_metodos/README.md) | [Bootcamp](../../README.md) | [Semana 06: Error Handling](../week-06-manejo_de_errores/README.md) |

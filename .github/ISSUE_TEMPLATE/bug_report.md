@@ -12,8 +12,8 @@ Una descripción clara y concisa del bug.
 
 ## 📍 Ubicación
 
-- **Semana**: (ej. semana-02)
-- **Archivo**: (ej. 1-teoria/01-ownership.md)
+- **Semana**: (ej. week-03)
+- **Archivo**: (ej. 1-theory/01-sistema-ownership.md)
 - **Línea** (si aplica): 
 
 ## 🔄 Pasos para Reproducir

@@ -31,24 +31,26 @@ Al finalizar esta semana, el estudiante será capaz de:
 
 | Archivo | Tema | Duración |
 |---------|------|----------|
-| [01-que-es-rust.md](1-teoria/01-que-es-rust.md) | ¿Qué es Rust? Historia y filosofía | 25 min |
-| [02-porque-rust.md](1-teoria/02-porque-rust.md) | ¿Por qué aprender Rust? | 20 min |
-| [03-setup-entorno.md](1-teoria/03-setup-entorno.md) | Configuración del entorno con Docker | 25 min |
-| [04-cargo-basics.md](1-teoria/04-cargo-basics.md) | Introducción a Cargo | 20 min |
+| [01-que-es-rust.md](1-theory/01-que-es-rust.md) | ¿Qué es Rust? Historia y filosofía | 25 min |
+| [02-porque-rust.md](1-theory/02-porque-rust.md) | ¿Por qué aprender Rust? | 20 min |
+| [03-setup-entorno.md](1-theory/03-setup-entorno.md) | Configuración del entorno con Docker | 25 min |
+| [04-cargo-basics.md](1-theory/04-cargo-basics.md) | Introducción a Cargo | 20 min |
 
 ### 2️⃣ Práctica (2 horas)
 
 | Ejercicio | Descripción | Dificultad |
 |-----------|-------------|------------|
-| [ejercicio-01](2-practica/exercise-01-hello-world/) | Hello, World! | ⭐ |
-| [ejercicio-02](2-practica/ejercicio-02-hello-cargo/) | Proyecto con Cargo | ⭐ |
-| [ejercicio-03](2-practica/ejercicio-03-variables-intro/) | Primeras variables | ⭐⭐ |
+| [practice-01](2-practice/practice-01-setup-docker/) | Setup del entorno Docker | ⭐ |
+| [practice-02](2-practice/practice-02-cargo-basics/) | Proyecto con Cargo | ⭐ |
+| [practice-03](2-practice/practice-03-custom-hello/) | Hello personalizado con `println!` | ⭐ |
+| [practice-04](2-practice/practice-04-exploration/) | Explorar errores del compilador | ⭐⭐ |
+| [exercise-01](2-practice/exercise-01-hello-world/) | Hello, World! | ⭐ |
 
 ### 3️⃣ Proyecto Semanal (30 min)
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [Tarjeta de Presentación](3-proyecto/) | CLI que muestra información personal formateada |
+| [Tarjeta de Presentación](3-project/) | CLI que muestra información personal formateada |
 
 ---
 
@@ -62,7 +64,7 @@ Al finalizar esta semana, el estudiante será capaz de:
 | 1:00 - 1:30 | Setup del entorno con Docker | 💻 Demo |
 | 1:30 - 2:00 | Cargo: crear y ejecutar proyectos | 💻 Demo |
 | 2:00 - 2:15 | **Descanso** | ☕ |
-| 2:15 - 3:00 | Ejercicios 1, 2 y 3 | 🛠️ Práctica |
+| 2:15 - 3:00 | Prácticas 1 a 4 | 🛠️ Práctica |
 | 3:00 - 3:45 | Proyecto: Tarjeta de Presentación | 🎯 Proyecto |
 | 3:45 - 4:00 | Revisión y cierre | 📝 Evaluación |
 
@@ -82,8 +84,8 @@ Ver [rúbrica de evaluación](RUBRICA_EVALUACION.md) para criterios detallados.
 
 ## 🔗 Recursos
 
-- [Glosario de la semana](5-glosario/README.md)
-- [Referencias y enlaces](4-recursos/README.md)
+- [Glosario de la semana](5-glossary/README.md)
+- [Referencias y enlaces](4-resources/README.md)
 
 ---
 
@@ -108,9 +110,9 @@ Ver [rúbrica de evaluación](RUBRICA_EVALUACION.md) para criterios detallados.
 
 ## ➡️ Siguiente Semana
 
-**[Semana 02: Variables, Tipos y Mutabilidad](../semana-02/)** - Exploraremos el sistema de tipos de Rust y el concepto de mutabilidad.
+**[Semana 02: Variables, Tipos y Mutabilidad](../week-02-variables_y_tipos_de_datos/)** - Exploraremos el sistema de tipos de Rust y el concepto de mutabilidad.
 
 ---
 
-**Última actualización**: Diciembre 2025  
-**Bootcamp**: Rust Zero to Hero - Semana 01/17
+**Última actualización**: Diciembre 2026  
+**Bootcamp**: Rust Zero to Hero - Semana 01/25

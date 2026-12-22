@@ -6,11 +6,14 @@ Tokenizador de expresiones matemáticas implementado en Rust y expuesto a Python
 ## 🛠️ Build y uso
 
 ```bash
-# Requiere maturin
-pip install maturin
+# Requiere maturin (ya viene en el contenedor)
+uv tool install maturin==1.15.0
+
+# Crear y activar un entorno virtual en el proyecto
+uv venv && source .venv/bin/activate
 
 # Build en modo desarrollo
-maturin develop
+maturin develop --uv
 
 # Probar desde Python
 python3 -c "

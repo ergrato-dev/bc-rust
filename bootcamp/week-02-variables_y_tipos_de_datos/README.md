@@ -26,40 +26,40 @@ Al finalizar esta semana, serás capaz de:
 
 ## 📖 Contenido
 
-### 1. Teoría (1-teoria/)
+### 1. Teoría (1-theory/)
 
 | # | Archivo | Tema | Duración |
 |---|---------|------|----------|
-| 01 | [Variables Inmutables](./1-teoria/01-variables-inmutables.md) | `let`, inmutabilidad por defecto | 20 min |
-| 02 | [Variables Mutables](./1-teoria/02-variables-mutables.md) | `let mut`, cuándo usar mutabilidad | 20 min |
-| 03 | [Tipos Primitivos](./1-teoria/03-tipos-primitivos.md) | Enteros, flotantes, bool, char | 30 min |
-| 04 | [Shadowing](./1-teoria/04-shadowing.md) | Re-declaración de variables | 20 min |
-| 05 | [Constantes](./1-teoria/05-constantes.md) | `const`, `static`, diferencias | 20 min |
+| 01 | [Variables Inmutables](./1-theory/01-variables-inmutables.md) | `let`, inmutabilidad por defecto | 20 min |
+| 02 | [Variables Mutables](./1-theory/02-variables-mutables.md) | `let mut`, cuándo usar mutabilidad | 20 min |
+| 03 | [Tipos Primitivos](./1-theory/03-tipos-primitivos.md) | Enteros, flotantes, bool, char | 30 min |
+| 04 | [Shadowing](./1-theory/04-shadowing.md) | Re-declaración de variables | 20 min |
+| 05 | [Constantes](./1-theory/05-constantes.md) | `const`, `static`, diferencias | 20 min |
 
-### 2. Prácticas Guiadas (2-practica/)
+### 2. Prácticas Guiadas (2-practice/)
 
 | # | Práctica | Duración | Descripción |
 |---|----------|----------|-------------|
-| 01 | [Declaración de Variables](./2-practica/practice-01-variable-declaration/) | 25 min | Inmutables, mutables, inferencia |
-| 02 | [Tipos Numéricos](./2-practica/practice-02-numeric-types/) | 30 min | Enteros, flotantes, operaciones |
-| 03 | [Tipos Texto](./2-practica/practice-03-text-types/) | 25 min | char, String, &str |
-| 04 | [Shadowing Avanzado](./2-practica/practice-04-shadowing-constants/) | 30 min | Casos de uso y patrones |
+| 01 | [Declaración de Variables](./2-practice/practice-01-variable-declaration/) | 25 min | Inmutables, mutables, inferencia |
+| 02 | [Tipos Numéricos](./2-practice/practice-02-numeric-types/) | 30 min | Enteros, flotantes, operaciones |
+| 03 | [Tipos Texto](./2-practice/practice-03-text-types/) | 25 min | char, String, &str |
+| 04 | [Shadowing Avanzado](./2-practice/practice-04-shadowing-constants/) | 30 min | Casos de uso y patrones |
 
-### 3. Proyecto Semanal (3-proyecto/)
+### 3. Proyecto Semanal (3-project/)
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [Calculadora de Tipos](./3-proyecto/project-type-calculator/) | Calculadora que demuestra conversiones y operaciones entre tipos |
+| [Calculadora de Tipos](./3-project/project-type-calculator/) | Calculadora que demuestra conversiones y operaciones entre tipos |
 
-### 4. Recursos (4-recursos/)
+### 4. Recursos (4-resources/)
 
-- [Ebooks Gratuitos](./4-recursos/ebook-free/)
-- [Videografía](./4-recursos/videografia/)
-- [Webgrafía](./4-recursos/webgrafia/)
+- [Ebooks Gratuitos](./4-resources/ebook-free/)
+- [Videografía](./4-resources/videografia/)
+- [Webgrafía](./4-resources/webgrafia/)
 
-### 5. Glosario (5-glosario/)
+### 5. Glosario (5-glossary/)
 
-- [Términos de la Semana](./5-glosario/)
+- [Términos de la Semana](./5-glossary/)
 
 ---
 
@@ -138,10 +138,10 @@ let letra: char = 'R';     // Carácter Unicode
 docker compose run --rm rust-dev
 
 # 2. Navegar a la semana
-cd bootcamp/semana-02
+cd bootcamp/week-02-variables_y_tipos_de_datos
 
 # 3. Comenzar con la teoría
-cat 1-teoria/01-variables-inmutables.md
+cat 1-theory/01-variables-inmutables.md
 ```
 
 ---

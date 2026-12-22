@@ -2,14 +2,14 @@
 
 ## 📖 Lectura Obligatoria
 
-- [wasm-bindgen Guide](https://rustwasm.github.io/docs/wasm-bindgen/)
-- [wasm-pack Book](https://rustwasm.github.io/docs/wasm-pack/)
+- [wasm-bindgen Guide](https://wasm-bindgen.github.io/wasm-bindgen/)
+- [wasm-pack Book](https://wasm-bindgen.github.io/wasm-pack/)
 - [Rust and WebAssembly Book](https://rustwasm.github.io/docs/book/)
 - [Wasmtime Docs](https://docs.wasmtime.dev/)
 
 ## 📚 Artículos
 
-- [wasm-bindgen: types reference](https://rustwasm.github.io/docs/wasm-bindgen/reference/types.html)
+- [wasm-bindgen: types reference](https://wasm-bindgen.github.io/wasm-bindgen/reference/types.html)
 - [WebAssembly Concepts (MDN)](https://developer.mozilla.org/en-US/docs/WebAssembly/Concepts)
 
 ## 🔧 Herramientas

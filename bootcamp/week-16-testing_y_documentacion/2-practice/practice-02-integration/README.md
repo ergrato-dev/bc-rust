@@ -13,7 +13,7 @@ Crear tests de integracion para una biblioteca de usuarios.
 ## Estructura
 
 ```
-practica-02-integration/
+practice-02-integration/
 +-- Cargo.toml
 +-- src/
 |   +-- lib.rs

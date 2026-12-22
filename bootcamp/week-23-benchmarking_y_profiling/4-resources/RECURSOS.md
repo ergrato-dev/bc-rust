@@ -2,7 +2,7 @@
 
 ## 📖 Lectura Obligatoria
 
-- [Criterion.rs Book](https://bheisler.github.io/criterion.rs/book/)
+- [Criterion.rs Book](https://criterion-rs.github.io/book/)
 - [cargo-flamegraph](https://github.com/flamegraph-rs/flamegraph)
 - [Rust Performance Book](https://nnethercote.github.io/perf-book/)
 

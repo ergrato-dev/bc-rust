@@ -18,26 +18,26 @@ Al finalizar esta semana, serás capaz de:
 
 | # | Tema | Archivo |
 |---|------|---------|
-| 1 | Vectores (Vec) | [01-vectores.md](1-teoria/01-vectores.md) |
-| 2 | Strings | [02-strings.md](1-teoria/02-strings.md) |
-| 3 | HashMaps | [03-hashmaps.md](1-teoria/03-hashmaps.md) |
-| 4 | Iteradores Básicos | [04-iteradores-basicos.md](1-teoria/04-iteradores-basicos.md) |
-| 5 | Patrones y Buenas Prácticas | [05-patrones-colecciones.md](1-teoria/05-patrones-colecciones.md) |
+| 1 | Vectores (Vec) | [01-vectores.md](1-theory/01-vectores.md) |
+| 2 | Strings | [02-strings.md](1-theory/02-strings.md) |
+| 3 | HashMaps | [03-hashmaps.md](1-theory/03-hashmaps.md) |
+| 4 | Iteradores Básicos | [04-iteradores-basicos.md](1-theory/04-iteradores-basicos.md) |
+| 5 | Patrones y Buenas Prácticas | [05-patrones-colecciones.md](1-theory/05-patrones-colecciones.md) |
 
 ### Práctica
 
 | # | Ejercicio | Descripción |
 |---|-----------|-------------|
-| 1 | [Vectores](2-practica/practice-01-vectors/) | Operaciones CRUD con Vec |
-| 2 | [Strings](2-practica/practice-02-strings/) | Manipulación de texto |
-| 3 | [HashMaps](2-practica/practice-03-hashmaps/) | Diccionarios y contadores |
-| 4 | [Iteradores](2-practica/practice-04-iterators/) | map, filter, fold |
+| 1 | [Vectores](2-practice/practice-01-vectors/) | Operaciones CRUD con Vec |
+| 2 | [Strings](2-practice/practice-02-strings/) | Manipulación de texto |
+| 3 | [HashMaps](2-practice/practice-03-hashmaps/) | Diccionarios y contadores |
+| 4 | [Iteradores](2-practice/practice-04-iterators/) | map, filter, fold |
 
 ### Proyecto Semanal
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [Sistema de Inventario](3-proyecto/project-inventory/) | Gestión de productos con colecciones |
+| [Sistema de Inventario](3-project/project-inventory/) | Gestión de productos con colecciones |
 
 ## ⏱️ Distribución del Tiempo
 
@@ -99,5 +99,5 @@ let valor = mapa.get("clave");
 
 ---
 
-**Semana anterior**: [Semana 07 - Módulos y Crates](../semana-07/)  
-**Semana siguiente**: [Semana 09 - Traits Básicos](../semana-09/)
+**Semana anterior**: [Semana 07 - Módulos y Crates](../week-07-modulos_y_crates/)  
+**Semana siguiente**: [Semana 09 - Traits Básicos](../week-09-traits_basicos/)

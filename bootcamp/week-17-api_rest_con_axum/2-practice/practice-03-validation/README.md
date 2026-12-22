@@ -15,7 +15,7 @@ Implementar validación robusta de datos de entrada con mensajes de error descri
 ## ▶️ Ejecutar
 
 ```bash
-docker compose run --rm -p 3000:3000 rust-dev cargo run -p practica-03-validacion
+docker compose run --rm -p 3000:3000 rust-dev cargo run -p practice-03-validation
 ```
 
 ## 🧪 Probar con curl
@@ -90,7 +90,7 @@ curl -X POST http://localhost:3000/registro \
 ## 📝 Tests
 
 ```bash
-docker compose run --rm rust-dev cargo test -p practica-03-validacion
+docker compose run --rm rust-dev cargo test -p practice-03-validation
 ```
 
 ## 💡 Conceptos Clave

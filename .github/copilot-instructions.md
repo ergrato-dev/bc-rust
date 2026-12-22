@@ -2,7 +2,7 @@
 
 ## 📋 Información del Proyecto
 
-Este repositorio contiene el **Bootcamp de Rust: Zero to Hero**, un programa de formación intensivo de **25 semanas (100 horas totales)** diseñado para llevar a los estudiantes desde los fundamentos hasta el nivel de **Rust Library/Systems Author**.
+Este repositorio contiene el **Bootcamp de Rust: Zero to Hero**, un programa de formación intensivo de **25 semanas (100 horas de clase)** diseñado para llevar a los estudiantes desde los fundamentos hasta el nivel de **Rust Library/Systems Author**.
 
 - **Duración**: 25 semanas
 - **Dedicación**: 4 horas por semana
@@ -18,18 +18,11 @@ Este repositorio contiene el **Bootcamp de Rust: Zero to Hero**, un programa de 
 
 El bootcamp utiliza Docker para garantizar un entorno de desarrollo consistente:
 
-```dockerfile
-# Imagen base oficial de Rust
-FROM rust:1.99.1-slim-bookworm
+La imagen está en el `Dockerfile` raíz (única para Docker Compose y Dev Container): Rust, Node, pnpm, uv,
+maturin, wasm-pack, cbindgen, bacon, cargo-expand y cargo-audit, todos con versión exacta. No copiar aquí
+las versiones: la fuente es el `Dockerfile`.
 
-# Herramientas adicionales
-RUN rustup component add rustfmt clippy rust-src rust-docs rust-analyzer
-RUN cargo install cargo-watch cargo-edit cargo-expand bacon \
-    cargo-criterion wasm-pack cbindgen maturin
-RUN apt-get update && apt-get install -y python3 python3-pip nodejs npm && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /workspace
-```
+- **Node**: pnpm, nunca npm. **Python**: uv, nunca pip. **Base de datos**: PostgreSQL.
 
 ### Comandos Docker Frecuentes
 
@@ -56,7 +49,9 @@ El proyecto incluye configuración para VS Code Dev Containers en `.devcontainer
 
 ---
 
-## 📚 Estructura del Bootcamp (17 Semanas)
+## 📚 Estructura del Bootcamp (25 Semanas)
+
+**Ruta base**: semanas 1-17. **Especialización**: semanas 18-25.
 
 ### Fase 1: Fundamentos (Semanas 1-4)
 
@@ -132,40 +127,36 @@ El proyecto incluye configuración para VS Code Dev Containers en `.devcontainer
 
 ```
 bc-rust/
-├── .github/
-│   └── copilot-instructions.md    # Este archivo
-├── .devcontainer/
-│   ├── devcontainer.json          # Configuración Dev Container
-│   └── Dockerfile                 # Imagen Docker del bootcamp
-├── assets/
-│   └── bootcamp-header.svg        # Imagen del header
-├── _docs/
-│   ├── GUIA-DOCKER.md             # Guía de Docker
-│   ├── GUIA-VSCODE.md             # Guía de VS Code
-│   └── tema.md                    # Estructura temática
-├── scripts/
-│   └── setup.sh                   # Script de configuración
+├── .devcontainer/           # Configuración Dev Container
+├── .github/                 # CI, plantillas e instrucciones
+├── assets/                  # Imagen del header
 ├── bootcamp/
-│   ├── semana-01/
-│   │   ├── README.md
-│   │   ├── RUBRICA_EVALUACION.md
-│   │   ├── 0-assets/              # SVGs y recursos visuales
-│   │   ├── 1-teoria/              # Material teórico
-│   │   ├── 2-practica/            # Ejercicios prácticos
-│   │   │   └── practica-01-xxx/
-│   │   │       ├── Cargo.toml
-│   │   │       ├── src/
-│   │   │       │   └── main.rs
-│   │   │       └── README.md
-│   │   └── 3-recursos/            # Glosario, referencias
-│   ├── semana-02/
-│   │   └── ...
-│   └── semana-17/
-│       └── ...
-├── Cargo.toml                     # Workspace Cargo
-├── Dockerfile                     # Imagen principal
-├── docker-compose.yml             # Orquestación
-└── README.md
+│   ├── week-01-introduccion_y_setup/
+│   ├── ...
+│   └── week-25-capstone_riir/
+├── scripts/
+│   ├── check.sh             # Verificación completa (CI)
+│   └── check-links.py       # Enlaces internos
+├── Cargo.toml               # Workspace y versiones de dependencias
+├── docker-compose.yml       # Rust y PostgreSQL
+├── Dockerfile
+└── rust-toolchain.toml      # Versión de Rust
+```
+
+```
+week-NN-slug/
+├── README.md                # Guía principal
+├── RUBRICA_EVALUACION.md    # Criterios de evaluación
+├── 0-assets/                # Diagramas SVG
+├── 1-theory/                # Material teórico
+├── 2-practice/              # Ejercicios guiados
+│   └── practice-01-xxx/
+│       ├── Cargo.toml
+│       ├── README.md
+│       └── src/
+├── 3-project/               # Proyecto semanal
+├── 4-resources/             # Enlaces y referencias
+└── 5-glossary/              # Glosario
 ```
 
 ---
@@ -253,7 +244,7 @@ Texto:      "Segoe UI", "Roboto", "Open Sans", sans-serif
 Cada ejercicio debe ser un proyecto Cargo independiente:
 
 ```
-ejercicio-XX-nombre/
+practice-NN-name/
 ├── Cargo.toml
 ├── src/
 │   └── main.rs (o lib.rs)
@@ -284,7 +275,7 @@ pub fn my_function(x: i32) -> i32 {
 
 ```bash
 # Crear nuevo proyecto
-cargo new ejercicio-01-hello-world
+cargo new practice-01-hello-world
 
 # Compilar
 cargo build
@@ -407,9 +398,9 @@ El compilador de Rust es muy estricto pero educativo. Enseñar a:
 - [Rust Reference - Macros](https://doc.rust-lang.org/reference/macros.html)
 - [PyO3 User Guide](https://pyo3.rs/) — bindings Python
 - [napi-rs docs](https://napi.rs/) — bindings Node.js
-- [wasm-bindgen Guide](https://rustwasm.github.io/docs/wasm-bindgen/)
+- [wasm-bindgen Guide](https://wasm-bindgen.github.io/wasm-bindgen/)
 - [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/)
-- [Criterion.rs](https://bheisler.github.io/criterion.rs/book/) — benchmarking
+- [Criterion.rs](https://criterion-rs.github.io/book/) — benchmarking
 - [The Embedded Rust Book](https://doc.rust-lang.org/stable/embedded-book/)
 
 ---
@@ -462,28 +453,12 @@ Preferir ejemplos prácticos:
 
 ## 🐳 Docker Compose
 
-```yaml
-version: '3.8'
-
-services:
-  rust:
-    build: .
-    volumes:
-      - .:/workspace
-    working_dir: /workspace
-    command: cargo watch -x run
-
-  test:
-    build: .
-    volumes:
-      - .:/workspace
-    working_dir: /workspace
-    command: cargo test --workspace
-```
+Servicios de `docker-compose.yml`: `rust-dev` (desarrollo), `rust-check` (verificación, la misma del CI) y
+`postgres` (semana 17).
 
 ---
 
-## �️ Workflow de Creación de Contenido
+## 🛠️ Workflow de Creación de Contenido
 
 ### Modelo de trabajo: solodev
 
@@ -529,28 +504,6 @@ git commit -m "week-25: capstone RIIR - opción A PyO3 scaffolding"
 
 ---
 
-## �📅 Cronograma de Desarrollo del Bootcamp
-
-### Prioridad de Creación
-
-**Fase base (ya estructuradas)**
-1. ✅ Semana 01 - Setup
-2. ✅ Semana 02 - Variables
-3. ✅ Semana 03 - Ownership y Borrowing
-4. ✅ Semanas 04-17
-
-**Fases de expansión**
-5. ⬜ Semana 18 - Macros declarativas y procedurales
-6. ⬜ Semana 19 - `unsafe` Rust y raw pointers
-7. ⬜ Semana 20 - FFI y Language Bindings
-8. ⬜ Semana 21 - API Design + `crates.io`
-9. ⬜ Semana 22 - WebAssembly
-10. ⬜ Semana 23 - Benchmarking y Profiling
-11. ⬜ Semana 24 - `no_std` e Intro a Embedded
-12. ⬜ Semana 25 - Capstone RIIR
-
----
-
-**Última actualización**: Mayo 2026  
-**Versión**: 2.0  
+**Última actualización**: Diciembre 2026  
+**Versión**: 2.1  
 **Bootcamp**: Rust Zero to Hero → Library/Systems Author

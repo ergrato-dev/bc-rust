@@ -29,26 +29,26 @@ Al finalizar esta semana, serás capaz de:
 
 | Archivo | Tema | Duración |
 |---------|------|----------|
-| [01-introduccion-closures.md](1-teoria/01-introduccion-closures.md) | Qué son y sintaxis | 20 min |
-| [02-captura-entorno.md](1-teoria/02-captura-entorno.md) | Modos de captura | 20 min |
-| [03-fn-traits.md](1-teoria/03-fn-traits.md) | Fn, FnMut, FnOnce | 20 min |
-| [04-iteradores.md](1-teoria/04-iteradores.md) | El trait Iterator | 15 min |
-| [05-iteradores-avanzados.md](1-teoria/05-iteradores-avanzados.md) | Adaptadores y colectores | 15 min |
+| [01-introduccion-closures.md](1-theory/01-introduccion-closures.md) | Qué son y sintaxis | 20 min |
+| [02-captura-entorno.md](1-theory/02-captura-entorno.md) | Modos de captura | 20 min |
+| [03-fn-traits.md](1-theory/03-fn-traits.md) | Fn, FnMut, FnOnce | 20 min |
+| [04-iteradores.md](1-theory/04-iteradores.md) | El trait Iterator | 15 min |
+| [05-iteradores-avanzados.md](1-theory/05-iteradores-avanzados.md) | Adaptadores y colectores | 15 min |
 
 ### 2. Práctica (1.5 horas)
 
 | Ejercicio | Tema | Puntos |
 |-----------|------|--------|
-| [practica-01](2-practica/practice-01-closures-basic/) | Closures básicos | 15 |
-| [practica-02](2-practica/practice-02-capture/) | Modos de captura | 15 |
-| [practica-03](2-practica/practice-03-fn-traits/) | Fn, FnMut, FnOnce | 20 |
-| [practica-04](2-practica/practice-04-iterators-advanced/) | Iteradores | 20 |
+| [practica-01](2-practice/practice-01-closures-basic/) | Closures básicos | 15 |
+| [practica-02](2-practice/practice-02-capture/) | Modos de captura | 15 |
+| [practica-03](2-practice/practice-03-fn-traits/) | Fn, FnMut, FnOnce | 20 |
+| [practica-04](2-practice/practice-04-iterators-advanced/) | Iteradores | 20 |
 
 ### 3. Proyecto (1 hora)
 
 | Proyecto | Descripción | Puntos |
 |----------|-------------|--------|
-| [project-pipeline](3-proyecto/project-pipeline/) | Pipeline de procesamiento de datos | 30 |
+| [project-pipeline](3-project/project-pipeline/) | Pipeline de procesamiento de datos | 30 |
 
 ---
 
@@ -224,7 +224,7 @@ std::thread::spawn(move || println!("{:?}", data));
 ## 📁 Estructura de la Semana
 
 ```
-semana-12/
+week-12-closures_e_iteradores/
 ├── README.md
 ├── RUBRICA_EVALUACION.md
 ├── 0-assets/
@@ -233,22 +233,22 @@ semana-12/
 │   ├── 03-fn-traits.svg
 │   ├── 04-iteradores.svg
 │   └── 05-iteradores-avanzados.svg
-├── 1-teoria/
+├── 1-theory/
 │   ├── 01-introduccion-closures.md
 │   ├── 02-captura-entorno.md
 │   ├── 03-fn-traits.md
 │   ├── 04-iteradores.md
 │   └── 05-iteradores-avanzados.md
-├── 2-practica/
+├── 2-practice/
 │   ├── practice-01-closures-basic/
 │   ├── practice-02-capture/
 │   ├── practice-03-fn-traits/
 │   └── practice-04-iterators-advanced/
-├── 3-proyecto/
+├── 3-project/
 │   └── project-pipeline/
-├── 4-recursos/
+├── 4-resources/
 │   └── RECURSOS.md
-└── 5-glosario/
+└── 5-glossary/
     └── GLOSARIO.md
 ```
 
@@ -258,7 +258,7 @@ semana-12/
 
 | Anterior | Índice | Siguiente |
 |----------|--------|-----------|
-| [Semana 11: Lifetimes](../semana-11/) | [Bootcamp](../BOOTCAMP-COMPLETO.md) | [Semana 13: Smart Pointers](../semana-13/) |
+| [Semana 11: Lifetimes](../week-11-lifetimes/) | [Bootcamp](../../README.md) | [Semana 13: Smart Pointers](../week-13-smart_pointers/) |
 
 ---
 

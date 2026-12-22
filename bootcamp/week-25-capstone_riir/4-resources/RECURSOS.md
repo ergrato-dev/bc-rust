@@ -15,8 +15,8 @@
 - [indicatif](https://docs.rs/indicatif) — barras de progreso y spinners para CLI
 
 ### Opción C — WebAssembly
-- [wasm-bindgen Guide](https://rustwasm.github.io/docs/wasm-bindgen/) — integración Rust↔JS
-- [wasm-pack Book](https://rustwasm.github.io/docs/wasm-pack/) — build, test y publicación en npm
+- [wasm-bindgen Guide](https://wasm-bindgen.github.io/wasm-bindgen/) — integración Rust↔JS
+- [wasm-pack Book](https://wasm-bindgen.github.io/wasm-pack/) — build, test y publicación en npm
 - [Rust and WebAssembly Book](https://rustwasm.github.io/docs/book/) — tutorial del juego of life
 - [console_error_panic_hook](https://docs.rs/console_error_panic_hook) — ver panics de Rust en DevTools
 
@@ -44,7 +44,7 @@
 
 ## 🧪 Testing y benchmarking
 
-- [Criterion.rs Book](https://bheisler.github.io/criterion.rs/book/) — benchmarking estadístico
+- [Criterion.rs Book](https://criterion-rs.github.io/book/) — benchmarking estadístico
 - [proptest](https://docs.rs/proptest) — property-based testing (alternativa a QuickCheck)
 - [cargo-tarpaulin](https://github.com/xd009642/tarpaulin) — cobertura de código para Rust
 

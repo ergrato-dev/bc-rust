@@ -14,20 +14,23 @@ Crear una extensión Python nativa en Rust usando PyO3 y `maturin`.
 ## 🛠️ Cómo compilar y probar
 
 ```bash
-# Instalar maturin
-pip install maturin
+# Instalar maturin (ya viene en el contenedor)
+uv tool install maturin==1.15.0
+
+# Crear y activar un entorno virtual en la práctica
+uv venv && source .venv/bin/activate
 
 # Compilar en modo desarrollo (instala en el venv actual)
-maturin develop
+maturin develop --uv
 
 # Probar desde Python
 python3 -c "
 import practice_03_pyo3_basic as m
-print(m.suma(2, 3))           # 5
+print(m.sum(2, 3))           # 5
 print(m.count_words('hola mundo rust'))  # 3
-c = m.Contador(0)
-c.incrementar()
-print(c.valor())              # 1
+c = m.Counter(0)
+c.increment()
+print(c.value())              # 1
 "
 ```
 

@@ -51,10 +51,10 @@
 
 | Practica | Pts |
 |----------|-----|
-| practica-01-unit-tests | 10 |
-| practica-02-integration | 10 |
-| practica-03-doctests | 10 |
-| practica-04-tdd | 10 |
+| practice-01-unit-tests | 10 |
+| practice-02-integration | 10 |
+| practice-03-doctests | 10 |
+| practice-04-tdd | 10 |
 
 ### Criterios de Evaluacion por Practica
 

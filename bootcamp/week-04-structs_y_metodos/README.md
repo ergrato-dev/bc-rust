@@ -27,28 +27,28 @@ Al finalizar esta semana, serás capaz de:
 ## 📁 Estructura de la Semana
 
 ```
-semana-04/
+week-04-structs_y_metodos/
 ├── README.md                    # Este archivo
 ├── RUBRICA_EVALUACION.md        # Criterios de evaluación
 ├── 0-assets/                    # Diagramas SVG
-├── 1-teoria/                    # Material teórico
+├── 1-theory/                    # Material teórico
 │   ├── 01-definicion-structs.md
 │   ├── 02-instanciacion-acceso.md
 │   ├── 03-metodos-impl.md
 │   ├── 04-funciones-asociadas.md
 │   └── 05-tipos-structs.md
-├── 2-practica/                  # Ejercicios guiados
+├── 2-practice/                  # Ejercicios guiados
 │   ├── practice-01-basic-struct/
 │   ├── practice-02-methods/
 │   ├── practice-03-constructors/
 │   └── practice-04-advanced-structs/
-├── 3-proyecto/                  # Proyecto semanal
+├── 3-project/                   # Proyecto semanal
 │   └── project-user-system/
-├── 4-recursos/                  # Material adicional
+├── 4-resources/                 # Material adicional
 │   ├── ebook-free/
 │   ├── videografia/
 │   └── webgrafia/
-└── 5-glosario/                  # Términos clave
+└── 5-glossary/                  # Términos clave
 ```
 
 ---

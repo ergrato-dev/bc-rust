@@ -30,7 +30,7 @@
 rustup target add wasm32-unknown-unknown
 
 # Instalar wasm-pack
-curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+cargo install --locked wasm-pack@0.15.1
 
 # Compilar un proyecto wasm
 wasm-pack build --target web

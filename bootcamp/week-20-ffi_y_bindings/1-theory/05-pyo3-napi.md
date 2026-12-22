@@ -36,14 +36,17 @@ de IPC ni subprocesos, con rendimiento idéntico al código C nativo.
 ## Configuración inicial con maturin
 
 ```bash
-# Instalar maturin
-pip install maturin
+# Instalar maturin (ya viene en el contenedor)
+uv tool install maturin==1.15.0
+
+# Crear y activar un entorno virtual en el proyecto
+uv venv && source .venv/bin/activate
 
 # Crear nuevo proyecto PyO3 desde cero
 maturin init --bindings pyo3
 
 # Compilar e instalar en el virtualenv activo (desarrollo)
-maturin develop
+maturin develop --uv
 
 # Compilar wheel de distribución
 maturin build --release
@@ -388,9 +391,9 @@ maturin publish
 
 # napi-rs: publicar en npm
 napi prepublish
-npm publish
+pnpm publish
 ```
 
 `maturin` genera wheels que incluyen el binario nativo compilado —
-el usuario final instala con `pip install mi-paquete` sin necesidad
+el usuario final instala con `uv add mi-paquete` sin necesidad
 de tener Rust instalado.

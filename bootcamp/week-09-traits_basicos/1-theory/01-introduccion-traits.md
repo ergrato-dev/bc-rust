@@ -196,4 +196,4 @@ impl std::fmt::Display for MiTipo {
 
 | ⬅️ Anterior | 🏠 Índice | ➡️ Siguiente |
 |:------------|:--------:|-------------:|
-| [README](../README.md) | [Semana 09](../README.md) | [Implementación](02-implementacion-traits.md) |
+| [Bootcamp](../../../README.md) | [Semana 09](../README.md) | [Implementación](02-implementacion-traits.md) |

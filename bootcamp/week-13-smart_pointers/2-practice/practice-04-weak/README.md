@@ -70,4 +70,4 @@ cargo test -p practice-04-weak
 ## 📚 Recursos
 
 - [Weak en The Rust Book](https://doc.rust-lang.org/book/ch15-06-reference-cycles.html)
-- [Teoría: Patrones](../../1-teoria/05-patrones.md)
+- [Teoría: Patrones](../../1-theory/05-patrones.md)

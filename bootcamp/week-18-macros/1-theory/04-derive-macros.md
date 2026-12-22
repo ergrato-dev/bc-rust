@@ -30,7 +30,7 @@ Implementar un `#[derive(Describe)]` que genera automáticamente el método `fn 
 ## Estructura del Workspace
 
 ```
-semana-18-derive/
+describe-workspace/
 ├── Cargo.toml                    ← workspace
 ├── describe-derive/              ← crate proc-macro
 │   ├── Cargo.toml

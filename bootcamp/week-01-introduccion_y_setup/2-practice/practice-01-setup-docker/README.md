@@ -56,7 +56,7 @@ docker compose build
 
 **Qué está pasando:**
 - Docker descarga la imagen base `rust:1.99.1-slim-bookworm`
-- Instala herramientas adicionales (clippy, rustfmt, cargo-watch, etc.)
+- Instala herramientas adicionales (clippy, rustfmt, bacon, etc.)
 - Crea una imagen lista para desarrollo
 
 ---

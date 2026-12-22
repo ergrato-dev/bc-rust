@@ -16,21 +16,21 @@ Al finalizar esta semana, serás capaz de:
 
 | Archivo | Tema | Duración |
 |---------|------|----------|
-| [01-threads.md](1-teoria/01-threads.md) | Threads y `std::thread` | 45 min |
-| [02-channels.md](1-teoria/02-channels.md) | Channels y `mpsc` | 45 min |
-| [03-mutex.md](1-teoria/03-mutex.md) | Mutex y RwLock | 45 min |
-| [04-send-sync.md](1-teoria/04-send-sync.md) | Traits Send y Sync | 30 min |
-| [05-patrones.md](1-teoria/05-patrones.md) | Patrones de Concurrencia | 45 min |
+| [01-threads.md](1-theory/01-threads.md) | Threads y `std::thread` | 45 min |
+| [02-channels.md](1-theory/02-channels.md) | Channels y `mpsc` | 45 min |
+| [03-mutex.md](1-theory/03-mutex.md) | Mutex y RwLock | 45 min |
+| [04-send-sync.md](1-theory/04-send-sync.md) | Traits Send y Sync | 30 min |
+| [05-patrones.md](1-theory/05-patrones.md) | Patrones de Concurrencia | 45 min |
 
 ### Práctica
 
 | Ejercicio | Tema | Dificultad |
 |-----------|------|------------|
-| [practica-01-threads](2-practica/practica-01-threads) | Crear y gestionar threads | ⭐ |
-| [practica-02-channels](2-practica/practica-02-channels) | Comunicación con channels | ⭐⭐ |
-| [practica-03-mutex](2-practica/practica-03-mutex) | Datos compartidos con Mutex | ⭐⭐ |
-| [practica-04-patrones](2-practica/practica-04-patrones) | Patrones concurrentes | ⭐⭐⭐ |
-| [proyecto-workers](2-practica/proyecto-workers) | Thread Pool | ⭐⭐⭐ |
+| [practice-01-threads](2-practice/practice-01-threads) | Crear y gestionar threads | ⭐ |
+| [practice-02-channels](2-practice/practice-02-channels) | Comunicación con channels | ⭐⭐ |
+| [practice-03-mutex](2-practice/practice-03-mutex) | Datos compartidos con Mutex | ⭐⭐ |
+| [practice-04-patterns](2-practice/practice-04-patterns) | Patrones concurrentes | ⭐⭐⭐ |
+| [project-workers](2-practice/project-workers) | Thread Pool | ⭐⭐⭐ |
 
 ## 🔑 Conceptos Clave
 
@@ -152,9 +152,9 @@ let b = Arc::new(Mutex::new(2));
 
 ## 📖 Recursos
 
-- [Teoría completa](1-teoria/)
-- [Glosario](3-recursos/GLOSARIO.md)
-- [Recursos adicionales](3-recursos/RECURSOS.md)
+- [Teoría completa](1-theory/)
+- [Glosario](4-resources/GLOSARIO.md)
+- [Recursos adicionales](4-resources/RECURSOS.md)
 
 ## ✅ Checklist de Progreso
 

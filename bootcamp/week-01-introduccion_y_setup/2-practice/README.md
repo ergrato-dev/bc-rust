@@ -58,7 +58,7 @@ cd bc-rust
 docker compose run --rm rust-dev
 
 # 3. Navegar a las prácticas
-cd bootcamp/semana-01/2-practica
+cd bootcamp/week-01-introduccion_y_setup/2-practice
 
 # 4. Comenzar con la Práctica 01
 cat practice-01-setup-docker/README.md
@@ -118,7 +118,7 @@ Si te atascas:
 ## 📁 Estructura de Carpetas
 
 ```
-2-practica/
+2-practice/
 ├── README.md                              # Este archivo
 ├── practice-01-setup-docker/
 │   └── README.md                          # Instrucciones paso a paso

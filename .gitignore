@@ -49,3 +49,10 @@ coverage/
 bootcamp/week-06-*/2-practice/*/test_*.t*
 bootcamp/week-06-*/2-practice/*/sum_*.txt
 bootcamp/week-25-*/2-practice/project-option-d-ffi/capstone_d.h
+
+# Bindings de Python, Node y WASM (sem. 20, 22 y 25)
+.venv/
+node_modules/
+*.node
+bootcamp/week-20-*/2-practice/practice-04-napi-basic/index.*
+pkg/

@@ -88,4 +88,4 @@ cargo test -p practice-01-box
 ## 📚 Recursos
 
 - [Box en The Rust Book](https://doc.rust-lang.org/book/ch15-01-box.html)
-- [Teoría: Box y Heap](../../1-teoria/01-box.md)
+- [Teoría: Box y Heap](../../1-theory/01-box.md)

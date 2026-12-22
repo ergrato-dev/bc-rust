@@ -594,9 +594,9 @@ curl -X DELETE http://localhost:3000/tareas/1
 
 ---
 
-## 🎓 Conclusión del Bootcamp
+## 🎓 Conclusión de la Ruta Base
 
-¡Felicitaciones! Has completado el **Bootcamp Rust: Zero to Hero**.
+¡Felicitaciones! Has completado la **ruta base** (semanas 1-17) del bootcamp.
 
 En 17 semanas has dominado:
 

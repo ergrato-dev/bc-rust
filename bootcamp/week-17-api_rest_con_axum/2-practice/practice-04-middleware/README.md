@@ -14,7 +14,7 @@ Implementar middleware de logging, autenticación y request ID.
 ## ▶️ Ejecutar
 
 ```bash
-docker compose run --rm -p 3000:3000 rust-dev cargo run -p practica-04-middleware
+docker compose run --rm -p 3000:3000 rust-dev cargo run -p practice-04-middleware
 ```
 
 ## 🧪 Probar con curl
@@ -57,7 +57,7 @@ curl -v http://localhost:3000/ 2>&1 | grep -i x-request-id
 ## 📝 Tests
 
 ```bash
-docker compose run --rm rust-dev cargo test -p practica-04-middleware
+docker compose run --rm rust-dev cargo test -p practice-04-middleware
 ```
 
 ## 💡 Conceptos Clave

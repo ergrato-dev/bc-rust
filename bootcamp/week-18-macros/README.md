@@ -200,4 +200,4 @@ pub fn mi_derive(input: TokenStream) -> TokenStream {
 - [syn crate docs](https://docs.rs/syn/latest/syn/)
 - [quote crate docs](https://docs.rs/quote/latest/quote/)
 - [proc-macro2 docs](https://docs.rs/proc-macro2/latest/proc_macro2/)
-- [Recursos completos](4-resources/RECURSOS.md) | [Glosario](4-resources/GLOSARIO.md)
+- [Recursos completos](4-resources/RECURSOS.md) | [Glosario](5-glossary/README.md)

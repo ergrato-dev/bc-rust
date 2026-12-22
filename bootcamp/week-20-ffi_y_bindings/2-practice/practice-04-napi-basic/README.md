@@ -13,16 +13,13 @@ Crear un addon nativo Node.js en Rust usando `napi-rs`.
 ## 🛠️ Cómo compilar y probar
 
 ```bash
-# Instalar CLI de napi-rs
-npm install -g @napi-rs/cli
-
 # Compilar el addon nativo
-napi build --platform
+pnpm --package=@napi-rs/cli@3.11.1 dlx napi build --platform
 
 # Probar desde Node.js
 node -e "
-const addon = require('./practice-04-napi-basic.node');
-console.log(addon.suma(2, 3));          // 5
+const addon = require('./index.js');
+console.log(addon.sum(2, 3));          // 5
 console.log(addon.toUppercase('hola')); // HOLA
 console.log(addon.factorial(10));       // 3628800
 "

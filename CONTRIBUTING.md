@@ -4,6 +4,9 @@
 
 Este documento proporciona las directrices para contribuir al proyecto de manera efectiva.
 
+> ⚠️ **Las contribuciones se reciben por Issues.** El repositorio cierra automáticamente los pull requests
+> externos.
+
 ---
 
 ## 📋 Tabla de Contenidos
@@ -11,10 +14,8 @@ Este documento proporciona las directrices para contribuir al proyecto de manera
 - [Código de Conducta](#código-de-conducta)
 - [¿Cómo Puedo Contribuir?](#cómo-puedo-contribuir)
 - [Configuración del Entorno](#configuración-del-entorno)
-- [Flujo de Trabajo](#flujo-de-trabajo)
 - [Guía de Estilo](#guía-de-estilo)
 - [Commits](#commits)
-- [Pull Requests](#pull-requests)
 - [Reportar Bugs](#reportar-bugs)
 - [Sugerir Mejoras](#sugerir-mejoras)
 
@@ -68,12 +69,8 @@ Este proyecto adhiere a un [Código de Conducta](CODE_OF_CONDUCT.md). Al partici
 ### Clonar el Repositorio
 
 ```bash
-# Fork del repositorio en GitHub, luego:
-git clone git@github.com:TU-USUARIO/bc-rust.git
+git clone https://github.com/ergrato-dev/bc-rust.git
 cd bc-rust
-
-# Agregar upstream
-git remote add upstream git@github.com:ergrato-dev/bc-rust.git
 ```
 
 ### Configurar Entorno de Desarrollo
@@ -90,47 +87,6 @@ docker compose run --rm rust-dev
 cargo --version
 rustc --version
 ```
-
----
-
-## 🔄 Flujo de Trabajo
-
-### 1. Sincronizar con upstream
-
-```bash
-git checkout main
-git fetch upstream
-git merge upstream/main
-```
-
-### 2. Crear rama de trabajo
-
-```bash
-# Formato: tipo/descripcion-corta
-git checkout -b docs/mejorar-semana-02
-git checkout -b feat/ejercicio-ownership
-git checkout -b fix/error-codigo-semana-05
-```
-
-### 3. Hacer cambios
-
-- Seguir la [guía de estilo](#guía-de-estilo)
-- Probar los cambios localmente
-- Verificar con `cargo clippy` y `cargo fmt`
-
-### 4. Commit y Push
-
-```bash
-git add .
-git commit -m "tipo(scope): descripción"
-git push origin tu-rama
-```
-
-### 5. Crear Pull Request
-
-- Ir a GitHub y crear PR hacia `main`
-- Completar la plantilla de PR
-- Esperar revisión
 
 ---
 
@@ -197,7 +153,7 @@ Footer opcional (referencias a issues, breaking changes, etc.)
 
 ### Scopes Comunes
 
-- `semana-01` a `semana-17` - Contenido por semana
+- `week-01` a `week-25` - Contenido por semana
 - `docker` - Configuración Docker
 - `assets` - Recursos visuales
 - `docs` - Documentación general
@@ -205,52 +161,11 @@ Footer opcional (referencias a issues, breaking changes, etc.)
 ### Ejemplos
 
 ```bash
-git commit -m "docs(semana-02): add ownership diagram"
-git commit -m "feat(semana-05): add error handling exercises"
-git commit -m "fix(semana-03): correct struct example syntax"
-git commit -m "chore(docker): update rust version to 1.92"
+git commit -m "docs(week-02): add ownership diagram"
+git commit -m "feat(week-05): add error handling exercises"
+git commit -m "fix(week-03): correct struct example syntax"
+git commit -m "chore(docker): update rust version to 1.99.1"
 ```
-
----
-
-## 🔀 Pull Requests
-
-### Antes de Crear un PR
-
-- [ ] Código formateado (`cargo fmt`)
-- [ ] Sin warnings de clippy (`cargo clippy`)
-- [ ] Tests pasan (`cargo test`)
-- [ ] Documentación actualizada
-- [ ] Commits siguen convención
-
-### Plantilla de PR
-
-```markdown
-## Descripción
-Breve descripción de los cambios.
-
-## Tipo de Cambio
-- [ ] 📚 Documentación
-- [ ] ✨ Nueva funcionalidad
-- [ ] 🐛 Corrección de bug
-- [ ] 🎨 Estilo/formato
-- [ ] ♻️ Refactorización
-
-## Semana(s) Afectada(s)
-- [ ] Semana XX
-
-## Checklist
-- [ ] He probado los cambios localmente
-- [ ] He actualizado la documentación
-- [ ] Los tests pasan
-```
-
-### Proceso de Revisión
-
-1. Un mantenedor revisará tu PR
-2. Puede solicitar cambios
-3. Una vez aprobado, se hará merge
-4. Tu contribución aparecerá en el proyecto 🎉
 
 ---
 

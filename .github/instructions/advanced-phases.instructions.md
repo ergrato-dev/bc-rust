@@ -98,7 +98,7 @@ pub fn suma(a: i32, b: i32) -> i32 {
     a + b
 }
 ```
-- Build con `npm run build` (usa `napi build` internamente)
+- Build con `pnpm --package=@napi-rs/cli@3.11.1 dlx napi build --platform`
 
 ## Semana 21: API Design y `crates.io`
 

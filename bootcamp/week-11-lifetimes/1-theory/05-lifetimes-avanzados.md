@@ -352,4 +352,4 @@ Has aprendido:
 
 ¡Ahora estás listo para practicar!
 
-→ [Prácticas de la Semana 11](../2-practica/)
+→ [Prácticas de la Semana 11](../2-practice/)

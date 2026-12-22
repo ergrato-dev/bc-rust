@@ -87,4 +87,4 @@ match cell.try_borrow_mut() {
 ## 📚 Recursos
 
 - [RefCell en The Rust Book](https://doc.rust-lang.org/book/ch15-05-interior-mutability.html)
-- [Teoría: RefCell](../../1-teoria/03-refcell.md)
+- [Teoría: RefCell](../../1-theory/03-refcell.md)

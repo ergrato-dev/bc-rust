@@ -16,21 +16,21 @@ Al finalizar esta semana, serás capaz de:
 
 | Archivo | Tema | Duración |
 |---------|------|----------|
-| [01-fundamentos.md](1-teoria/01-fundamentos.md) | Fundamentos de Async | 45 min |
-| [02-futures.md](1-teoria/02-futures.md) | Futures y el trait Future | 40 min |
-| [03-tokio.md](1-teoria/03-tokio.md) | Runtime Tokio | 45 min |
-| [04-io-async.md](1-teoria/04-io-async.md) | I/O Asíncrono | 40 min |
-| [05-patrones.md](1-teoria/05-patrones.md) | Patrones Async | 35 min |
+| [01-fundamentos.md](1-theory/01-fundamentos.md) | Fundamentos de Async | 45 min |
+| [02-futures.md](1-theory/02-futures.md) | Futures y el trait Future | 40 min |
+| [03-tokio.md](1-theory/03-tokio.md) | Runtime Tokio | 45 min |
+| [04-io-async.md](1-theory/04-io-async.md) | I/O Asíncrono | 40 min |
+| [05-patrones.md](1-theory/05-patrones.md) | Patrones Async | 35 min |
 
 ### Práctica
 
 | Proyecto | Descripción | Dificultad |
 |----------|-------------|------------|
-| [practica-01-async-basico](2-practica/practica-01-async-basico/) | Funciones async y await | ⭐⭐ |
-| [practica-02-tokio](2-practica/practica-02-tokio/) | Runtime y tasks | ⭐⭐⭐ |
-| [practica-03-io-async](2-practica/practica-03-io-async/) | Archivos y red async | ⭐⭐⭐ |
-| [practica-04-concurrencia](2-practica/practica-04-concurrencia/) | join!, select!, channels | ⭐⭐⭐ |
-| [proyecto-crawler](2-practica/proyecto-crawler/) | **Web Crawler Async** | ⭐⭐⭐⭐ |
+| [practice-01-async-basic](2-practice/practice-01-async-basic/) | Funciones async y await | ⭐⭐ |
+| [practice-02-tokio](2-practice/practice-02-tokio/) | Runtime y tasks | ⭐⭐⭐ |
+| [practice-03-io-async](2-practice/practice-03-io-async/) | Archivos y red async | ⭐⭐⭐ |
+| [practice-04-channels](2-practice/practice-04-channels/) | join!, select!, channels | ⭐⭐⭐ |
+| [project-crawler](2-practice/project-crawler/) | **Web Crawler Async** | ⭐⭐⭐⭐ |
 
 ## 🔑 Conceptos Clave
 
@@ -204,4 +204,4 @@ let (a, b) = tokio::join!(tarea_a(), tarea_b());
 
 ---
 
-**Siguiente semana:** [Semana 16 - Testing y Documentación](../semana-16/README.md)
+**Siguiente semana:** [Semana 16 - Testing y Documentación](../week-16-testing_y_documentacion/README.md)

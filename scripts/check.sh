@@ -4,6 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+python3 scripts/check-links.py
+
 # Ejercicios que NO compilan hasta que el aprendiz los completa.
 NO_COMPILAN=(
   practice-01-basic-enums          # sem. 05: faltan las variantes del enum

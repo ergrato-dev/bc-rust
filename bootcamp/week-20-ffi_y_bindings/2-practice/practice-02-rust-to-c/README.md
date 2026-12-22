@@ -24,4 +24,4 @@ Crear funciones Rust que puedan ser llamadas desde código C, usando `#[unsafe(n
 
 - `Box::into_raw(Box::new(val))` retorna `*mut T` — la forma idiomática de heap allocation para FFI
 - `Box::from_raw(ptr)` recupera el Box y lo dropea al salir de scope
-- `cbindgen`: `cargo install cbindgen@0.29.3 && cbindgen --config cbindgen.toml -o include/lib.h`
+- `cbindgen`: `cargo install --locked cbindgen@0.29.3 && cbindgen --config cbindgen.toml -o include/lib.h`

@@ -4,7 +4,7 @@
 |---------|-----------|
 | **WebAssembly (WASM)** | Formato de código binario portátil que ejecuta en navegadores y entornos server-side |
 | **wasm32-unknown-unknown** | Target de compilación Rust para WASM sin sistema operativo |
-| **wasm32-wasi** | Target WASM con acceso al sistema de ficheros via WASI |
+| **wasm32-wasip1** | Target WASM con acceso al sistema de ficheros via WASI |
 | **`wasm-bindgen`** | Crate y herramienta que genera bindings JS/WASM automáticamente |
 | **`#[wasm_bindgen]`** | Atributo que marca funciones/structs para exportar a JavaScript |
 | **`wasm-pack`** | Herramienta de build que compila, empaqueta y publica crates WASM |

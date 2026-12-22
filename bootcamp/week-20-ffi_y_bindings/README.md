@@ -42,15 +42,14 @@
 
 ```bash
 # Para PyO3 (Python bindings)
-pip install maturin
-maturin develop   # en el directorio de la práctica
+uv venv && source .venv/bin/activate
+maturin develop --uv   # en el directorio de la práctica
 
 # Para napi-rs (Node.js bindings)
-npm install -g @napi-rs/cli
-napi build --platform  # en el directorio de la práctica
+pnpm --package=@napi-rs/cli@3.11.1 dlx napi build --platform  # en el directorio de la práctica
 
 # Para generar headers C desde Rust
-cargo install cbindgen@0.29.3
+cargo install --locked cbindgen@0.29.3
 cbindgen --config cbindgen.toml --output include/libreria.h
 ```
 
@@ -78,7 +77,7 @@ cargo test -p project-ffi-library
 
 # Práctica PyO3 (requiere Python + maturin)
 cd 2-practice/practice-03-pyo3-basic
-maturin develop
+maturin develop --uv
 python3 -c "import practice_03_pyo3_basic as m; print(m.suma(3, 4))"
 
 # Práctica napi-rs (requiere Node.js)

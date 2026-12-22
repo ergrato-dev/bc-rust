@@ -92,7 +92,7 @@
 ## 📊 Benchmarks y Performance
 
 ### Criterion.rs
-- **URL**: https://bheisler.github.io/criterion.rs/book/
+- **URL**: https://criterion-rs.github.io/book/
 - **Uso**: Benchmarking de colecciones
 
 ### The Rust Performance Book

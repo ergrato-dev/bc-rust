@@ -19,26 +19,26 @@ Al finalizar esta semana seras capaz de:
 
 | Archivo | Tema | Duracion |
 |---------|------|----------|
-| [01-unit-tests.md](1-teoria/01-unit-tests.md) | Tests Unitarios | 30 min |
-| [02-integration-tests.md](1-teoria/02-integration-tests.md) | Tests de Integracion | 25 min |
-| [03-test-organization.md](1-teoria/03-test-organization.md) | Organizacion de Tests | 25 min |
-| [04-rustdoc.md](1-teoria/04-rustdoc.md) | Documentacion con rustdoc | 30 min |
-| [05-tdd.md](1-teoria/05-tdd.md) | Test-Driven Development | 30 min |
+| [01-unit-tests.md](1-theory/01-unit-tests.md) | Tests Unitarios | 30 min |
+| [02-integration-tests.md](1-theory/02-integration-tests.md) | Tests de Integracion | 25 min |
+| [03-test-organization.md](1-theory/03-test-organization.md) | Organizacion de Tests | 25 min |
+| [04-rustdoc.md](1-theory/04-rustdoc.md) | Documentacion con rustdoc | 30 min |
+| [05-tdd.md](1-theory/05-tdd.md) | Test-Driven Development | 30 min |
 
 ### 2. Practicas
 
 | Practica | Descripcion | Dificultad |
 |----------|-------------|------------|
-| [practica-01](2-practica/practica-01-unit-tests/) | Tests unitarios basicos | :star: |
-| [practica-02](2-practica/practica-02-integration/) | Tests de integracion | :star::star: |
-| [practica-03](2-practica/practica-03-doctests/) | Documentation tests | :star::star: |
-| [practica-04](2-practica/practica-04-tdd/) | Test-Driven Development | :star::star::star: |
+| [practica-01](2-practice/practice-01-unit-tests/) | Tests unitarios basicos | :star: |
+| [practica-02](2-practice/practice-02-integration/) | Tests de integracion | :star::star: |
+| [practica-03](2-practice/practice-03-doctests/) | Documentation tests | :star::star: |
+| [practica-04](2-practice/practice-04-tdd/) | Test-Driven Development | :star::star::star: |
 
 ### 3. Proyecto
 
 | Proyecto | Descripcion | Dificultad |
 |----------|-------------|------------|
-| [proyecto-calculadora-testeada](2-practica/proyecto-calculadora-testeada/) | Calculadora con cobertura completa | :star::star::star: |
+| [project-tested-calculator](2-practice/project-tested-calculator/) | Calculadora con cobertura completa | :star::star::star: |
 
 ---
 
@@ -169,8 +169,8 @@ cargo test --doc
 
 ## Recursos
 
-- [Glosario](3-recursos/GLOSARIO.md)
-- [Recursos adicionales](3-recursos/RECURSOS.md)
+- [Glosario](4-resources/GLOSARIO.md)
+- [Recursos adicionales](4-resources/RECURSOS.md)
 
 ---
 

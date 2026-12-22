@@ -44,10 +44,10 @@ struct LruCache<K, V> {
 
 ```bash
 # Ejecutar
-cargo run -p proyecto-cache
+cargo run -p project-cache
 
 # Ejecutar tests
-cargo test -p proyecto-cache
+cargo test -p project-cache
 ```
 
 ## 📊 Ejemplo de Uso
@@ -91,5 +91,5 @@ cache.put("d", 4);   // Elimina 'b' (LRU)
 
 ## 📚 Recursos
 
-- [Teoría: Patrones](../../1-teoria/05-patrones.md)
+- [Teoría: Patrones](../../1-theory/05-patrones.md)
 - [LRU Cache - LeetCode](https://leetcode.com/problems/lru-cache/)

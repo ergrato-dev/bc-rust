@@ -23,7 +23,7 @@ practice-XX-nombre-descriptivo/
 [package]
 name    = "practice-01-nombre"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 # Solo agregar dependencias cuando el ejercicio las requiera explícitamente
 ```

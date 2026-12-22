@@ -77,21 +77,21 @@ Al finalizar esta semana, serás capaz de:
 
 | # | Tema | Archivo | Diagrama |
 |---|------|---------|----------|
-| 1 | Introducción a Axum | [01-intro-axum.md](1-teoria/01-intro-axum.md) | [SVG](0-assets/01-intro-axum.svg) |
-| 2 | Rutas y Handlers | [02-rutas-handlers.md](1-teoria/02-rutas-handlers.md) | [SVG](0-assets/02-rutas-handlers.svg) |
-| 3 | Extractores | [03-extractores.md](1-teoria/03-extractores.md) | [SVG](0-assets/03-extractores.svg) |
-| 4 | Estado y Capas | [04-estado-capas.md](1-teoria/04-estado-capas.md) | [SVG](0-assets/04-estado-capas.svg) |
-| 5 | Proyecto Completo | [05-proyecto-completo.md](1-teoria/05-proyecto-completo.md) | [SVG](0-assets/05-proyecto-completo.svg) |
+| 1 | Introducción a Axum | [01-intro-axum.md](1-theory/01-intro-axum.md) | [SVG](0-assets/01-intro-axum.svg) |
+| 2 | Rutas y Handlers | [02-rutas-handlers.md](1-theory/02-rutas-handlers.md) | [SVG](0-assets/02-rutas-handlers.svg) |
+| 3 | Extractores | [03-extractores.md](1-theory/03-extractores.md) | [SVG](0-assets/03-extractores.svg) |
+| 4 | Estado y Capas | [04-estado-capas.md](1-theory/04-estado-capas.md) | [SVG](0-assets/04-estado-capas.svg) |
+| 5 | Proyecto Completo | [05-proyecto-completo.md](1-theory/05-proyecto-completo.md) | [SVG](0-assets/05-proyecto-completo.svg) |
 
 ### Práctica
 
 | # | Ejercicio | Descripción | Dificultad |
 |---|-----------|-------------|------------|
-| 1 | [Hello Axum](2-practica/practica-01-hello-axum/) | Primer servidor HTTP | ⭐ |
-| 2 | [CRUD Usuarios](2-practica/practica-02-crud/) | API CRUD completa | ⭐⭐ |
-| 3 | [Validación](2-practica/practica-03-validacion/) | Validar requests | ⭐⭐ |
-| 4 | [Middleware](2-practica/practica-04-middleware/) | Logging y auth | ⭐⭐⭐ |
-| 🏆 | [API Tareas](2-practica/proyecto-api-tareas/) | Proyecto final completo | ⭐⭐⭐ |
+| 1 | [Hello Axum](2-practice/practice-01-hello-axum/) | Primer servidor HTTP | ⭐ |
+| 2 | [CRUD Usuarios](2-practice/practice-02-crud/) | API CRUD completa | ⭐⭐ |
+| 3 | [Validación](2-practice/practice-03-validation/) | Validar requests | ⭐⭐ |
+| 4 | [Middleware](2-practice/practice-04-middleware/) | Logging y auth | ⭐⭐⭐ |
+| 🏆 | [API Tareas](2-practice/project-task-api/) | Proyecto final completo | ⭐⭐⭐ |
 
 ---
 
@@ -135,13 +135,13 @@ async fn main() {
 
 ```bash
 # Ejecutar servidor
-docker compose run --rm -p 3000:3000 rust-dev cargo run -p proyecto-api-tareas
+docker compose run --rm -p 3000:3000 rust-dev cargo run -p project-task-api
 
 # Ejecutar tests
-docker compose run --rm rust-dev cargo test -p proyecto-api-tareas
+docker compose run --rm rust-dev cargo test -p project-task-api
 
 # Verificar código
-docker compose run --rm rust-dev cargo clippy -p proyecto-api-tareas
+docker compose run --rm rust-dev cargo clippy -p project-task-api
 ```
 
 ### Probar con curl
@@ -167,21 +167,18 @@ curl -X DELETE http://localhost:3000/users/1
 ## 📊 Estructura del Proyecto API
 
 ```
-proyecto-api-tareas/
+project-task-api/
 ├── Cargo.toml
 ├── src/
 │   ├── main.rs          # Punto de entrada
 │   ├── lib.rs           # Módulos públicos
-│   ├── routes/          # Definición de rutas
-│   │   ├── mod.rs
-│   │   └── tareas.rs
-│   ├── handlers/        # Lógica de handlers
-│   │   ├── mod.rs
-│   │   └── tareas.rs
-│   ├── models/          # Estructuras de datos
-│   │   ├── mod.rs
-│   │   └── tarea.rs
-│   └── state.rs         # Estado compartido
+│   ├── db.rs            # Pool de PostgreSQL
+│   ├── error.rs         # Tipos de error
+│   ├── handlers.rs      # Lógica de handlers
+│   ├── models.rs        # Estructuras de datos
+│   └── routes.rs        # Definición de rutas
+├── migrations/
+│   └── 0001_create_tasks.sql
 ├── tests/
 │   └── api_tests.rs     # Tests de integración
 └── README.md
@@ -243,9 +240,10 @@ Esta semana construirás una **API REST de gestión de tareas** que incluye:
 
 ## 🏁 ¡Felicitaciones!
 
-Al completar esta semana, habrás terminado el **Bootcamp Rust: Zero to Hero**.
+Al completar esta semana, habrás terminado la **ruta base** del bootcamp. Sigue la especialización
+(semanas 18-25), que empieza con [macros](../week-18-macros/README.md).
 
-Durante 17 semanas (68 horas) has aprendido:
+Durante 17 semanas (68 horas de clase) has aprendido:
 
 - ✅ Fundamentos de Rust
 - ✅ Sistema de Ownership

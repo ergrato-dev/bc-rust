@@ -17,26 +17,26 @@ Al finalizar esta semana, serás capaz de:
 
 | Archivo | Tema | Duración |
 |---------|------|----------|
-| [01-box.md](1-teoria/01-box.md) | Box y Heap Allocation | 30 min |
-| [02-rc-arc.md](1-teoria/02-rc-arc.md) | Reference Counting | 35 min |
-| [03-refcell.md](1-teoria/03-refcell.md) | RefCell y Borrowing Runtime | 30 min |
-| [04-interior-mutability.md](1-teoria/04-interior-mutability.md) | Interior Mutability | 25 min |
-| [05-patrones.md](1-teoria/05-patrones.md) | Patrones con Smart Pointers | 30 min |
+| [01-box.md](1-theory/01-box.md) | Box y Heap Allocation | 30 min |
+| [02-rc-arc.md](1-theory/02-rc-arc.md) | Reference Counting | 35 min |
+| [03-refcell.md](1-theory/03-refcell.md) | RefCell y Borrowing Runtime | 30 min |
+| [04-interior-mutability.md](1-theory/04-interior-mutability.md) | Interior Mutability | 25 min |
+| [05-patrones.md](1-theory/05-patrones.md) | Patrones con Smart Pointers | 30 min |
 
 ### Práctica
 
 | Ejercicio | Tema | Dificultad |
 |-----------|------|------------|
-| [practice-01-box](2-practica/practice-01-box/) | Box y tipos recursivos | ⭐⭐ |
-| [practice-02-rc-arc](2-practica/practice-02-rc-arc/) | Rc y Arc | ⭐⭐⭐ |
-| [practice-03-refcell](2-practica/practice-03-refcell/) | RefCell | ⭐⭐⭐ |
-| [practice-04-weak](2-practica/practice-04-weak/) | Weak y ciclos | ⭐⭐⭐⭐ |
+| [practice-01-box](2-practice/practice-01-box/) | Box y tipos recursivos | ⭐⭐ |
+| [practice-02-rc-arc](2-practice/practice-02-rc-arc/) | Rc y Arc | ⭐⭐⭐ |
+| [practice-03-refcell](2-practice/practice-03-refcell/) | RefCell | ⭐⭐⭐ |
+| [practice-04-weak](2-practice/practice-04-weak/) | Weak y ciclos | ⭐⭐⭐⭐ |
 
 ### Proyecto
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [proyecto-cache](3-proyecto/proyecto-cache/) | Sistema de caché con smart pointers |
+| [project-cache](3-project/project-cache/) | Sistema de caché con smart pointers |
 
 ## 🧠 Conceptos Clave
 
@@ -171,11 +171,11 @@ data.lock().unwrap().push(4); // OK
 
 ## 🔗 Recursos
 
-- [Teoría completa](1-teoria/)
-- [Ejercicios prácticos](2-practica/)
-- [Proyecto de la semana](3-proyecto/)
-- [Recursos adicionales](4-recursos/RECURSOS.md)
-- [Glosario](5-glosario/GLOSARIO.md)
+- [Teoría completa](1-theory/)
+- [Ejercicios prácticos](2-practice/)
+- [Proyecto de la semana](3-project/)
+- [Recursos adicionales](4-resources/RECURSOS.md)
+- [Glosario](4-resources/GLOSARIO.md)
 
 ## 📋 Evaluación
 
@@ -192,5 +192,5 @@ Ver [RUBRICA_EVALUACION.md](RUBRICA_EVALUACION.md) para los criterios de evaluac
 
 ---
 
-**Semana anterior:** [Semana 12 - Closures e Iteradores](../semana-12/)  
-**Siguiente semana:** [Semana 14 - Concurrencia](../semana-14/)
+**Semana anterior:** [Semana 12 - Closures e Iteradores](../week-12-closures_e_iteradores/)  
+**Siguiente semana:** [Semana 14 - Concurrencia](../week-14-concurrencia/)

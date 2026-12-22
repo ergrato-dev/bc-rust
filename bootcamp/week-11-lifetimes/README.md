@@ -26,26 +26,26 @@ Al finalizar esta semana, serás capaz de:
 
 | Archivo | Tema | Duración |
 |---------|------|----------|
-| [01-introduccion-lifetimes.md](1-teoria/01-introduccion-lifetimes.md) | ¿Qué son y por qué existen? | 20 min |
-| [02-lifetimes-funciones.md](1-teoria/02-lifetimes-funciones.md) | Anotaciones en funciones | 25 min |
-| [03-lifetimes-structs.md](1-teoria/03-lifetimes-structs.md) | Referencias en estructuras | 20 min |
-| [04-elision-rules.md](1-teoria/04-elision-rules.md) | Reglas de elision | 15 min |
-| [05-lifetimes-avanzados.md](1-teoria/05-lifetimes-avanzados.md) | 'static, bounds y patrones | 20 min |
+| [01-introduccion-lifetimes.md](1-theory/01-introduccion-lifetimes.md) | ¿Qué son y por qué existen? | 20 min |
+| [02-lifetimes-funciones.md](1-theory/02-lifetimes-funciones.md) | Anotaciones en funciones | 25 min |
+| [03-lifetimes-structs.md](1-theory/03-lifetimes-structs.md) | Referencias en estructuras | 20 min |
+| [04-elision-rules.md](1-theory/04-elision-rules.md) | Reglas de elision | 15 min |
+| [05-lifetimes-avanzados.md](1-theory/05-lifetimes-avanzados.md) | 'static, bounds y patrones | 20 min |
 
 ### Práctica (2 horas)
 
 | Ejercicio | Tema | Dificultad |
 |-----------|------|------------|
-| [practica-01](2-practica/practice-01-lifetimes-basic/) | Lifetimes básicos en funciones | ⭐⭐ |
-| [practica-02](2-practica/practice-02-lifetimes-structs/) | Structs con referencias | ⭐⭐⭐ |
-| [practica-03](2-practica/practice-03-elision/) | Reglas de elision | ⭐⭐ |
-| [practica-04](2-practica/practice-04-lifetimes-advanced/) | Patrones avanzados | ⭐⭐⭐⭐ |
+| [practica-01](2-practice/practice-01-lifetimes-basic/) | Lifetimes básicos en funciones | ⭐⭐ |
+| [practica-02](2-practice/practice-02-lifetimes-structs/) | Structs con referencias | ⭐⭐⭐ |
+| [practica-03](2-practice/practice-03-elision/) | Reglas de elision | ⭐⭐ |
+| [practica-04](2-practice/practice-04-lifetimes-advanced/) | Patrones avanzados | ⭐⭐⭐⭐ |
 
 ### Proyecto (30 min)
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [project-parser](3-proyecto/project-parser/) | Parser de texto con referencias eficientes |
+| [project-parser](3-project/project-parser/) | Parser de texto con referencias eficientes |
 
 ## 🗺️ Mapa Conceptual
 
@@ -127,8 +127,8 @@ let s: &'static str = "Hola mundo";
 
 ## 🔗 Recursos Adicionales
 
-- [4-recursos/RECURSOS.md](4-recursos/RECURSOS.md) - Enlaces y material extra
-- [5-glosario/GLOSARIO.md](5-glosario/GLOSARIO.md) - Términos clave
+- [4-resources/RECURSOS.md](4-resources/RECURSOS.md) - Enlaces y material extra
+- [5-glossary/GLOSARIO.md](5-glossary/GLOSARIO.md) - Términos clave
 
 ## ❓ Preguntas Frecuentes
 
@@ -152,4 +152,4 @@ Que el lifetime 'a debe vivir al menos tanto como 'b (outlives).
 ---
 
 **Navegación:**
-← [Semana 10: Genéricos](../semana-10/README.md) | [Semana 12: Closures e Iteradores](../semana-12/README.md) →
+← [Semana 10: Genéricos](../week-10-generics/README.md) | [Semana 12: Closures e Iteradores](../week-12-closures_e_iteradores/README.md) →

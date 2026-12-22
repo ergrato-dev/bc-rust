@@ -160,7 +160,7 @@ pub unsafe extern "C" fn motor_free(ptr: *mut Motor) {
 
 ```bash
 # Instalar
-cargo install cbindgen@0.29.3
+cargo install --locked cbindgen@0.29.3
 
 # cbindgen.toml (en la raíz del crate)
 cat > cbindgen.toml << 'EOF'

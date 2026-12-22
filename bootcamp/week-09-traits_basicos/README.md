@@ -15,11 +15,11 @@ Al finalizar esta semana, serás capaz de:
 
 | Tema | Archivo | Descripción |
 |------|---------|-------------|
-| Introducción a Traits | [01-introduccion-traits.md](1-teoria/01-introduccion-traits.md) | Qué son, por qué existen, sintaxis básica |
-| Implementación | [02-implementacion-traits.md](1-teoria/02-implementacion-traits.md) | `impl Trait for Type`, métodos default |
-| Traits Derivables | [03-traits-derivables.md](1-teoria/03-traits-derivables.md) | `#[derive()]`, Debug, Clone, Copy, PartialEq |
-| Traits Estándar | [04-traits-estandar.md](1-teoria/04-traits-estandar.md) | Display, Default, From/Into, Iterator |
-| Trait Bounds | [05-trait-bounds.md](1-teoria/05-trait-bounds.md) | Restricciones genéricas, `where` clauses |
+| Introducción a Traits | [01-introduccion-traits.md](1-theory/01-introduccion-traits.md) | Qué son, por qué existen, sintaxis básica |
+| Implementación | [02-implementacion-traits.md](1-theory/02-implementacion-traits.md) | `impl Trait for Type`, métodos default |
+| Traits Derivables | [03-traits-derivables.md](1-theory/03-traits-derivables.md) | `#[derive()]`, Debug, Clone, Copy, PartialEq |
+| Traits Estándar | [04-traits-estandar.md](1-theory/04-traits-estandar.md) | Display, Default, From/Into, Iterator |
+| Trait Bounds | [05-trait-bounds.md](1-theory/05-trait-bounds.md) | Restricciones genéricas, `where` clauses |
 
 ## 🗓️ Distribución del Tiempo (4 horas)
 
@@ -76,7 +76,7 @@ fn crear_descripcion(d: &impl Describible) -> String {
 ## 📁 Estructura de la Semana
 
 ```
-semana-09/
+week-09-traits_basicos/
 ├── README.md
 ├── RUBRICA_EVALUACION.md
 ├── 0-assets/
@@ -85,24 +85,24 @@ semana-09/
 │   ├── 03-derivables.svg
 │   ├── 04-traits-estandar.svg
 │   └── 05-trait-bounds.svg
-├── 1-teoria/
+├── 1-theory/
 │   ├── 01-introduccion-traits.md
 │   ├── 02-implementacion-traits.md
 │   ├── 03-traits-derivables.md
 │   ├── 04-traits-estandar.md
 │   └── 05-trait-bounds.md
-├── 2-practica/
+├── 2-practice/
 │   ├── practice-01-define-traits/
 │   ├── practice-02-implement-traits/
 │   ├── practice-03-derivable-traits/
 │   └── practice-04-trait-bounds/
-├── 3-proyecto/
+├── 3-project/
 │   └── project-shapes/
-├── 4-recursos/
+├── 4-resources/
 │   ├── ebook-free.md
 │   ├── videografia.md
 │   └── webgrafia.md
-└── 5-glosario/
+└── 5-glossary/
     └── glosario.md
 ```
 
@@ -110,7 +110,7 @@ semana-09/
 
 | ⬅️ Anterior | 🏠 Inicio | ➡️ Siguiente |
 |:------------|:--------:|-------------:|
-| [Semana 08: Colecciones](../semana-08/README.md) | [Bootcamp](../BOOTCAMP-COMPLETO.md) | [Semana 10: Generics](../semana-10/README.md) |
+| [Semana 08: Colecciones](../week-08-colecciones/README.md) | [Bootcamp](../../README.md) | [Semana 10: Generics](../week-10-generics/README.md) |
 
 ## 💡 Tips de la Semana
 

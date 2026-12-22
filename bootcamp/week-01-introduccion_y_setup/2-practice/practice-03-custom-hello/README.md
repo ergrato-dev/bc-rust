@@ -22,7 +22,7 @@ Crear un programa Hello World personalizado usando `println!`, variables y forma
 
 ```bash
 # En el contenedor Docker
-cd bootcamp/semana-01/2-practica
+cd bootcamp/week-01-introduccion_y_setup/2-practice
 cargo new hello-personalizado
 cd hello-personalizado
 ```

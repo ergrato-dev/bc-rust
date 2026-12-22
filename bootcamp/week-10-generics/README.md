@@ -26,26 +26,26 @@ Al finalizar esta semana, serás capaz de:
 
 | Archivo | Tema | Duración |
 |---------|------|----------|
-| [01-introduccion-generics.md](1-teoria/01-introduccion-generics.md) | ¿Qué son los Generics? | 20 min |
-| [02-funciones-genericas.md](1-teoria/02-funciones-genericas.md) | Funciones Genéricas | 20 min |
-| [03-structs-genericos.md](1-teoria/03-structs-genericos.md) | Structs y Enums Genéricos | 20 min |
-| [04-trait-bounds.md](1-teoria/04-trait-bounds.md) | Trait Bounds en Generics | 20 min |
-| [05-generics-avanzados.md](1-teoria/05-generics-avanzados.md) | Generics Avanzados | 20 min |
+| [01-introduccion-generics.md](1-theory/01-introduccion-generics.md) | ¿Qué son los Generics? | 20 min |
+| [02-funciones-genericas.md](1-theory/02-funciones-genericas.md) | Funciones Genéricas | 20 min |
+| [03-structs-genericos.md](1-theory/03-structs-genericos.md) | Structs y Enums Genéricos | 20 min |
+| [04-trait-bounds.md](1-theory/04-trait-bounds.md) | Trait Bounds en Generics | 20 min |
+| [05-generics-avanzados.md](1-theory/05-generics-avanzados.md) | Generics Avanzados | 20 min |
 
 ### 2. Práctica (1.5 horas)
 
 | Ejercicio | Tema | Duración |
 |-----------|------|----------|
-| [practica-01](2-practica/practice-01-generic-functions/) | Funciones Genéricas | 20 min |
-| [practica-02](2-practica/practice-02-generic-structs/) | Structs Genéricos | 25 min |
-| [practica-03](2-practica/practice-03-trait-bounds/) | Trait Bounds | 25 min |
-| [practica-04](2-practica/practice-04-advanced-generics/) | Generics Avanzados | 20 min |
+| [practica-01](2-practice/practice-01-generic-functions/) | Funciones Genéricas | 20 min |
+| [practica-02](2-practice/practice-02-generic-structs/) | Structs Genéricos | 25 min |
+| [practica-03](2-practice/practice-03-trait-bounds/) | Trait Bounds | 25 min |
+| [practica-04](2-practice/practice-04-advanced-generics/) | Generics Avanzados | 20 min |
 
 ### 3. Proyecto (1 hora)
 
 | Proyecto | Descripción |
 |----------|-------------|
-| [project-container](3-proyecto/project-container/) | Contenedor genérico con operaciones |
+| [project-container](3-project/project-container/) | Contenedor genérico con operaciones |
 
 ## 🗺️ Mapa Conceptual
 
@@ -249,4 +249,4 @@ let s = identidad("hola");
 
 | Anterior | Índice | Siguiente |
 |----------|--------|-----------|
-| [Semana 09: Traits](../semana-09/) | [Bootcamp](../BOOTCAMP-COMPLETO.md) | [Semana 11: Lifetimes](../semana-11/) |
+| [Semana 09: Traits](../week-09-traits_basicos/) | [Bootcamp](../../README.md) | [Semana 11: Lifetimes](../week-11-lifetimes/) |

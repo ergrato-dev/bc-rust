@@ -21,7 +21,7 @@ Explorar el compilador de Rust, entender sus mensajes de error, y experimentar c
 ### Paso 1: Crear Proyecto de Exploración
 
 ```bash
-cd bootcamp/semana-01/2-practica
+cd bootcamp/week-01-introduccion_y_setup/2-practice
 cargo new exploracion
 cd exploracion
 ```

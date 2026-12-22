@@ -135,7 +135,7 @@ c.free();               // liberar memoria (importante en loops)
 
 ```bash
 # Instalar
-cargo install wasm-pack@0.15.1
+cargo install --locked wasm-pack@0.15.1
 
 # Targets disponibles
 wasm-pack build --target web       # ESModule para navegador

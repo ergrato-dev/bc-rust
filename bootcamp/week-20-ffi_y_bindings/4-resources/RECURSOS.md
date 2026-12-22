@@ -11,20 +11,20 @@
 
 ```bash
 # Generar bindings C desde código C existente
-cargo install bindgen-cli
+cargo install --locked bindgen-cli@0.73.1
 
 # Generar headers C desde Rust
-cargo install cbindgen@0.29.3
+cargo install --locked cbindgen@0.29.3
 
 # Compilar extensiones Python
-pip install maturin
+uv tool install maturin==1.15.0
 
 # Compilar addons Node.js
-npm install -g @napi-rs/cli
+pnpm --package=@napi-rs/cli@3.11.1 dlx napi build --platform
 ```
 
 ## 📚 Artículos
 
 - [Calling C from Rust](https://doc.rust-lang.org/std/ffi/index.html)
 - [Rust FFI Guide](https://michael-f-bryan.github.io/rust-ffi-guide/)
-- [PyO3: From Zero to Python Extension](https://pyo3.rs/v0.23.0/getting-started)
+- [PyO3: From Zero to Python Extension](https://pyo3.rs/v0.29.3/getting-started.html)

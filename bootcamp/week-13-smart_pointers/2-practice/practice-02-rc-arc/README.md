@@ -83,4 +83,4 @@ thread::spawn(move || println!("{}", arc)); // OK
 ## 📚 Recursos
 
 - [Rc en The Rust Book](https://doc.rust-lang.org/book/ch15-04-rc.html)
-- [Teoría: Rc y Arc](../../1-teoria/02-rc-arc.md)
+- [Teoría: Rc y Arc](../../1-theory/02-rc-arc.md)

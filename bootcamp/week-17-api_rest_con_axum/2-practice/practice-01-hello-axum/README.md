@@ -15,7 +15,7 @@ Crear tu primer servidor HTTP con Axum, definiendo rutas simples y usando parám
 
 ```bash
 # Desde el contenedor Docker
-docker compose run --rm -p 3000:3000 rust-dev cargo run -p practica-01-hello-axum
+docker compose run --rm -p 3000:3000 rust-dev cargo run -p practice-01-hello-axum
 ```
 
 ## 🧪 Probar
@@ -38,7 +38,7 @@ curl http://localhost:3000/saludo/Ana
 ## 📝 Tests
 
 ```bash
-docker compose run --rm rust-dev cargo test -p practica-01-hello-axum
+docker compose run --rm rust-dev cargo test -p practice-01-hello-axum
 ```
 
 ## 💡 Conceptos Clave

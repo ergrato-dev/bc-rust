@@ -191,16 +191,16 @@
 
 ```bash
 # Verificar que compila
-cargo check -p proyecto-cache
+cargo check -p project-cache
 
 # Ejecutar tests
-cargo test -p proyecto-cache
+cargo test -p project-cache
 
 # Verificar memory leaks (si disponible)
-cargo +nightly miri test -p proyecto-cache
+cargo +nightly miri test -p project-cache
 
 # Clippy para best practices
-cargo clippy -p proyecto-cache
+cargo clippy -p project-cache
 ```
 
 ### Errores Comunes a Buscar

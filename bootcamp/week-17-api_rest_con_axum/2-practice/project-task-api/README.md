@@ -32,7 +32,7 @@ The API includes interactive documentation with **Swagger UI**:
 ## 🏗️ Architecture
 
 ```
-proyecto-api-tareas/
+project-task-api/
 ├── Cargo.toml
 ├── src/
 │   ├── main.rs        # Entry point + OpenAPI
@@ -77,13 +77,13 @@ proyecto-api-tareas/
 ```bash
 # Desde la raíz del proyecto
 docker compose run --rm -p 3000:3000 rust-dev \
-    cargo run -p proyecto-api-tareas
+    cargo run -p project-task-api
 ```
 
 ### Local
 
 ```bash
-cargo run -p proyecto-api-tareas
+cargo run -p project-task-api
 ```
 
 El servidor iniciará en `http://localhost:3000`.
@@ -180,22 +180,22 @@ curl http://localhost:3000/tasks/stats
 ```bash
 # With Docker Compose
 docker compose run --rm rust-dev \
-    cargo test -p proyecto-api-tareas
+    cargo test -p project-task-api
 
 # Local
-cargo test -p proyecto-api-tareas
+cargo test -p project-task-api
 ```
 
 ### Run specific test
 
 ```bash
-cargo test -p proyecto-api-tareas test_create_task_success
+cargo test -p project-task-api test_create_task_success
 ```
 
 ### Show test output
 
 ```bash
-cargo test -p proyecto-api-tareas -- --nocapture
+cargo test -p project-task-api -- --nocapture
 ```
 
 ---

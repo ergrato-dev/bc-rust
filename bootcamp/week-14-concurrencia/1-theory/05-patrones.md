@@ -407,5 +407,5 @@ condvar.wait(lock).unwrap();
 
 ## 📖 Recursos
 
-- [Glosario](../3-recursos/GLOSARIO.md)
-- [Recursos adicionales](../3-recursos/RECURSOS.md)
+- [Glosario](../4-resources/GLOSARIO.md)
+- [Recursos adicionales](../4-resources/RECURSOS.md)

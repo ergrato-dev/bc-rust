@@ -245,8 +245,9 @@ pyo3 = "0.29.3"
 
 ```bash
 # Flujo de desarrollo
-pip install maturin
-maturin develop          # instala en el entorno Python activo
+uv tool install maturin==1.15.0   # ya viene en el contenedor
+uv venv && source .venv/bin/activate
+maturin develop --uv        # instala en el entorno Python activo
 python -c "import nombre_del_crate; print(nombre_del_crate.funcion())"
 
 # Distribución

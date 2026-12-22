@@ -282,4 +282,4 @@ fn main() {
 
 ## 🔗 Navegación
 
-[← Shadowing](./04-shadowing.md) | [Prácticas →](../2-practica/)
+[← Shadowing](./04-shadowing.md) | [Prácticas →](../2-practice/)

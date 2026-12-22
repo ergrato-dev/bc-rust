@@ -17,7 +17,7 @@ Implementar una API REST completa con operaciones CRUD (Create, Read, Update, De
 ## ▶️ Ejecutar
 
 ```bash
-docker compose run --rm -p 3000:3000 rust-dev cargo run -p practica-02-crud
+docker compose run --rm -p 3000:3000 rust-dev cargo run -p practice-02-crud
 ```
 
 ## 🧪 Probar con curl
@@ -57,7 +57,7 @@ curl http://localhost:3000/usuarios/2
 ## 📝 Tests
 
 ```bash
-docker compose run --rm rust-dev cargo test -p practica-02-crud
+docker compose run --rm rust-dev cargo test -p practice-02-crud
 ```
 
 ## 💡 Conceptos Clave

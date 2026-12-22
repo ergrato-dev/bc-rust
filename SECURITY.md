@@ -4,7 +4,8 @@
 
 | Versión | Soportada |
 |---------|-----------|
-| 1.x     | ✅        |
+| 2.x     | ✅        |
+| 1.x     | ❌        |
 
 ## Reportar una Vulnerabilidad
 
@@ -12,12 +13,12 @@ Si descubres una vulnerabilidad de seguridad en este proyecto, por favor sigue e
 
 ### 🚨 No Reportar Públicamente
 
-**No** abras un issue público para vulnerabilidades de seguridad.
+**No** publiques los detalles de una vulnerabilidad en un issue.
 
 ### 📧 Contacto Privado
 
-1. Envía un correo a los mantenedores del proyecto
-2. O usa la función de "Security Advisories" de GitHub
+Abre un [Issue](https://github.com/ergrato-dev/bc-rust/issues) que diga solo que necesitas un canal privado,
+sin detalles de la vulnerabilidad. Los mantenedores te responderán con uno.
 
 ### 📋 Información a Incluir
 

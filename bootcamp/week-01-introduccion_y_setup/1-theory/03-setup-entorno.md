@@ -158,7 +158,7 @@ docker run -it --rm -v $(pwd):/workspace -w /workspace rust:1.99.1-slim-bookworm
 ```
 /workspace/                    ← Tu código (montado desde el host)
 ├── bootcamp/
-│   ├── semana-01/
+│   ├── week-01-introduccion_y_setup/
 │   └── ...
 ├── Cargo.toml
 └── ...

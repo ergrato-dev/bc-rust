@@ -28,7 +28,7 @@
 
 1. ¿Qué es WebAssembly y cuáles son sus ventajas sobre JavaScript puro? (5 pts)
 2. ¿Por qué no se puede usar `std::thread` en WASM? (5 pts)
-3. ¿Qué diferencia hay entre `wasm32-unknown-unknown` y `wasm32-wasi`? (5 pts)
+3. ¿Qué diferencia hay entre `wasm32-unknown-unknown` y `wasm32-wasip1`? (5 pts)
 4. ¿Qué hace `wasm-bindgen` a nivel de código? (5 pts)
 5. ¿Cómo se transfieren strings entre WASM y JavaScript? (5 pts)
 6. ¿Qué es Wasmtime y para qué sirve? (5 pts)

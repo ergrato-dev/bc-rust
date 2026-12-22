@@ -342,5 +342,5 @@ fn main() {
 ## 🔗 Recursos
 
 - [Anterior: Interior Mutability](04-interior-mutability.md)
-- [Práctica: Ejercicios](../2-practica/)
-- [Proyecto: Sistema de Caché](../3-proyecto/)
+- [Práctica: Ejercicios](../2-practice/)
+- [Proyecto: Sistema de Caché](../3-project/)

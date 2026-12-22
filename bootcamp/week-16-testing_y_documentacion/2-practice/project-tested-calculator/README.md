@@ -18,7 +18,7 @@ Implementar una calculadora completa con:
 ## Estructura
 
 ```
-proyecto-calculadora-testeada/
+project-tested-calculator/
 +-- Cargo.toml
 +-- src/
 |   +-- lib.rs

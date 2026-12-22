@@ -229,10 +229,10 @@ mi-proyecto/
 
 ```bash
 # Watch mode (recompila al guardar)
-cargo watch -x run
+bacon run
 
 # Solo check (más rápido)
-cargo watch -x check
+bacon
 ```
 
 ### Ver tamaño del binario
@@ -298,4 +298,4 @@ cargo clippy
 ---
 
 **Anterior**: [Setup del Entorno](03-setup-entorno.md)  
-**Siguiente**: [Ejercicios Prácticos](../2-practica/)
+**Siguiente**: [Ejercicios Prácticos](../2-practice/)
