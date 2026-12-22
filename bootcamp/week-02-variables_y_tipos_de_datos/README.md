@@ -87,7 +87,7 @@ Ver [Rúbrica de Evaluación](./RUBRICA_EVALUACION.md) para detalles.
 
 ## 🔗 Conexión con Otras Semanas
 
-```
+```text
 Semana 01          Semana 02           Semana 03
 ───────────────────────────────────────────────────
  Setup &     →    Variables    →    Ownership

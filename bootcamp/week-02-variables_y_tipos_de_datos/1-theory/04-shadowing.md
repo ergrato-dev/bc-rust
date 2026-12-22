@@ -136,7 +136,7 @@ fn main() {
 ```
 
 **Output:**
-```
+```text
 Dentro del bloque: x = 10
 Fuera del bloque: x = 5
 ```
@@ -147,7 +147,7 @@ Fuera del bloque: x = 5
 
 ### 1. Si Confunde el Código
 
-```rust
+```rust,ignore
 // ❌ Confuso - muchas re-declaraciones
 fn main() {
     let x = 1;
@@ -228,7 +228,7 @@ fn main() {
 <details>
 <summary>Ver respuesta</summary>
 
-```
+```text
 Inner: 12
 Outer: 6
 ```

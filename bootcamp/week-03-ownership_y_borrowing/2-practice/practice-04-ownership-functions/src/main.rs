@@ -15,26 +15,22 @@ fn main() {
 
 // a) Count characters - only needs to read
 fn count_characters(s: &str) -> usize {
-    s.chars().count()
+    todo!("Count chars, not bytes")
 }
 
 // b) Convert to uppercase in-place
 fn to_uppercase(s: &mut String) {
-    *s = s.to_uppercase();
+    todo!("Replace the value behind the reference: *s = ...")
 }
 
 // c) Create greeting - returns new String
 fn create_greeting(name: &str) -> String {
-    format!("Hello, {}!", name)
+    todo!("Use format!")
 }
 
 // d) Take first element - consumes the vector
-fn take_first<T>(mut vec: Vec<T>) -> Option<T> {
-    if vec.is_empty() {
-        None
-    } else {
-        Some(vec.remove(0))
-    }
+fn take_first<T>(vec: Vec<T>) -> Option<T> {
+    todo!("Beware of the empty vector")
 }
 
 fn exercise2() {
@@ -76,11 +72,9 @@ fn exercise2() {
 //     sum + max
 // }
 
-// AFTER (using reference):
+// AFTER: the signature already takes a reference; write the body
 fn process_data(data: &[i32]) -> i32 {
-    let sum: i32 = data.iter().sum();
-    let max = *data.iter().max().unwrap_or(&0);
-    sum + max
+    todo!("Rewrite the BEFORE version without clone()")
 }
 
 fn exercise3() {
@@ -102,33 +96,22 @@ fn exercise3() {
 
 // Add - needs to modify → &mut
 fn add_item(items: &mut Vec<String>, item: &str) {
-    items.push(item.to_string());
+    todo!("push() an owned String")
 }
 
 // Contains - read only → &
 fn contains_item(items: &[String], item: &str) -> bool {
-    for current in items {
-        if current == item {
-            return true;
-        }
-    }
-    false
+    todo!("Walk through the items comparing each one")
 }
 
 // Remove - needs to modify → &mut
 fn remove_item(items: &mut Vec<String>, item: &str) -> bool {
-    for i in 0..items.len() {
-        if items[i] == item {
-            items.remove(i);
-            return true;
-        }
-    }
-    false
+    todo!("Find the index and remove() it")
 }
 
 // Consume - the caller loses the inventory → T
 fn into_report(items: Vec<String>) -> String {
-    items.join(", ")
+    todo!("Use join() with a comma and a space as separator")
 }
 
 fn exercise4() {

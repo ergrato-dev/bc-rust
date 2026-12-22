@@ -88,7 +88,7 @@ enum Mensaje {
 
 ### Match Exhaustivo
 
-```rust
+```rust,ignore
 match direccion {
     Direccion::Norte => println!("↑"),
     Direccion::Sur => println!("↓"),

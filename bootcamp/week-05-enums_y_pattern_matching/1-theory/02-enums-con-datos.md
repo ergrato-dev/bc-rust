@@ -198,7 +198,7 @@ fn main() {
 
 ## Ejemplo Práctico: Mensajes de Red
 
-```rust
+```rust,ignore
 enum MensajeRed {
     Ping,
     Pong,

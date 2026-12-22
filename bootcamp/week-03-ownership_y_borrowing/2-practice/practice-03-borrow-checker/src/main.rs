@@ -5,42 +5,43 @@
 fn main() {
     println!("=== Practice 03: Borrow Checker ===\n");
     
-    exercise1_solution_a();
-    exercise1_solution_b();
+    exercise1_reorganize();
+    exercise1_copy();
     exercise2();
     exercise3();
     exercise4();
 }
 
-// Exercise 1 - Solution A: Reorganize code
-fn exercise1_solution_a() {
+// Exercise 1A: Reorganize code
+fn exercise1_reorganize() {
     println!("--- Exercise 1A: Reorganize ---");
     
     let mut numbers = vec![1, 2, 3, 4, 5];
     
-    // TODO: Reorganize to make it work
-    // Hint: use first BEFORE modifying
-    
-    let first = &numbers[0];
-    println!("  First: {}", first);
-    // numbers.push(6); // <- Where should this go?
+    // TODO: This version does not compile. Uncomment it, read the error
+    // and reorder the lines so that the borrow ends before push().
+    // let first = &numbers[0];
+    // numbers.push(6);
+    // println!("  First: {}", first);
+    numbers.push(6); // <- delete this line when you uncomment the block
     
     println!("  Vector: {:?}", numbers);
     println!();
 }
 
-// Exercise 1 - Solution B: Clone the value
-fn exercise1_solution_b() {
-    println!("--- Exercise 1B: Clone ---");
+// Exercise 1B: Copy the value
+fn exercise1_copy() {
+    println!("--- Exercise 1B: Copy ---");
     
     let mut numbers = vec![1, 2, 3, 4, 5];
     
-    // TODO: Clone the value to not depend on the reference
-    let first = numbers[0]; // <- i32 is Copy, doesn't need clone!
+    // TODO: Same goal, but store the VALUE instead of a reference,
+    // so push() can go before println!. (Do you need clone() for an i32?)
+    // let first = ...;
     
     numbers.push(6);
     
-    println!("  First (copied): {}", first);
+    // println!("  First (copied): {}", first);
     println!("  Vector: {:?}", numbers);
     println!();
 }
@@ -51,37 +52,24 @@ fn exercise2() {
     
     let mut text = String::from("Hello");
     
-    // TODO: Reorganize this code to compile
-    // The goal is to print the original text AND then modify it
-    
-    // Version with error:
+    // TODO: Uncomment and reorganize to compile. The goal is to print
+    // the original text AND then modify it.
     // let r1 = &text;
     // let r2 = &text;
     // let r3 = &mut text;  // ERROR: conflict
-    // println!("{}, {}", r1, r2);
+    // println!("  Immutable refs: {}, {}", r1, r2);
     // r3.push_str(" world");
+    // println!("  Mutable ref: {}", r3);
+    text.push('!'); // <- delete this line when you uncomment the block
     
-    // Corrected version:
-    {
-        let r1 = &text;
-        let r2 = &text;
-        println!("  Immutable refs: {}, {}", r1, r2);
-    } // r1 and r2 end here
-    
-    {
-        let r3 = &mut text;
-        r3.push_str(" world");
-        println!("  Mutable ref: {}", r3);
-    }
-    
+    println!("  Text: {}", text);
     println!();
 }
 
 // Exercise 3: Return ownership instead of reference
 // This function CANNOT return &String to a local variable
 fn create_message() -> String {
-    let s = String::from("Hello from the function");
-    s  // Return ownership, not reference
+    todo!("Return \"Hello from the function\" as an owned String")
 }
 
 fn exercise3() {
@@ -98,16 +86,14 @@ fn exercise4() {
     
     let mut s = String::from("hello");
     
-    let r1 = &s;           // Immutable borrow starts
-    println!("  r1: {}", r1);  // Last use of r1 → borrow ENDS here
+    let r1 = &s;           // Where does this borrow end?
+    println!("  r1: {}", r1);
     
-    let r2 = &s;           // New immutable borrow
-    let r3 = &s;           // Another immutable borrow
-    println!("  r2: {}, r3: {}", r2, r3);  // Last use of r2 and r3
+    let r2 = &s;           // And this one?
+    let r3 = &s;
+    println!("  r2: {}, r3: {}", r2, r3);
     
-    // Here r1, r2, r3 no longer exist (NLL)
-    
-    let r4 = &mut s;       // ✅ OK: no active immutable refs
+    let r4 = &mut s;       // TODO: Why does this compile? Write your answer here
     r4.push_str("!");
     println!("  r4: {}", r4);
     

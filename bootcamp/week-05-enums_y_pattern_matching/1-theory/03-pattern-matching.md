@@ -32,7 +32,7 @@ fn valor_en_centavos(moneda: Moneda) -> u32 {
 
 El compilador **garantiza** que cubras todos los casos:
 
-```rust
+```rust,compile_fail
 enum Direccion {
     Norte,
     Sur,
@@ -56,7 +56,7 @@ fn mover(dir: Direccion) {
 
 Para "todo lo demás":
 
-```rust
+```rust,ignore
 fn mover(dir: Direccion) {
     match dir {
         Direccion::Norte => println!("↑"),
@@ -187,7 +187,7 @@ fn manejar(evento: Evento) {
 
 Retorna un valor:
 
-```rust
+```rust,ignore
 let descripcion = match moneda {
     Moneda::Peso => "Peso argentino",
     Moneda::Dolar => "Dólar estadounidense",
@@ -305,7 +305,7 @@ Que imprima información apropiada para cada caso.
 <details>
 <summary>Ver respuesta</summary>
 
-```rust
+```rust,ignore
 match resultado {
     Resultado::Ok { valor, tiempo } => {
         println!("Éxito: {} en {}ms", valor, tiempo);

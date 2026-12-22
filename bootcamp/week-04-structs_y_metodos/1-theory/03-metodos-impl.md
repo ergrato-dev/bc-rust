@@ -86,7 +86,7 @@ impl Contador {
 
 Usan `&self` para tomar prestada la instancia sin modificarla:
 
-```rust
+```rust,ignore
 impl Rectangulo {
     fn area(&self) -> u32 {
         self.ancho * self.alto
@@ -112,7 +112,7 @@ impl Rectangulo {
 
 Usan `&mut self` para poder modificar los campos:
 
-```rust
+```rust,ignore
 impl Rectangulo {
     fn escalar(&mut self, factor: u32) {
         self.ancho *= factor;
@@ -134,7 +134,7 @@ impl Rectangulo {
 
 ### Uso
 
-```rust
+```rust,ignore
 fn main() {
     let mut rect = Rectangulo { ancho: 10, alto: 5 };
     
@@ -179,7 +179,7 @@ fn main() {
 
 ## Métodos con Parámetros
 
-```rust
+```rust,ignore
 impl Rectangulo {
     fn puede_contener(&self, otro: &Rectangulo) -> bool {
         self.ancho > otro.ancho && self.alto > otro.alto
@@ -245,7 +245,7 @@ impl Usuario {
 
 Rust automáticamente añade `&`, `&mut` o `*` al llamar métodos:
 
-```rust
+```rust,ignore
 let rect = Rectangulo { ancho: 10, alto: 5 };
 
 // Estas dos formas son equivalentes:

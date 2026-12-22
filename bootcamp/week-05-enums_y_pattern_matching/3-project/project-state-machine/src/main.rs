@@ -9,8 +9,8 @@
 enum OrderStatus {
     Created { date: String },
     Paid { date: String, amount: f64 },
-    Shipped { date: String, tracking: String },
-    Delivered { date: String },
+    Shipped { date: String, amount: f64, tracking: String },
+    Delivered { date: String, amount: f64, tracking: String },
     Cancelled { date: String, reason: String },
     Returned { date: String, reason: String },
 }
@@ -315,6 +315,29 @@ mod tests {
         
         order.cancel("Test").unwrap();
         assert!(order.is_final_state());
+    }
+
+    #[test]
+    fn test_amount_and_tracking_survive_delivery() {
+        let mut order = Order::new(1, "Test", vec![]);
+        order.pay(150.0).unwrap();
+        order.ship("ABC123").unwrap();
+        order.deliver().unwrap();
+
+        assert_eq!(order.get_amount(), Some(150.0));
+        assert_eq!(order.get_tracking(), Some("ABC123"));
+    }
+
+    #[test]
+    fn test_list_by_status() {
+        let mut manager = OrderManager::new();
+        let id = manager.create_order("A", vec![]);
+        manager.create_order("B", vec![]);
+        manager.find_mut(id).unwrap().pay(100.0).unwrap();
+
+        assert_eq!(manager.list_by_status("paid").len(), 1);
+        assert_eq!(manager.list_by_status("created").len(), 1);
+        assert!(manager.list_by_status("shipped").is_empty());
     }
 
     // --- Manager Tests ---

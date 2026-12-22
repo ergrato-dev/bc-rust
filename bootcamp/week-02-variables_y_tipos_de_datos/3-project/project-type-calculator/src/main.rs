@@ -9,7 +9,7 @@ use std::mem::size_of;
 // ============================================
 // CONSTANTS
 // ============================================
-const PI: f64 = 3.14159265358979;
+const PI: f64 = std::f64::consts::PI;
 const DAYS_PER_YEAR: u32 = 365;
 const HOURS_PER_DAY: u32 = 24;
 const MINUTES_PER_HOUR: u32 = 60;
@@ -60,19 +60,19 @@ fn demo_geometry() {
 }
 
 fn calculate_rectangle_area(width: f64, height: f64) -> f64 {
-    width * height
+    todo!("width times height")
 }
 
 fn calculate_rectangle_perimeter(width: f64, height: f64) -> f64 {
-    2.0 * (width + height)
+    todo!("Sum of the four sides")
 }
 
 fn calculate_circle_area(radius: f64) -> f64 {
-    PI * radius * radius
+    todo!("PI times the radius squared")
 }
 
 fn calculate_circumference(radius: f64) -> f64 {
-    2.0 * PI * radius
+    todo!("Two times PI times the radius")
 }
 
 // ============================================
@@ -92,103 +92,32 @@ fn demo_temperature() {
 }
 
 fn celsius_to_fahrenheit(c: f64) -> f64 {
-    c * 9.0 / 5.0 + 32.0
+    todo!("F = C * 9/5 + 32")
 }
 
 fn fahrenheit_to_celsius(f: f64) -> f64 {
-    (f - 32.0) * 5.0 / 9.0
+    todo!("C = (F - 32) * 5/9")
 }
 
 // ============================================
 // LEVEL 1: STATISTICS
 // ============================================
 fn demo_statistics() {
-    println!("═══ 📊 STATISTICS ═══\n");
-
-    // Using mutable variables to accumulate
-    let n1: i32 = 10;
-    let n2: i32 = 25;
-    let n3: i32 = 8;
-    let n4: i32 = 42;
-    let n5: i32 = 15;
-
-    println!("Numbers: {}, {}, {}, {}, {}", n1, n2, n3, n4, n5);
-    
-    let sum = n1 + n2 + n3 + n4 + n5;
-    let average = sum as f64 / 5.0;
-    
-    // Find min and max manually
-    let mut minimum = n1;
-    if n2 < minimum { minimum = n2; }
-    if n3 < minimum { minimum = n3; }
-    if n4 < minimum { minimum = n4; }
-    if n5 < minimum { minimum = n5; }
-
-    let mut maximum = n1;
-    if n2 > maximum { maximum = n2; }
-    if n3 > maximum { maximum = n3; }
-    if n4 > maximum { maximum = n4; }
-    if n5 > maximum { maximum = n5; }
-
-    println!("  Sum: {}", sum);
-    println!("  Average: {:.2}", average);
-    println!("  Minimum: {}", minimum);
-    println!("  Maximum: {}", maximum);
-    println!();
+    todo!("Declare 5 i32 numbers and print their sum, average (f64), minimum and maximum")
 }
 
 // ============================================
 // LEVEL 2: TYPE EXPLORER
 // ============================================
 fn demo_type_explorer() {
-    println!("═══ 🔍 TYPE EXPLORER ═══\n");
-
-    println!("Size in bytes:");
-    println!("  bool:  {} byte", size_of::<bool>());
-    println!("  char:  {} bytes", size_of::<char>());
-    println!("  i8:    {} byte", size_of::<i8>());
-    println!("  i16:   {} bytes", size_of::<i16>());
-    println!("  i32:   {} bytes", size_of::<i32>());
-    println!("  i64:   {} bytes", size_of::<i64>());
-    println!("  i128:  {} bytes", size_of::<i128>());
-    println!("  f32:   {} bytes", size_of::<f32>());
-    println!("  f64:   {} bytes", size_of::<f64>());
-    println!("  usize: {} bytes", size_of::<usize>());
-
-    println!("\nSigned integer ranges:");
-    println!("  i8:  {} to {}", i8::MIN, i8::MAX);
-    println!("  i16: {} to {}", i16::MIN, i16::MAX);
-    println!("  i32: {} to {}", i32::MIN, i32::MAX);
-
-    println!("\nUnsigned integer ranges:");
-    println!("  u8:  {} to {}", u8::MIN, u8::MAX);
-    println!("  u16: {} to {}", u16::MIN, u16::MAX);
-    println!("  u32: {} to {}", u32::MIN, u32::MAX);
-    println!();
+    todo!("Print size_of::<T>() for each primitive type, and MIN/MAX for the integers")
 }
 
 // ============================================
 // LEVEL 2: AGE CALCULATOR
 // ============================================
 fn demo_age_calculator() {
-    println!("═══ 🎂 AGE CALCULATOR ═══\n");
-
-    let age_years: u32 = 25;
-    
-    // Shadowing for conversions
-    let age_days = age_years * DAYS_PER_YEAR;
-    let age_hours = age_days * HOURS_PER_DAY;
-    let age_minutes = age_hours * MINUTES_PER_HOUR;
-
-    println!("Age: {} years", age_years);
-    println!("  In days: {} days", age_days);
-    println!("  In hours: {} hours", age_hours);
-    println!("  In minutes: {} minutes", age_minutes);
-    
-    // Using u64 for larger numbers
-    let age_seconds: u64 = age_minutes as u64 * 60;
-    println!("  In seconds: {} seconds", age_seconds);
-    println!();
+    todo!("Convert an age in years to days, hours, minutes and seconds (which type fits the seconds?)")
 }
 
 // ============================================

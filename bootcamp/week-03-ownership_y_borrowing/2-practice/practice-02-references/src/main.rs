@@ -87,11 +87,7 @@ fn exercise3() {
 // TODO: This function has a lifetime problem
 // For now, return String instead of &String
 fn longest(s1: &String, s2: &String) -> String {
-    if s1.len() >= s2.len() {
-        s1.clone()
-    } else {
-        s2.clone()
-    }
+    todo!("Compare len() and return a clone of the longest")
 }
 
 fn exercise4() {

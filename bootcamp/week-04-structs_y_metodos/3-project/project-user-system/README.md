@@ -22,37 +22,42 @@ project-user-system/
 └── README.md
 ```
 
+## 🚦 Cómo Empezar
+
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ## 🔧 Requisitos Funcionales
 
 ### Nivel 1: Básico (Obligatorio)
 
-1. **Struct Usuario**
-   - Campos: id, nombre, email, edad, activo
+1. **Struct `User`**
+   - Campos: `id`, `name`, `email`, `age`, `active`
    - Constructor `new()`
-   - Métodos: mostrar(), es_adulto(), desactivar()
+   - Métodos: `display()` (ya resuelto), `is_adult()`, `deactivate()`
 
-2. **Struct Perfil**
-   - Campos: bio, sitio_web, ubicacion
+2. **Struct `Profile`**
+   - Campos: `bio`, `website`, `location`
    - Constructor y métodos básicos
 
-3. **Struct UsuarioCompleto**
-   - Combina Usuario y Perfil
+3. **Struct `CompleteUser`**
+   - Combina `User` y `Profile`
    - Métodos para acceder a ambos
 
 ### Nivel 2: Intermedio (Recomendado)
 
 4. **Newtype para IDs**
-   - `UserId(u64)` con validación
+   - `UserId(u64)`, ya resuelto como ejemplo
    
 5. **Sistema de Roles**
-   - Struct `Rol` o enum
+   - Struct `Role`
    - Permisos asociados
 
 ### Nivel 3: Avanzado (Opcional)
 
-6. **Gestor de Usuarios**
-   - Struct que contiene Vec<Usuario>
-   - Métodos: agregar, buscar, listar
+6. **Gestor de Usuarios (`UserManager`)**
+   - Struct que contiene `Vec<User>`
+   - Métodos: `add()`, `find_by_id()`, `list()`, `active_users()`, `adult_users()`
 
 ## ✅ Criterios de Evaluación
 
@@ -76,27 +81,27 @@ cargo clippy
 
 ```rust
 // Struct básico
-struct Usuario {
+struct User {
     id: u64,
-    nombre: String,
+    name: String,
     // ...
 }
 
 // Constructor
-impl Usuario {
-    fn new(nombre: String) -> Self {
-        Self { id: 0, nombre, ... }
+impl User {
+    fn new(name: String) -> Self {
+        Self { id: 0, name, ... }
     }
 }
 
 // Método de lectura
-fn es_adulto(&self) -> bool {
-    self.edad >= 18
+fn is_adult(&self) -> bool {
+    self.age >= 18
 }
 
 // Método de modificación
-fn cumplir_anios(&mut self) {
-    self.edad += 1;
+fn have_birthday(&mut self) {
+    self.age += 1;
 }
 ```
 

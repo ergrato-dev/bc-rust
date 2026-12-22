@@ -38,24 +38,12 @@ impl User {
     
     /// Main constructor
     fn new(id: u64, name: String, email: String) -> Self {
-        Self {
-            id: UserId::new(id),
-            name,
-            email,
-            age: 0,
-            active: true,
-        }
+        todo!("age = 0, active = true; wrap id in UserId")
     }
 
     /// Constructor with all data
     fn complete(id: u64, name: String, email: String, age: u32) -> Self {
-        Self {
-            id: UserId::new(id),
-            name,
-            email,
-            age,
-            active: true,
-        }
+        todo!("Like new(), with the given age")
     }
 
     // -----------------------------------------
@@ -63,27 +51,27 @@ impl User {
     // -----------------------------------------
     
     fn id(&self) -> UserId {
-        self.id
+        todo!("UserId is Copy")
     }
 
     fn name(&self) -> &str {
-        &self.name
+        todo!("Borrow the field as &str")
     }
 
     fn email(&self) -> &str {
-        &self.email
+        todo!("Borrow the field as &str")
     }
 
     fn age(&self) -> u32 {
-        self.age
+        todo!("Return the age")
     }
 
     fn is_active(&self) -> bool {
-        self.active
+        todo!("Return the active field")
     }
 
     fn is_adult(&self) -> bool {
-        self.age >= 18
+        todo!("18 or older")
     }
 
     fn display(&self) {
@@ -102,19 +90,19 @@ impl User {
     // -----------------------------------------
     
     fn have_birthday(&mut self) {
-        self.age += 1;
+        todo!("Add one year")
     }
 
     fn change_email(&mut self, new_email: String) {
-        self.email = new_email;
+        todo!("Replace the email")
     }
 
     fn activate(&mut self) {
-        self.active = true;
+        todo!("Change the active field")
     }
 
     fn deactivate(&mut self) {
-        self.active = false;
+        todo!("Change the active field")
     }
 }
 
@@ -131,19 +119,11 @@ struct Profile {
 
 impl Profile {
     fn new(bio: String, location: String) -> Self {
-        Self {
-            bio,
-            website: None,
-            location,
-        }
+        todo!("website = None")
     }
 
     fn with_website(bio: String, location: String, site: String) -> Self {
-        Self {
-            bio,
-            website: Some(site),
-            location,
-        }
+        todo!("website = Some(site)")
     }
 
     fn display(&self) {
@@ -156,7 +136,7 @@ impl Profile {
     }
 
     fn set_website(&mut self, url: String) {
-        self.website = Some(url);
+        todo!("Store Some(url)")
     }
 }
 
@@ -172,7 +152,7 @@ struct CompleteUser {
 
 impl CompleteUser {
     fn new(user: User, profile: Profile) -> Self {
-        Self { user, profile }
+        todo!("Combine both structs")
     }
 
     fn display(&self) {
@@ -186,15 +166,15 @@ impl CompleteUser {
 
     // Delegated access
     fn name(&self) -> &str {
-        self.user.name()
+        todo!("Delegate to User")
     }
 
     fn location(&self) -> &str {
-        &self.profile.location
+        todo!("Borrow it from the profile")
     }
 
     fn is_adult(&self) -> bool {
-        self.user.is_adult()
+        todo!("Delegate to User")
     }
 }
 
@@ -221,21 +201,11 @@ impl Role {
     }
 
     fn editor() -> Self {
-        Self {
-            name: String::from("Editor"),
-            can_edit: true,
-            can_delete: false,
-            is_admin: false,
-        }
+        todo!("Can edit, cannot delete")
     }
 
     fn admin() -> Self {
-        Self {
-            name: String::from("Administrator"),
-            can_edit: true,
-            can_delete: true,
-            is_admin: true,
-        }
+        todo!("Has every permission")
     }
 
     fn display(&self) {
@@ -261,44 +231,31 @@ struct UserManager {
 
 impl UserManager {
     fn new() -> Self {
-        Self {
-            users: Vec::new(),
-            next_id: 1,
-        }
+        todo!("Empty list, next_id = 1")
     }
 
     fn add(&mut self, name: String, email: String, age: u32) -> UserId {
-        let id = self.next_id;
-        self.next_id += 1;
-        
-        let user = User::complete(id, name, email, age);
-        let user_id = user.id();
-        self.users.push(user);
-        
-        user_id
+        todo!("Create the user with next_id, store it, increment next_id and return its UserId")
     }
 
     fn count(&self) -> usize {
-        self.users.len()
+        todo!("Length of the list")
     }
 
     fn list(&self) {
-        println!("\n=== User List ({}) ===", self.count());
-        for user in &self.users {
-            user.display();
-        }
+        todo!("Print a header with count() and display() each user")
     }
 
     fn find_by_id(&self, id: UserId) -> Option<&User> {
-        self.users.iter().find(|u| u.id() == id)
+        todo!("Compare UserId values: return Some(user) or None")
     }
 
     fn active_users(&self) -> Vec<&User> {
-        self.users.iter().filter(|u| u.is_active()).collect()
+        todo!("Collect references to the active users")
     }
 
     fn adult_users(&self) -> Vec<&User> {
-        self.users.iter().filter(|u| u.is_adult()).collect()
+        todo!("Collect references to the adult users")
     }
 }
 

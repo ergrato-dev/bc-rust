@@ -17,7 +17,7 @@ Otros lenguajes manejan la memoria de dos formas:
 
 **Rust** usa un tercer enfoque: **Ownership** - reglas verificadas en **tiempo de compilación**.
 
-```
+```text
 ✅ Sin garbage collector → Rendimiento predecible
 ✅ Sin manejo manual → Sin errores de memoria
 ✅ Cero costo en runtime → Verificación en compilación
@@ -103,7 +103,7 @@ Esto es similar al patrón **RAII** de C++ (Resource Acquisition Is Initializati
 
 ### Stack vs Heap
 
-```
+```text
 STACK                          HEAP
 ┌─────────────────┐           ┌──────────────────┐
 │ s               │           │                  │
@@ -129,7 +129,7 @@ El **heap** contiene:
 
 Si Rust copiara automáticamente:
 
-```
+```text
 STACK (si copiara)             HEAP
 ┌─────────────────┐           ┌──────────────────┐
 │ s1              │           │                  │
@@ -164,7 +164,7 @@ fn main() {
 
 Después del move:
 
-```
+```text
 STACK                          HEAP
 ┌─────────────────┐           ┌──────────────────┐
 │ s1 (INVÁLIDO)   │           │                  │

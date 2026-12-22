@@ -108,7 +108,7 @@ let nombre = "Rust";
 
 **Literal**
 : Valor escrito directamente en el código fuente.
-```rust
+```rust,ignore
 42        // literal entero
 3.14      // literal flotante
 "hola"    // literal string
@@ -149,7 +149,7 @@ contador += 1;  // ¡Ahora es válido!
 
 **Rango**
 : Los valores mínimos y máximos que puede contener un tipo.
-```rust
+```rust,ignore
 i8::MIN  // -128
 i8::MAX  // 127
 ```

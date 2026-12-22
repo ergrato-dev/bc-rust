@@ -127,11 +127,6 @@ fn main() {
 }
 ```
 
-**Respuesta esperada:**
-- Error: `value borrowed here after move`
-- `s1` fue movido a `s2`
-- Soluciones: usar `s1.clone()` o referencia `&s1`
-
 ### Ejercicio 2: Corregir Código (15 pts)
 
 ```rust
@@ -143,31 +138,12 @@ fn main() {
 }
 ```
 
-**Respuesta esperada:**
-```rust
-fn main() {
-    let mut vec = vec![1, 2, 3];
-    vec.push(4);  // Mover antes
-    let first = &vec[0];
-    println!("{}", first);
-}
-```
-
 ### Ejercicio 3: Diseñar Función (20 pts)
 
 Diseña una función que:
 - Reciba un vector por referencia mutable
 - Duplique todos sus elementos
 - No transfiera ownership
-
-**Respuesta esperada:**
-```rust
-fn duplicar_elementos(vec: &mut Vec<i32>) {
-    for elem in vec.iter_mut() {
-        *elem *= 2;
-    }
-}
-```
 
 ---
 

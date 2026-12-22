@@ -12,11 +12,11 @@ El siguiente código **no compila**. Identifica el error y corrígelo de **dos f
 
 ```rust
 fn main() {
-    let mensaje = String::from("Hola, Rust!");
-    let copia = mensaje;
+    let message = String::from("Hola, Rust!");
+    let copy = message;
     
-    println!("Original: {}", mensaje);
-    println!("Copia: {}", copia);
+    println!("Original: {}", message);
+    println!("Copia: {}", copy);
 }
 ```
 
@@ -26,13 +26,13 @@ Corrige este código para que compile:
 
 ```rust
 fn main() {
-    let nombre = String::from("Ferris");
-    imprimir_nombre(nombre);
+    let name = String::from("Ferris");
+    print_name(name);
     
-    println!("Nombre: {}", nombre);
+    println!("Nombre: {}", name);
 }
 
-fn imprimir_nombre(n: String) {
+fn print_name(n: String) {
     println!("Imprimiendo: {}", n);
 }
 ```
@@ -66,28 +66,28 @@ Predice el orden de los mensajes "Creando X" y "Drop de X".
 
 
 ```rust
-struct Recurso {
-    nombre: String,
+struct Resource {
+    name: String,
 }
 
-impl Drop for Recurso {
+impl Drop for Resource {
     fn drop(&mut self) {
-        println!("Drop de {}", self.nombre);
+        println!("Drop de {}", self.name);
     }
 }
 
 fn main() {
     println!("Inicio");
     
-    let r1 = Recurso { nombre: String::from("R1") };
+    let r1 = Resource { name: String::from("R1") };
     println!("Creando R1");
     
     {
-        let r2 = Recurso { nombre: String::from("R2") };
+        let r2 = Resource { name: String::from("R2") };
         println!("Creando R2");
     }
     
-    let r3 = Recurso { nombre: String::from("R3") };
+    let r3 = Resource { name: String::from("R3") };
     println!("Creando R3");
     
     println!("Fin");
@@ -119,7 +119,7 @@ Hay dos formas de solucionar:
 <details>
 <summary>Pista Ejercicio 2</summary>
 
-La función `imprimir_nombre` toma ownership. Opciones:
+La función `print_name` toma ownership. Opciones:
 1. Cambiar la firma para recibir `&String`
 2. Devolver el `String` desde la función
 

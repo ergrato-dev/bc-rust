@@ -8,14 +8,14 @@ Practicar la declaración de variables inmutables (`let`) y mutables (`let mut`)
 
 ### Parte 1: Variables Inmutables
 
-1. Declara una variable `nombre` con tu nombre
-2. Declara una variable `edad` con tu edad
-3. Declara una variable `es_estudiante` con valor `true`
+1. Declara una variable `name` con tu nombre
+2. Declara una variable `age` con tu edad
+3. Declara una variable `is_student` con valor `true`
 4. Imprime todas las variables
 
 ### Parte 2: Variables Mutables
 
-1. Declara una variable mutable `contador` inicializada en 0
+1. Declara una variable mutable `counter` inicializada en 0
 2. Incrementa el contador 3 veces
 3. Imprime el valor final
 

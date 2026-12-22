@@ -48,7 +48,7 @@ Las variantes están **namespaced** bajo el nombre del enum.
 
 ¿Por qué no usar constantes?
 
-```rust
+```rust,ignore
 // ❌ Con constantes - sin seguridad de tipos
 const ROJO: u8 = 0;
 const AMARILLO: u8 = 1;

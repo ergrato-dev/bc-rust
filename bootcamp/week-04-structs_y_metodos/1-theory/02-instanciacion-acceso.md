@@ -30,7 +30,7 @@ fn main() {
 
 Usamos la notación de punto (`.`) para acceder a los campos:
 
-```rust
+```rust,ignore
 println!("Nombre: {}", usuario.nombre);
 println!("Email: {}", usuario.email);
 println!("Edad: {}", usuario.edad);
@@ -43,7 +43,7 @@ println!("Activo: {}", usuario.activo);
 
 Para modificar campos, la instancia debe ser **mutable**:
 
-```rust
+```rust,ignore
 let mut usuario = Usuario {
     nombre: String::from("Ana"),
     email: String::from("ana@email.com"),
@@ -64,7 +64,7 @@ usuario.email = String::from("ana.nueva@email.com");
 
 Cuando el nombre de la variable coincide con el nombre del campo:
 
-```rust
+```rust,ignore
 fn crear_usuario(nombre: String, email: String) -> Usuario {
     // Forma larga
     Usuario {
@@ -92,7 +92,7 @@ fn crear_usuario_corto(nombre: String, email: String) -> Usuario {
 
 Crear un nuevo struct basado en otro existente:
 
-```rust
+```rust,ignore
 let usuario1 = Usuario {
     nombre: String::from("Ana"),
     email: String::from("ana@email.com"),
@@ -154,7 +154,7 @@ fn main() {
 
 ## Structs como Parámetros
 
-```rust
+```rust,ignore
 fn mostrar_usuario(usuario: &Usuario) {
     println!("Usuario: {} ({})", usuario.nombre, usuario.email);
 }
@@ -182,7 +182,7 @@ fn main() {
 
 ## Retornar Structs
 
-```rust
+```rust,ignore
 fn nuevo_usuario(nombre: String, email: String) -> Usuario {
     Usuario {
         nombre,

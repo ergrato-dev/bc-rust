@@ -21,19 +21,19 @@ impl Color {
     }
 
     fn green() -> Self {
-        Self(0, 255, 0)
+        todo!("See red()")
     }
 
     fn blue() -> Self {
-        Self(0, 0, 255)
+        todo!("See red()")
     }
 
     fn white() -> Self {
-        Self(255, 255, 255)
+        todo!("All components at the maximum")
     }
 
     fn black() -> Self {
-        Self(0, 0, 0)
+        todo!("All components at 0")
     }
 
     fn display(&self) {
@@ -41,7 +41,7 @@ impl Color {
     }
 
     fn is_gray(&self) -> bool {
-        self.0 == self.1 && self.1 == self.2
+        todo!("The three components are equal")
     }
 }
 
@@ -54,7 +54,7 @@ impl Point {
     }
 
     fn origin() -> Self {
-        Self(0.0, 0.0)
+        todo!("The point (0.0, 0.0)")
     }
 
     fn x(&self) -> f64 {
@@ -66,13 +66,11 @@ impl Point {
     }
 
     fn distance_to_origin(&self) -> f64 {
-        (self.0 * self.0 + self.1 * self.1).sqrt()
+        todo!("Pythagoras: use sqrt()")
     }
 
     fn distance_to(&self, other: &Point) -> f64 {
-        let dx = self.0 - other.0;
-        let dy = self.1 - other.1;
-        (dx * dx + dy * dy).sqrt()
+        todo!("Pythagoras with the differences in x and y")
     }
 }
 
@@ -98,11 +96,11 @@ impl UserId {
 
 impl ProductId {
     fn new(id: u64) -> Self {
-        Self(id)
+        todo!("See UserId::new")
     }
 
     fn value(&self) -> u64 {
-        self.0
+        todo!("See UserId::value")
     }
 }
 
@@ -143,18 +141,15 @@ struct Person {
 
 impl Person {
     fn new(name: String, age: u32, address: Address) -> Self {
-        Self { name, age, address }
+        todo!("Use field init shorthand")
     }
 
     fn display(&self) {
-        println!("Name: {}", self.name);
-        println!("Age: {}", self.age);
-        print!("Address: ");
-        self.address.display();
+        todo!("Reuse Address::display()")
     }
 
     fn city(&self) -> &str {
-        &self.address.city
+        todo!("Borrow the city of the nested struct")
     }
 }
 

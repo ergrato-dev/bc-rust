@@ -47,7 +47,7 @@ fn main() {
 
 Cuando intentas modificar una variable inmutable:
 
-```rust
+```rust,compile_fail
 fn main() {
     let x = 5;
     x = 10;  // ❌ Error
@@ -55,7 +55,7 @@ fn main() {
 ```
 
 **Error del compilador:**
-```
+```text
 error[E0384]: cannot assign twice to immutable variable `x`
  --> src/main.rs:3:5
   |
@@ -78,13 +78,13 @@ help: consider making this binding mutable
 
 ### Sintaxis Básica
 
-```rust
+```rust,ignore
 let nombre_variable = valor;
 ```
 
 ### Con Tipo Explícito
 
-```rust
+```rust,ignore
 let nombre_variable: Tipo = valor;
 ```
 
@@ -115,7 +115,7 @@ fn main() {
 
 ### 1. Usa Inmutabilidad Siempre que Puedas
 
-```rust
+```rust,ignore
 // ✅ Preferido: inmutable
 let total = calcular_total();
 
@@ -163,7 +163,7 @@ fn main() {
 ```
 
 **Opción B:**
-```rust
+```rust,compile_fail
 fn main() {
     let x = 5;
     x = x + 10;

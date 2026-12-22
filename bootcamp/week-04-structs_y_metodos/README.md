@@ -26,7 +26,7 @@ Al finalizar esta semana, serás capaz de:
 
 ## 📁 Estructura de la Semana
 
-```
+```text
 week-04-structs_y_metodos/
 ├── README.md                    # Este archivo
 ├── RUBRICA_EVALUACION.md        # Criterios de evaluación
@@ -79,7 +79,7 @@ struct Usuario {
 
 ### Métodos con impl
 
-```rust
+```rust,ignore
 impl Usuario {
     // Función asociada (constructor)
     fn new(nombre: String, email: String) -> Self {
@@ -105,7 +105,7 @@ impl Usuario {
 
 ### Uso
 
-```rust
+```rust,ignore
 let mut usuario = Usuario::new(
     String::from("Ana"),
     String::from("ana@email.com")

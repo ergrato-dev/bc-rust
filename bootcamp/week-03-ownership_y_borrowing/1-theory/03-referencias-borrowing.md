@@ -48,7 +48,7 @@ fn calcular_longitud(cadena: &String) -> usize {
 
 ## Anatomía de una Referencia
 
-```
+```text
 Variable                Referencia               Datos (Heap)
 ┌──────────────┐       ┌──────────────┐         ┌───────────────┐
 │ s            │       │ &s           │         │               │
@@ -161,7 +161,7 @@ Un **data race** ocurre cuando:
 2. Al menos uno escribe
 3. No hay sincronización
 
-```rust
+```rust,compile_fail
 // Si esto se permitiera:
 let mut v = vec![1, 2, 3];
 let r = &v[0];       // r apunta al primer elemento
@@ -201,7 +201,7 @@ El borrow checker analiza el **último uso** de cada referencia.
 
 ### Patrón común: recibir referencia
 
-```rust
+```rust,ignore
 // ANTES: toma ownership (malo)
 fn imprimir(s: String) {
     println!("{}", s);
@@ -275,7 +275,7 @@ Rust hace **auto-dereferencing** en muchos casos.
 
 ¿Este código compila?
 
-```rust
+```rust,compile_fail
 fn main() {
     let mut s = String::from("hola");
     let r1 = &s;

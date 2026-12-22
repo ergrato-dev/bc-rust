@@ -82,47 +82,6 @@ println!("{} está aprendiendo Rust en {}", nombre, anio);
 
 ---
 
-## 🔍 Solución
-
-<details>
-<summary>Click para ver la solución</summary>
-
-```rust
-fn main() {
-    // Saludo personalizado
-    let nombre = "Estudiante";
-    println!("¡Hola, {}! 🦀", nombre);
-    
-    // Año actual
-    let anio = 2025;
-    println!("Bienvenido al Bootcamp Rust {}", anio);
-    
-    // Frase motivacional
-    println!("🚀 ¡Hoy comienza tu viaje de Zero to Hero!");
-    
-    // Bonus: información adicional
-    println!();
-    println!("=== Tu Primera Semana ===");
-    println!("Temas: Setup, Cargo, Hello World");
-    println!("Siguiente: Variables y Tipos");
-}
-```
-
-**Output esperado:**
-```
-¡Hola, Estudiante! 🦀
-Bienvenido al Bootcamp Rust 2025
-🚀 ¡Hoy comienza tu viaje de Zero to Hero!
-
-=== Tu Primera Semana ===
-Temas: Setup, Cargo, Hello World
-Siguiente: Variables y Tipos
-```
-
-</details>
-
----
-
 ## 🚀 Retos Extra
 
 ### Reto 1: ASCII Art

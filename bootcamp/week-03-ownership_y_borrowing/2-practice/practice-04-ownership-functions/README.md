@@ -22,20 +22,24 @@ Opciones:
 
 ### Ejercicio 2: Implementar Funciones
 
-Implementa cada función con la firma correcta:
+Decide primero qué va en cada `???`. Después compara con las firmas de `src/main.rs`, explica por qué
+cada una recibe `T`, `&T` o `&mut T`, y escribe el cuerpo.
+
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
 
 ```rust
 // a) Contar caracteres (solo lectura)
-fn contar_caracteres(???) -> usize
+fn count_characters(???) -> usize
 
 // b) Convertir a mayúsculas (modificar in-place)
-fn a_mayusculas(???)
+fn to_uppercase(???)
 
 // c) Crear saludo (retornar nuevo String)
-fn crear_saludo(nombre: ???) -> String
+fn create_greeting(name: ???) -> String
 
 // d) Tomar primer elemento (consumir vector)
-fn tomar_primero(???) -> Option<T>
+fn take_first(???) -> Option<T>
 ```
 
 ### Ejercicio 3: Refactorizar
@@ -43,18 +47,18 @@ fn tomar_primero(???) -> Option<T>
 Este código usa `.clone()` innecesariamente. Refactorízalo:
 
 ```rust
-fn procesar_datos(datos: Vec<i32>) -> i32 {
-    let copia = datos.clone();
-    let suma: i32 = copia.iter().sum();
-    let max = copia.iter().max().unwrap_or(&0);
-    suma + max
+fn process_data(data: Vec<i32>) -> i32 {
+    let copy = data.clone();
+    let sum: i32 = copy.iter().sum();
+    let max = copy.iter().max().unwrap_or(&0);
+    sum + max
 }
 
 fn main() {
-    let mis_datos = vec![1, 2, 3, 4, 5];
-    let resultado = procesar_datos(mis_datos.clone());
-    println!("Datos: {:?}", mis_datos);
-    println!("Resultado: {}", resultado);
+    let my_data = vec![1, 2, 3, 4, 5];
+    let result = process_data(my_data.clone());
+    println!("Datos: {:?}", my_data);
+    println!("Resultado: {}", result);
 }
 ```
 

@@ -23,7 +23,7 @@ fn main() {
 ```
 
 **Output:**
-```
+```text
 x = 5
 x = 10
 ```
@@ -32,7 +32,7 @@ x = 10
 
 ### Sintaxis
 
-```rust
+```rust,ignore
 let mut nombre_variable = valor;
 //  ↑
 //  └── Palabra clave para mutabilidad
@@ -129,7 +129,7 @@ let x = x.parse::<i32>().unwrap();  // Nuevo tipo
 
 ### Error 1: Olvidar `mut`
 
-```rust
+```rust,compile_fail
 fn main() {
     let contador = 0;
     contador += 1;  // ❌ Error!
@@ -151,7 +151,7 @@ fn main() {
 ```
 
 **Warning:**
-```
+```text
 warning: variable does not need to be mutable
  --> src/main.rs:2:9
   |
@@ -163,7 +163,7 @@ warning: variable does not need to be mutable
 
 ### Error 3: Cambiar el tipo
 
-```rust
+```rust,compile_fail
 fn main() {
     let mut x = 5;
     x = "texto";  // ❌ Error! No puedes cambiar el tipo
@@ -200,35 +200,6 @@ Crea un contador que:
 1. Empiece en 0
 2. Incremente 3 veces
 3. Imprima cada valor
-
-<details>
-<summary>Ver solución</summary>
-
-```rust
-fn main() {
-    let mut contador = 0;
-    println!("Inicio: {}", contador);
-    
-    contador += 1;
-    println!("Después de +1: {}", contador);
-    
-    contador += 1;
-    println!("Después de +1: {}", contador);
-    
-    contador += 1;
-    println!("Final: {}", contador);
-}
-```
-
-**Output:**
-```
-Inicio: 0
-Después de +1: 1
-Después de +1: 2
-Final: 3
-```
-
-</details>
 
 ---
 

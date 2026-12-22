@@ -22,6 +22,12 @@ project-type-calculator/
 └── README.md
 ```
 
+## 🚦 Cómo Empezar
+
+El código inicial compila, pero cada función pendiente contiene `todo!("pista")`. Esa macro detiene el
+programa con un pánico cuando se ejecuta: sustitúyela por tu código, función por función. `cargo test`
+te dice cuáles faltan.
+
 ## 🔧 Requisitos Funcionales
 
 ### Nivel 1: Básico (Obligatorio)
@@ -85,7 +91,7 @@ cargo fmt
 ### Constantes útiles
 
 ```rust
-const PI: f64 = 3.14159265358979;
+const PI: f64 = std::f64::consts::PI;
 const DIAS_POR_ANIO: u32 = 365;
 const HORAS_POR_DIA: u32 = 24;
 ```

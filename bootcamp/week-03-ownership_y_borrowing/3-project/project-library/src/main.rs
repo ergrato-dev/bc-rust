@@ -7,7 +7,7 @@
 
 /// Adds a book to the collection (takes ownership of the title).
 fn add_book(available: &mut Vec<String>, title: String) {
-    available.push(title);
+    todo!("Move the title into the Vec")
 }
 
 /// Prints the available books (read only).
@@ -20,20 +20,12 @@ fn print_available(available: &[String]) {
 
 /// Prints the loaned books and who has them (read only).
 fn print_loaned(loaned: &[(String, String)]) {
-    println!("🔄 Loaned books ({}):", loaned.len());
-    for loan in loaned {
-        println!("   - {} (with {})", loan.0, loan.1);
-    }
+    todo!("Same idea as print_available, but each loan is a tuple")
 }
 
 /// Checks if a book is available.
 fn is_available(available: &[String], title: &str) -> bool {
-    for book in available {
-        if book == title {
-            return true;
-        }
-    }
-    false
+    todo!("Walk through the books comparing titles")
 }
 
 /// Loans a book: MOVES it from `available` to `loaned`.
@@ -44,14 +36,7 @@ fn loan_book(
     title: &str,
     user: &str,
 ) -> bool {
-    for i in 0..available.len() {
-        if available[i] == title {
-            let book = available.remove(i); // the Vec gives us ownership
-            loaned.push((book, user.to_string())); // and we give it away
-            return true;
-        }
-    }
-    false
+    todo!("Find the index, remove() the book and push() it into loaned")
 }
 
 /// Returns a book: MOVES it back from `loaned` to `available`.
@@ -61,25 +46,12 @@ fn return_book(
     loaned: &mut Vec<(String, String)>,
     title: &str,
 ) -> bool {
-    for i in 0..loaned.len() {
-        if loaned[i].0 == title {
-            let (book, _user) = loaned.remove(i);
-            available.push(book);
-            return true;
-        }
-    }
-    false
+    todo!("Find the index, remove() the loan and take the tuple apart")
 }
 
 /// Counts the books a user has on loan.
 fn count_loans_of(loaned: &[(String, String)], user: &str) -> usize {
-    let mut count = 0;
-    for loan in loaned {
-        if loan.1 == user {
-            count += 1;
-        }
-    }
-    count
+    todo!("Count the loans whose user matches")
 }
 
 fn main() {

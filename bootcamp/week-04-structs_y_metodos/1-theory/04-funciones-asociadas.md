@@ -58,7 +58,7 @@ fn main() {
 
 Dentro de `impl`, `Self` es un alias del tipo:
 
-```rust
+```rust,ignore
 impl Usuario {
     // Estas dos formas son equivalentes:
     
@@ -169,7 +169,7 @@ fn main() {
 
 `String::from()` es una función asociada que ya conoces:
 
-```rust
+```rust,compile_fail
 // String::from es una función asociada
 let s = String::from("hola");
 

@@ -37,7 +37,7 @@ let y = x;  // x se copia, ambos válidos
 
 ### Dangling Reference (Referencia Colgante)
 Una referencia a memoria que ya fue liberada. Rust previene esto en tiempo de compilación.
-```rust
+```rust,compile_fail
 // NO COMPILA - referencia a variable local
 fn dangling() -> &String {
     let s = String::from("hola");
@@ -50,7 +50,7 @@ Situación donde múltiples accesos a datos ocurren simultáneamente, al menos u
 
 ### Drop
 Trait que define qué hacer cuando un valor sale del scope. Rust lo llama automáticamente.
-```rust
+```rust,ignore
 impl Drop for MiTipo {
     fn drop(&mut self) {
         // Liberar recursos
@@ -67,7 +67,7 @@ Región de memoria para datos de tamaño dinámico o desconocido en compilación
 
 ### Immutable Reference (Referencia Inmutable)
 Referencia que solo permite lectura (`&T`). Pueden existir múltiples simultáneamente.
-```rust
+```rust,ignore
 let r = &valor;  // Solo lectura
 ```
 
@@ -88,7 +88,7 @@ let s2 = s1;  // s1 se "mueve" a s2
 
 ### Mutable Reference (Referencia Mutable)
 Referencia que permite lectura y escritura (`&mut T`). Solo puede existir una a la vez.
-```rust
+```rust,ignore
 let r = &mut valor;  // Lectura + escritura
 ```
 
@@ -96,7 +96,7 @@ let r = &mut valor;  // Lectura + escritura
 
 ### NLL (Non-Lexical Lifetimes)
 Característica del borrow checker que analiza el último uso de una referencia, no solo el scope léxico.
-```rust
+```rust,ignore
 let r1 = &s;
 println!("{}", r1);  // Último uso de r1
 let r2 = &mut s;     // ✅ OK gracias a NLL

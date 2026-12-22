@@ -48,7 +48,7 @@ Al completar este proyecto, habrás practicado:
 ╠══════════════════════════════════════════╣
 ║  📅 Semana: 01/25                        ║
 ║  📚 Tema: Introducción a Rust            ║
-║  📊 Progreso: ▓░░░░░░░░░░░░░░░ 6%       ║
+║  📊 Progreso: ▓░░░░░░░░░░░░░░░ 4%       ║
 ╠══════════════════════════════════════════╣
 ║  ⚡ Energía hoy: ████████░░ 80%          ║
 ║  ⏰ Horas planeadas: 4                   ║
@@ -71,34 +71,26 @@ project-info-system/
 
 ## 💡 Guía de Implementación
 
-### Paso 1: Crear el proyecto
+### Paso 1: Abrir el código inicial
 
-```bash
-cargo new project-info-system
-cd project-info-system
-```
+El proyecto ya está creado: abre `src/main.rs`. Compila desde el principio, y el banner y la
+función `create_progress_bar()` ya funcionan.
 
-### Paso 2: Planificar las funciones
+### Paso 2: Entender las funciones
 
 ```rust
 fn main() {
-    mostrar_banner();
-    mostrar_info_personal();
-    mostrar_info_bootcamp();
-    mostrar_estadisticas();
-    mostrar_footer();
+    show_banner();
+    show_personal_info();
+    show_bootcamp_info();
+    show_statistics();
+    show_footer();
 }
-
-fn mostrar_banner() {
-    // TODO: Implementar
-}
-
-// ... más funciones
 ```
 
 ### Paso 3: Implementar cada función
 
-Empieza por `mostrar_banner()` y avanza función por función.
+Busca los `// TODO`. Empieza por `show_personal_info()`, ejecuta `cargo run` y sigue con la siguiente función.
 
 ---
 

@@ -128,7 +128,7 @@ while let Some(elemento) = iter.next() {
 
 ## while let vs Loop con Match
 
-```rust
+```rust,ignore
 // ❌ Verbose
 loop {
     match cola.pop() {
@@ -233,9 +233,36 @@ fn procesar_datos(msg: &Mensaje) {
 
 ---
 
-## Anti-Patrones
+## Let Chains (Rust 1.88+, edición 2024)
+
+Encadena varios `let` y condiciones con `&&` en un mismo `if`. Cada parte puede usar las variables que
+declaran las anteriores:
 
 ```rust
+fn mostrar_puerto(entrada: Option<&str>) {
+    if let Some(texto) = entrada
+        && let Ok(puerto) = texto.parse::<u16>()
+        && puerto >= 1024
+    {
+        println!("Puerto válido: {}", puerto);
+    } else {
+        println!("Sin puerto válido");
+    }
+}
+
+mostrar_puerto(Some("8080")); // Puerto válido: 8080
+mostrar_puerto(Some("80"));   // Sin puerto válido
+```
+
+- También funciona en `while`.
+- Solo admite `&&`: no puedes combinar un `let` con `||`.
+- Requiere `edition = "2024"` en `Cargo.toml`. En ediciones anteriores da error.
+
+---
+
+## Anti-Patrones
+
+```rust,ignore
 // ❌ No uses if let para comparar con literales
 if let 42 = x {
     // ...
@@ -255,8 +282,11 @@ if let Some(a) = opt_a {
     }
 }
 
-// ✅ Usa match o combina Options
-if let (Some(a), Some(b), Some(c)) = (opt_a, opt_b, opt_c) {
+// ✅ Usa let chains (o match)
+if let Some(a) = opt_a
+    && let Some(b) = opt_b
+    && let Some(c) = opt_c
+{
     // Mejor
 }
 ```
@@ -271,6 +301,7 @@ if let (Some(a), Some(b), Some(c)) = (opt_a, opt_b, opt_c) {
 | `if let Pat = expr { } else { }` | Con fallback |
 | `while let Pat = expr { }` | Iterar mientras coincida |
 | `let Pat = expr else { return }` | Continuar o salir |
+| `if let Pat = expr && condición { }` | Varios patrones y condiciones |
 
 ---
 
@@ -278,7 +309,7 @@ if let (Some(a), Some(b), Some(c)) = (opt_a, opt_b, opt_c) {
 
 Simplifica este código usando `if let`:
 
-```rust
+```rust,ignore
 match usuario.email {
     Some(email) => enviar_correo(&email),
     None => {},
@@ -288,7 +319,7 @@ match usuario.email {
 <details>
 <summary>Ver respuesta</summary>
 
-```rust
+```rust,ignore
 if let Some(email) = &usuario.email {
     enviar_correo(email);
 }

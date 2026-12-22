@@ -91,7 +91,7 @@ Ver [rúbrica de evaluación](RUBRICA_EVALUACION.md) para criterios detallados.
 
 ## 🔑 Conceptos Clave
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  CONCEPTOS SEMANA 01                                        │
 ├─────────────────────────────────────────────────────────────┤

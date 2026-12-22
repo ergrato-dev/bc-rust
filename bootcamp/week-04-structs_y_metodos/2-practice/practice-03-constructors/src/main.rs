@@ -18,12 +18,7 @@ impl User {
     
     /// Main constructor
     fn new(name: String, email: String) -> Self {
-        Self {
-            name,
-            email,
-            age: 0,
-            active: true,
-        }
+        todo!("age = 0, active = true. Use Self and field init shorthand")
     }
 
     // -----------------------------------------
@@ -32,27 +27,20 @@ impl User {
     
     /// Constructor with all data
     fn with_age(name: String, email: String, age: u32) -> Self {
-        Self {
-            name,
-            email,
-            age,
-            active: true,
-        }
+        todo!("Like new(), with the given age")
     }
 
     /// Constructor for anonymous user
     fn anonymous() -> Self {
-        Self {
-            name: String::from("Anonymous"),
-            email: String::from("anonymous@temp.com"),
-            age: 0,
-            active: false,
-        }
+        todo!("name \"Anonymous\", age 0 and active = false")
     }
 
     // TODO: Implement from_email that extracts name from email
     // Example: "john.doe@mail.com" -> name = "john.doe"
-    // fn from_email(email: String) -> Self { ... }
+    // Hint: email.split('@').next() returns Option<&str>
+    fn from_email(email: String) -> Self {
+        todo!("Take the text before '@' as the name")
+    }
 
     // -----------------------------------------
     // PART 3: Validation (Advanced)
@@ -61,16 +49,7 @@ impl User {
     /// Constructor with age validation
     /// Returns None if age is greater than 150
     fn validated(name: String, email: String, age: u32) -> Option<Self> {
-        if age > 150 {
-            None
-        } else {
-            Some(Self {
-                name,
-                email,
-                age,
-                active: true,
-            })
-        }
+        todo!("None if age > 150; otherwise Some(...)")
     }
 
     // -----------------------------------------
@@ -88,11 +67,11 @@ impl User {
     }
 
     fn have_birthday(&mut self) {
-        self.age += 1;
+        todo!("Add one year")
     }
 
     fn deactivate(&mut self) {
-        self.active = false;
+        todo!("Change the active field")
     }
 }
 
@@ -199,6 +178,14 @@ mod tests {
         
         assert_eq!(u.name, "Anonymous");
         assert!(!u.active);
+    }
+
+    #[test]
+    fn test_from_email() {
+        let u = User::from_email(String::from("john.doe@mail.com"));
+
+        assert_eq!(u.name, "john.doe");
+        assert_eq!(u.email, "john.doe@mail.com");
     }
 
     #[test]

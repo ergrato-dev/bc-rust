@@ -120,7 +120,7 @@ fn main() {
 
 ```rust
 fn main() {
-    let a = 0.1 + 0.2;
+    let a: f64 = 0.1 + 0.2;
     println!("{}", a);  // 0.30000000000000004 😱
     
     // Para comparar flotantes:
@@ -246,25 +246,6 @@ Declara variables para representar:
 2. El precio de un producto (decimal)
 3. Si tienes mascota (verdadero/falso)
 4. La inicial de tu nombre (carácter)
-
-<details>
-<summary>Ver solución</summary>
-
-```rust
-fn main() {
-    let edad: u8 = 25;
-    let precio: f64 = 49.99;
-    let tiene_mascota: bool = true;
-    let inicial: char = 'J';
-    
-    println!("Edad: {}", edad);
-    println!("Precio: ${:.2}", precio);
-    println!("Tiene mascota: {}", tiene_mascota);
-    println!("Inicial: {}", inicial);
-}
-```
-
-</details>
 
 ---
 

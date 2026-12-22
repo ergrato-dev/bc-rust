@@ -70,12 +70,28 @@ static mut CONTADOR_GLOBAL: i32 = 0;
 fn main() {
     unsafe {
         CONTADOR_GLOBAL += 1;
-        println!("Contador: {}", CONTADOR_GLOBAL);
+        let valor = CONTADOR_GLOBAL; // copia el valor
+        println!("Contador: {}", valor);
     }
 }
 ```
 
-> ⚠️ `static mut` requiere `unsafe` porque puede causar data races. Evítalo cuando sea posible.
+> ⚠️ `static mut` requiere `unsafe` porque puede causar data races. Además, la edición 2024 rechaza
+> crear referencias a un `static mut`: `println!("{}", CONTADOR_GLOBAL)` no compila porque
+> `println!` toma una referencia.
+
+Para un contador global usa un tipo atómico, que no necesita `unsafe`:
+
+```rust
+use std::sync::atomic::{AtomicI32, Ordering};
+
+static CONTADOR_GLOBAL: AtomicI32 = AtomicI32::new(0);
+
+fn main() {
+    CONTADOR_GLOBAL.fetch_add(1, Ordering::Relaxed);
+    println!("Contador: {}", CONTADOR_GLOBAL.load(Ordering::Relaxed));
+}
+```
 
 ---
 
@@ -139,7 +155,7 @@ fn crear_buffer() -> [u8; TAMANIO_BUFFER] {
 ### Usa `static` para:
 
 1. **Datos con referencia global**
-```rust
+```rust,ignore
 static DATOS: &[u8] = include_bytes!("data.bin");
 ```
 
@@ -152,7 +168,7 @@ static EXPORTED_VALUE: i32 = 42;
 ### Usa `let` para:
 
 1. **Valores calculados en runtime**
-```rust
+```rust,ignore
 let ahora = std::time::Instant::now();
 let entrada_usuario = leer_input();
 ```
@@ -238,35 +254,6 @@ Crea constantes para una aplicación de quiz:
 2. Puntos por respuesta correcta
 3. Tiempo límite en segundos
 4. Nombre de la aplicación
-
-<details>
-<summary>Ver solución</summary>
-
-```rust
-/// Número máximo de preguntas por quiz
-const MAX_PREGUNTAS: u8 = 10;
-
-/// Puntos otorgados por cada respuesta correcta
-const PUNTOS_CORRECTA: u32 = 100;
-
-/// Tiempo límite para responder (en segundos)
-const TIEMPO_LIMITE_SEG: u32 = 30;
-
-/// Nombre de la aplicación
-const NOMBRE_APP: &str = "Rust Quiz";
-
-fn main() {
-    println!("=== {} ===", NOMBRE_APP);
-    println!("Preguntas: {}", MAX_PREGUNTAS);
-    println!("Puntos por correcta: {}", PUNTOS_CORRECTA);
-    println!("Tiempo por pregunta: {} segundos", TIEMPO_LIMITE_SEG);
-    
-    let puntuacion_maxima = MAX_PREGUNTAS as u32 * PUNTOS_CORRECTA;
-    println!("Puntuación máxima posible: {}", puntuacion_maxima);
-}
-```
-
-</details>
 
 ---
 

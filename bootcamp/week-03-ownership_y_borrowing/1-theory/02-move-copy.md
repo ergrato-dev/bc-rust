@@ -144,7 +144,7 @@ println!("s1 = {}, s2 = {}", s1, s2);
 
 ### Copy (tipos simples)
 
-```
+```text
 ANTES:                DESPUÉS:
 ┌─────────┐          ┌─────────┐ ┌─────────┐
 │ x = 5   │    →     │ x = 5   │ │ y = 5   │
@@ -154,7 +154,7 @@ ANTES:                DESPUÉS:
 
 ### Move (tipos heap)
 
-```
+```text
 ANTES:                DESPUÉS:
 ┌─────────┐          ┌─────────┐ ┌─────────┐
 │ s1 ─────┼──→ HEAP  │ INVÁLIDO│ │ s2 ─────┼──→ HEAP
@@ -164,7 +164,7 @@ ANTES:                DESPUÉS:
 
 ### Clone (copia explícita)
 
-```
+```text
 ANTES:                DESPUÉS:
 ┌─────────┐          ┌─────────┐ ┌─────────┐
 │ s1 ─────┼──→ HEAP1 │ s1 ─────┼──→ HEAP1  
@@ -196,7 +196,7 @@ println!("{:?}", original);  // Todavía válido
 
 ### ❌ Evitar clone() innecesario
 
-```rust
+```rust,ignore
 // MAL: Clonar cuando no es necesario
 fn longitud(s: String) -> usize {
     s.len()
@@ -254,7 +254,7 @@ let v3 = v2.clone();  // Clone
 
 ¿Cuáles de estas asignaciones compilan?
 
-```rust
+```rust,compile_fail
 let a = 5;
 let b = a;
 println!("{}", a);  // ¿?
@@ -271,7 +271,7 @@ println!("{:?}", p);  // ¿?
 <details>
 <summary>Ver respuesta</summary>
 
-```rust
+```rust,ignore
 println!("{}", a);   // ✅ Compila - i32 es Copy
 println!("{}", s);   // ❌ ERROR - String se movió
 println!("{:?}", p); // ✅ Compila - tupla de Copy es Copy

@@ -8,20 +8,20 @@ Dominar la expresión `match` y sus patrones avanzados.
 
 ### Ejercicio 1: Match Básico
 
-Crea un enum `Moneda` (Peso, Dolar, Euro, Libra) e implementa una función `a_pesos` que convierta cualquier moneda a pesos.
+Con el enum `Currency` (`Peso`, `Dollar`, `Euro`, `Pound`), implementa la función `to_pesos` que convierta cualquier moneda a pesos.
 
 ### Ejercicio 2: Enums con Datos
 
-Crea un enum `Figura` con variantes que contengan datos:
-- `Circulo(f64)` - radio
-- `Rectangulo { ancho: f64, alto: f64 }`
-- `Triangulo(f64, f64)` - base, altura
+El enum `Shape` tiene variantes que contienen datos:
+- `Circle(f64)` - radio
+- `Rectangle { width: f64, height: f64 }`
+- `Triangle(f64, f64)` - base, altura
 
-Implementa `calcular_area`.
+Implementa `calculate_area` y `shape_name`.
 
 ### Ejercicio 3: Patrones Avanzados
 
-Implementa `clasificar_numero` que use guards y rangos:
+Implementa `classify_number` que use guards y rangos:
 - 0: "cero"
 - 1-10: "pequeño"
 - 11-100: "mediano"

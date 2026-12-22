@@ -17,34 +17,39 @@ Implementarás una **máquina de estados** para un sistema de pedidos de una tie
 Un pedido puede estar en los siguientes estados:
 
 ```
-Creado → Pagado → Enviado → Entregado
-   ↓        ↓        ↓
-Cancelado  Cancelado  Devuelto
+Created → Paid → Shipped → Delivered
+   ↓         ↓                    ↓
+Cancelled Cancelled            Returned
 ```
+
+## 🚦 Cómo Empezar
+
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
 
 ## 🔧 Requisitos
 
-### 1. Enum `EstadoPedido`
+### 1. Enum `OrderStatus`
 
 ```rust
-enum EstadoPedido {
-    Creado { fecha: String },
-    Pagado { fecha: String, monto: f64 },
-    Enviado { fecha: String, tracking: String },
-    Entregado { fecha: String },
-    Cancelado { fecha: String, razon: String },
-    Devuelto { fecha: String, razon: String },
+enum OrderStatus {
+    Created { date: String },
+    Paid { date: String, amount: f64 },
+    Shipped { date: String, amount: f64, tracking: String },
+    Delivered { date: String, amount: f64, tracking: String },
+    Cancelled { date: String, reason: String },
+    Returned { date: String, reason: String },
 }
 ```
 
-### 2. Struct `Pedido`
+### 2. Struct `Order`
 
 ```rust
-struct Pedido {
+struct Order {
     id: u32,
-    cliente: String,
+    customer: String,
     items: Vec<String>,
-    estado: EstadoPedido,
+    status: OrderStatus,
 }
 ```
 
@@ -52,20 +57,20 @@ struct Pedido {
 
 | Método | Descripción |
 |--------|-------------|
-| `nuevo()` | Crea un pedido en estado Creado |
-| `pagar()` | Transición a Pagado (solo desde Creado) |
-| `enviar()` | Transición a Enviado (solo desde Pagado) |
-| `entregar()` | Transición a Entregado (solo desde Enviado) |
-| `cancelar()` | Transición a Cancelado (desde Creado o Pagado) |
-| `devolver()` | Transición a Devuelto (solo desde Entregado) |
-| `puede_cancelar()` | Verifica si se puede cancelar |
-| `descripcion_estado()` | Descripción legible del estado |
+| `new()` | Crea un pedido en estado `Created` |
+| `pay()` | Transición a `Paid` (solo desde `Created`) |
+| `ship()` | Transición a `Shipped` (solo desde `Paid`) |
+| `deliver()` | Transición a `Delivered` (solo desde `Shipped`) |
+| `cancel()` | Transición a `Cancelled` (desde `Created` o `Paid`) |
+| `return_order()` | Transición a `Returned` (solo desde `Delivered`) |
+| `can_cancel()` | Verifica si se puede cancelar |
+| `status_description()` | Descripción legible del estado |
 
 ### 4. Sistema de Gestión
 
 ```rust
-struct GestorPedidos {
-    pedidos: Vec<Pedido>,
+struct OrderManager {
+    orders: Vec<Order>,
 }
 ```
 
@@ -103,16 +108,16 @@ Mínimo 12 tests cubriendo:
 <summary>Pista: Transición con Result</summary>
 
 ```rust
-fn pagar(&mut self, monto: f64) -> Result<(), &'static str> {
-    match &self.estado {
-        EstadoPedido::Creado { .. } => {
-            self.estado = EstadoPedido::Pagado { 
-                fecha: obtener_fecha(), 
-                monto 
+fn pay(&mut self, amount: f64) -> Result<(), &'static str> {
+    match &self.status {
+        OrderStatus::Created { .. } => {
+            self.status = OrderStatus::Paid { 
+                date: get_date(), 
+                amount 
             };
             Ok(())
         }
-        _ => Err("Solo se puede pagar un pedido creado")
+        _ => Err("Solo se puede pay un pedido creado")
     }
 }
 ```
@@ -123,9 +128,9 @@ fn pagar(&mut self, monto: f64) -> Result<(), &'static str> {
 <summary>Pista: matches! para filtrar</summary>
 
 ```rust
-fn listar_pagados(&self) -> Vec<&Pedido> {
-    self.pedidos.iter()
-        .filter(|p| matches!(p.estado, EstadoPedido::Pagado { .. }))
+fn list_paid(&self) -> Vec<&Order> {
+    self.orders.iter()
+        .filter(|p| matches!(p.status, OrderStatus::Paid { .. }))
         .collect()
 }
 ```

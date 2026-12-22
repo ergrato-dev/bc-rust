@@ -10,7 +10,7 @@ Un **struct** (estructura) es un tipo de dato personalizado que agrupa valores r
 
 ## Sintaxis Básica
 
-```rust
+```rust,ignore
 struct NombreStruct {
     campo1: Tipo1,
     campo2: Tipo2,
@@ -40,7 +40,7 @@ struct Usuario {
 
 ### Anatomía del Struct
 
-```
+```text
 struct Usuario {           // Declaración
     nombre: String,        // Campo 1: tipo String
     email: String,         // Campo 2: tipo String  

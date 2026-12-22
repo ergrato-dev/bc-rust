@@ -8,13 +8,13 @@ Aprender a definir structs y crear instancias.
 
 ### Parte 1: Definir un Struct
 
-1. Define un struct `Libro` con campos: titulo, autor, paginas, disponible
-2. Define un struct `Producto` con campos: id, nombre, precio, stock
+1. Define un struct `Book` con campos: `title`, `author`, `pages`, `available` (ya hecho, como ejemplo)
+2. Define un struct `Product` con campos: `id`, `name`, `price`, `stock`
 
 ### Parte 2: Crear Instancias
 
-1. Crea 2 instancias de `Libro`
-2. Crea 2 instancias de `Producto`
+1. Crea 2 instancias de `Book`
+2. Crea 2 instancias de `Product`
 3. Imprime los datos de cada uno
 
 ### Parte 3: Modificar Campos

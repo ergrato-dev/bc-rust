@@ -50,11 +50,11 @@ fn main() {
     println!("\n--- Floats ---");
     
     // f64 is the default type (more precision)
-    let pi: f64 = 3.14159265358979;
+    let pi: f64 = std::f64::consts::PI;
     println!("PI (f64): {}", pi);
     
     // f32 has less precision but uses less memory
-    let pi_32: f32 = 3.14159265358979;
+    let pi_32: f32 = std::f32::consts::PI;
     println!("PI (f32): {}", pi_32);  // Notice the precision loss
     
     // TODO: Calculate the area of a circle with radius 5

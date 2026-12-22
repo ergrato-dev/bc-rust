@@ -94,7 +94,7 @@ El compilador **garantiza** que no hay data races.
 
 ### Desarrollo de Sistemas
 
-```
+```text
 ┌─────────────────────────────────────────┐
 │  • Sistemas operativos (Linux kernel)   │
 │  • Drivers y firmware                   │
@@ -105,7 +105,7 @@ El compilador **garantiza** que no hay data races.
 
 ### Desarrollo Web (Backend)
 
-```
+```text
 ┌─────────────────────────────────────────┐
 │  • APIs REST con Actix-web, Axum        │
 │  • GraphQL con async-graphql            │
@@ -116,7 +116,7 @@ El compilador **garantiza** que no hay data races.
 
 ### CLI y Herramientas
 
-```
+```text
 ┌─────────────────────────────────────────┐
 │  • ripgrep (búsqueda ultra-rápida)      │
 │  • bat (cat mejorado)                   │
@@ -127,7 +127,7 @@ El compilador **garantiza** que no hay data races.
 
 ### Blockchain y Criptografía
 
-```
+```text
 ┌─────────────────────────────────────────┐
 │  • Solana (blockchain)                  │
 │  • Polkadot/Substrate                   │

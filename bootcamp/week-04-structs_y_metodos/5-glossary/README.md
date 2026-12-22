@@ -8,7 +8,7 @@
 
 **Bloque impl**
 : Bloque donde se definen métodos y funciones asociadas para un tipo.
-```rust
+```rust,ignore
 impl MiStruct {
     fn metodo(&self) { }
 }
@@ -29,7 +29,7 @@ struct Usuario {
 
 **Constructor**
 : Función asociada que crea una nueva instancia de un struct. Por convención se llama `new()`.
-```rust
+```rust,ignore
 fn new(nombre: String) -> Self {
     Self { nombre, ... }
 }
@@ -41,7 +41,7 @@ fn new(nombre: String) -> Self {
 
 **Desestructuración**
 : Extraer valores de un struct en variables separadas.
-```rust
+```rust,ignore
 let Punto(x, y) = punto;
 let Usuario { nombre, edad } = usuario;
 ```
@@ -52,14 +52,14 @@ let Usuario { nombre, edad } = usuario;
 
 **Field init shorthand**
 : Sintaxis abreviada cuando el nombre de variable coincide con el campo.
-```rust
+```rust,ignore
 let nombre = String::from("Ana");
 let u = Usuario { nombre };  // equivale a nombre: nombre
 ```
 
 **Función asociada**
 : Función dentro de `impl` que NO tiene `self`. Se llama con `Tipo::funcion()`.
-```rust
+```rust,ignore
 Usuario::new(...)
 String::from(...)
 ```
@@ -70,7 +70,7 @@ String::from(...)
 
 **Instancia**
 : Un valor concreto creado a partir de un struct.
-```rust
+```rust,ignore
 let usuario = Usuario { ... };  // instancia
 ```
 
@@ -83,13 +83,13 @@ let usuario = Usuario { ... };  // instancia
 
 **Método**
 : Función dentro de `impl` que tiene `self` como primer parámetro.
-```rust
+```rust,ignore
 fn area(&self) -> u32 { ... }
 ```
 
 **mut self**
 : Método que toma ownership mutable (raro).
-```rust
+```rust,ignore
 fn consumir_y_modificar(mut self) -> Self { ... }
 ```
 
@@ -122,7 +122,7 @@ struct ProductId(u64);
 
 **Self**
 : Alias del tipo dentro de un bloque `impl`.
-```rust
+```rust,ignore
 impl Usuario {
     fn new() -> Self { ... }  // Self = Usuario
 }
@@ -133,13 +133,13 @@ impl Usuario {
 
 **&self**
 : Referencia inmutable a la instancia. Para métodos de lectura.
-```rust
+```rust,ignore
 fn nombre(&self) -> &str { &self.nombre }
 ```
 
 **&mut self**
 : Referencia mutable a la instancia. Para métodos de modificación.
-```rust
+```rust,ignore
 fn set_edad(&mut self, edad: u32) { self.edad = edad; }
 ```
 
@@ -148,7 +148,7 @@ fn set_edad(&mut self, edad: u32) { self.edad = edad; }
 
 **Struct update syntax**
 : Crear un struct basado en otro existente.
-```rust
+```rust,ignore
 let u2 = Usuario { email: nuevo, ..u1 };
 ```
 

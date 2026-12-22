@@ -10,7 +10,7 @@
 
 En cualquier momento, puedes tener:
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │                                                         │
 │   UNA referencia mutable (&mut T)                      │
@@ -51,7 +51,7 @@ fn main() {
 
 Solo **una** referencia mutable a la vez:
 
-```rust
+```rust,compile_fail
 fn main() {
     let mut s = String::from("hola");
     
@@ -62,7 +62,7 @@ fn main() {
 }
 ```
 
-```
+```text
 error[E0499]: cannot borrow `s` as mutable more than once at a time
  --> src/main.rs:5:14
   |
@@ -78,7 +78,7 @@ error[E0499]: cannot borrow `s` as mutable more than once at a time
 
 ## Regla 3: No Mezclar Lectores y Escritores ❌
 
-```rust
+```rust,compile_fail
 fn main() {
     let mut s = String::from("hola");
     
@@ -89,7 +89,7 @@ fn main() {
 }
 ```
 
-```
+```text
 error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable
  --> src/main.rs:5:14
   |
@@ -131,7 +131,7 @@ Esto **compila** gracias a NLL (Non-Lexical Lifetimes).
 
 ### Error 1: Usar después de mover
 
-```rust
+```rust,compile_fail
 // ❌ Problema
 let s1 = String::from("hola");
 let s2 = s1;
@@ -154,7 +154,7 @@ println!("{}", s1);  // OK
 
 ### Error 2: Modificar mientras se presta
 
-```rust
+```rust,compile_fail
 // ❌ Problema
 let mut v = vec![1, 2, 3];
 let first = &v[0];
@@ -198,7 +198,7 @@ r2.push_str("!");
 
 ### Error 4: Retornar referencia a local
 
-```rust
+```rust,compile_fail
 // ❌ Problema: Dangling reference
 fn crear_ref() -> &String {
     let s = String::from("hola");
@@ -233,7 +233,7 @@ println!("{:?}", data);  // ✅ OK
 
 ### Patrón 2: Clonar Estratégicamente
 
-```rust
+```rust,ignore
 let original = String::from("datos importantes");
 
 // Si realmente necesitas dos copias independientes
@@ -244,7 +244,7 @@ usar(copia);         // Usamos la copia
 
 ### Patrón 3: Referencias en Lugar de Ownership
 
-```rust
+```rust,ignore
 // MAL: Tomar ownership innecesariamente
 fn procesar(s: String) { /* ... */ }
 
@@ -277,7 +277,7 @@ El borrow checker **previene bugs reales**:
 
 El compilador de Rust da excelentes mensajes:
 
-```
+```text
 error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
   --> src/main.rs:5:5
    |

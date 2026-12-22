@@ -6,21 +6,23 @@ Practicar tuple structs, unit structs y structs anidados.
 
 ## 📋 Instrucciones
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ### Parte 1: Tuple Structs
 
-1. Crea `Color(u8, u8, u8)` para RGB
-2. Crea `Punto(f64, f64)` para coordenadas
-3. Implementa métodos para ambos
+1. En `Color(u8, u8, u8)`, implementa `green()`, `blue()`, `white()`, `black()` e `is_gray()` (`red()` es el ejemplo)
+2. En `Point(f64, f64)`, implementa `origin()`, `distance_to_origin()` y `distance_to()`
 
 ### Parte 2: Newtype Pattern
 
-1. Crea `UserId(u64)` y `ProductId(u64)`
+1. Completa `ProductId(u64)` siguiendo el ejemplo de `UserId(u64)`
 2. Demuestra que no se pueden mezclar
 
 ### Parte 3: Structs Anidados
 
-1. Crea `Direccion` con calle, ciudad, cp
-2. Crea `Persona` que contiene `Direccion`
+1. Revisa `Address`, ya resuelto como ejemplo
+2. Implementa `new()`, `display()` y `city()` en `Person`, que contiene un `Address`
 
 ## ✅ Criterios de Éxito
 

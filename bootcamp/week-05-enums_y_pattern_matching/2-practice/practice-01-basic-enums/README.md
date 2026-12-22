@@ -8,15 +8,15 @@ Aprender a definir y usar enums simples en Rust.
 
 ### Ejercicio 1: Definir un Enum
 
-Crea un enum `DiaSemana` con las 7 variantes para los días de la semana.
+El código inicial no compila todavía, a propósito: faltan las variantes. Completa el enum `Weekday` con las 7 variantes para los días de la semana.
 
 ### Ejercicio 2: Función con Enum
 
-Implementa la función `es_laboral` que reciba un `DiaSemana` y retorne `true` si es día laboral (lunes a viernes).
+Implementa la función `is_business_day` que reciba un `Weekday` y retorne `true` si es día laboral (lunes a viernes).
 
 ### Ejercicio 3: Enum con Métodos
 
-Agrega un método `siguiente` al enum que retorne el siguiente día de la semana.
+Agrega un método `next` al enum que retorne el siguiente día de la semana.
 
 ## 🧪 Tests
 
@@ -27,8 +27,8 @@ cargo test
 ## ✅ Criterios de Éxito
 
 - [ ] El enum tiene las 7 variantes
-- [ ] `es_laboral` funciona correctamente
-- [ ] El método `siguiente` cicla correctamente
+- [ ] `is_business_day` funciona correctamente
+- [ ] El método `next` cicla correctamente
 - [ ] Todos los tests pasan
 
 ## 💡 Pistas
@@ -38,9 +38,9 @@ cargo test
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum DiaSemana {
-    Lunes,
-    Martes,
+enum Weekday {
+    Monday,
+    Tuesday,
     // ...
 }
 ```
@@ -51,8 +51,8 @@ enum DiaSemana {
 <summary>Pista 2: Match con OR</summary>
 
 ```rust
-match dia {
-    DiaSemana::Sabado | DiaSemana::Domingo => false,
+match day {
+    Weekday::Saturday | Weekday::Sunday => false,
     _ => true,
 }
 ```

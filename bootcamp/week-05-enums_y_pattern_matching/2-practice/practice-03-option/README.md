@@ -8,7 +8,7 @@ Dominar el uso de `Option<T>` y sus métodos principales.
 
 ### Ejercicio 1: Búsqueda con Option
 
-Implementa `buscar_usuario` que busque en un vector de usuarios por ID y retorne `Option<&Usuario>`.
+Implementa `find_user` que busque en un vector de usuarios por ID y retorne `Option<&User>`.
 
 ### Ejercicio 2: Métodos de Option
 
@@ -19,7 +19,7 @@ Usa los métodos de Option para transformar valores:
 
 ### Ejercicio 3: Option en Structs
 
-Crea un struct `Perfil` con campos opcionales (email, telefono) y métodos para accederlos de forma segura.
+Completa los métodos de `Profile`, un struct con campos opcionales (`email`, `phone`, `age`), para accederlos de forma segura.
 
 ## 🧪 Tests
 

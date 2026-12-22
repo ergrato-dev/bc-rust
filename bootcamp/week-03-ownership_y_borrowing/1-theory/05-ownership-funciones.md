@@ -167,7 +167,7 @@ fn main() {
 
 ## Guía de Decisión
 
-```
+```text
 ¿Necesitas modificar el valor?
 │
 ├─ NO ────→ ¿Necesitas ownership después?
@@ -245,7 +245,7 @@ En la Semana 04 definirás tipos propios con `struct` y les añadirás métodos.
 
 ### ❌ Tomar ownership cuando solo necesitas leer
 
-```rust
+```rust,ignore
 // MAL
 fn imprimir(s: String) {
     println!("{}", s);
@@ -259,7 +259,7 @@ fn imprimir(s: &str) {
 
 ### ❌ Retornar referencia a variable local
 
-```rust
+```rust,ignore
 // MAL - No compila
 fn crear() -> &String {
     let s = String::from("hola");
@@ -292,7 +292,7 @@ fn main() {
 
 Preferir `&str` sobre `&String`:
 
-```rust
+```rust,ignore
 // ACEPTABLE
 fn saludar(nombre: &String) {
     println!("Hola, {}", nombre);
@@ -337,7 +337,7 @@ fn main() {
 <details>
 <summary>Ver respuesta</summary>
 
-```rust
+```rust,ignore
 // 1. Solo lectura
 fn contar_palabras(texto: &str) -> usize
 

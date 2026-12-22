@@ -31,6 +31,9 @@ fn return_book(available: &mut Vec<String>, loaned: &mut Vec<(String, String)>, 
 fn count_loans_of(loaned: &[(String, String)], user: &str) -> usize
 ```
 
+El código inicial compila, pero las funciones pendientes contienen `todo!("pista")`: sustitúyelo por tu
+código, función por función. `cargo test` te dice cuáles faltan.
+
 ## 📝 Funcionalidades Requeridas
 
 ### Nivel Básico ⭐

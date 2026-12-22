@@ -156,7 +156,7 @@ Sistema de gestión de memoria único de Rust. Cada valor tiene un único "dueñ
 ### `println!`
 Macro para imprimir texto en la consola con salto de línea.
 
-```rust
+```rust,ignore
 println!("Hola, {}!", nombre);
 ```
 
@@ -222,7 +222,7 @@ let saludo = "Hola, mundo!";
 ### Target
 Directorio donde Cargo almacena los archivos compilados.
 
-```
+```text
 target/
 ├── debug/      # Builds de desarrollo
 └── release/    # Builds de producción
@@ -270,7 +270,7 @@ Terminador de statements.
 Separador de paths (módulos, funciones asociadas).
 
 ```rust
-std::io::stdin()
+let entrada = std::io::stdin();
 ```
 
 ### `!`

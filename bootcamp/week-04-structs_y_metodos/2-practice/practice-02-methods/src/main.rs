@@ -22,12 +22,12 @@ impl Rectangle {
 
     /// Calculates the perimeter of the rectangle
     fn perimeter(&self) -> u32 {
-        2 * (self.width + self.height)
+        todo!("Twice the sum of width and height")
     }
 
     /// Checks if it's a square
     fn is_square(&self) -> bool {
-        self.width == self.height
+        todo!("Compare width and height")
     }
 
     /// Shows information about the rectangle
@@ -52,11 +52,13 @@ impl Rectangle {
     }
 
     // TODO: Implement rotate() that swaps width and height
-    // fn rotate(&mut self) { ... }
+    fn rotate(&mut self) {
+        todo!("Swap both fields: you need a temporary variable")
+    }
 
     /// Doubles the size
     fn double(&mut self) {
-        self.scale(2);
+        todo!("Reuse scale()")
     }
 
     // -----------------------------------------
@@ -65,11 +67,13 @@ impl Rectangle {
     
     /// Checks if this rectangle can contain another
     fn can_contain(&self, other: &Rectangle) -> bool {
-        self.width > other.width && self.height > other.height
+        todo!("Both sides must be larger than those of other")
     }
 
     // TODO: Implement is_larger_than() that compares areas
-    // fn is_larger_than(&self, other: &Rectangle) -> bool { ... }
+    fn is_larger_than(&self, other: &Rectangle) -> bool {
+        todo!("Reuse area()")
+    }
 }
 
 fn main() {
@@ -164,6 +168,24 @@ mod tests {
         
         assert_eq!(rect.width, 20);
         assert_eq!(rect.height, 10);
+    }
+
+    #[test]
+    fn test_rotate() {
+        let mut rect = Rectangle { width: 10, height: 5 };
+        rect.rotate();
+
+        assert_eq!(rect.width, 5);
+        assert_eq!(rect.height, 10);
+    }
+
+    #[test]
+    fn test_is_larger_than() {
+        let large = Rectangle { width: 20, height: 15 };
+        let small = Rectangle { width: 5, height: 3 };
+
+        assert!(large.is_larger_than(&small));
+        assert!(!small.is_larger_than(&large));
     }
 
     #[test]

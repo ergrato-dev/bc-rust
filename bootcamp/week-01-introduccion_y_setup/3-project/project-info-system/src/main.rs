@@ -27,56 +27,32 @@ fn show_banner() {
     println!("╠══════════════════════════════════════════╣");
 }
 
-/// Shows student's personal information
+/// Shows student's personal information: name, role and location
 fn show_personal_info() {
-    // TODO: Customize with your information
-    let name = "Your Name";
-    let role = "Developer";
-    let location = "Your City";
-
-    println!("║  Student: {:<30}║", name);
-    println!("║  Role: {:<33}║", role);
-    println!("║  Location: {:<29}║", location);
-    println!("╠══════════════════════════════════════════╣");
+    // TODO: Declare the variables and print them inside the box
+    // Hint: {:<30} pads the text with spaces up to 30 characters
+    // let name = "Your Name";
+    // println!("║  Student: {:<30} ║", name);
 }
 
-/// Shows bootcamp progress
+/// Shows bootcamp progress: week, topic and progress (1/25 weeks)
 fn show_bootcamp_info() {
-    let current_week = 1;
-    let total_weeks = 17;
-    let topic = "Introduction to Rust";
-
-    // Calculate progress
-    let progress = (current_week * 100) / total_weeks;
-
-    // Create progress bar
-    let bar = create_progress_bar(progress, 16);
-
-    println!("║  📅 Week: {:02}/{}                         ║", current_week, total_weeks);
-    println!("║  📚 Topic: {:<29}║", topic);
-    println!("║  📊 Progress: {} {:>3}%       ║", bar, progress);
-    println!("╠══════════════════════════════════════════╣");
+    // TODO: Calculate the percentage and draw it with create_progress_bar()
 }
 
-/// Shows daily statistics
+/// Shows daily statistics: energy and planned hours
 fn show_statistics() {
-    let energy = 80;
-    let planned_hours = 4;
-
-    let energy_bar = create_progress_bar(energy, 10);
-
-    println!("║  ⚡ Energy today: {} {:>3}%         ║", energy_bar, energy);
-    println!("║  ⏰ Planned hours: {}                     ║", planned_hours);
+    // TODO: Reuse create_progress_bar() for the energy
 }
 
 /// Shows the footer
 fn show_footer() {
-    println!("╚══════════════════════════════════════════╝");
-    println!();
-    println!("  Let's code! 🚀");
+    // TODO: Close the box and add a farewell message
 }
 
-/// Creates a visual progress bar
+/// Creates a visual progress bar (already done: you will learn loops later)
+/// Example: create_progress_bar(50, 10) returns "▓▓▓▓▓░░░░░"
+#[allow(dead_code)] // remove this line when you use it
 fn create_progress_bar(percentage: i32, length: i32) -> String {
     let filled = (percentage * length) / 100;
     let empty = length - filled;

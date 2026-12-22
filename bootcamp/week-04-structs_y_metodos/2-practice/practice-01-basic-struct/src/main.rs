@@ -8,8 +8,7 @@
 // PART 1: Define Structs
 // -----------------------------------------
 
-// TODO: Define the Book struct
-// Fields: title (String), author (String), pages (u32), available (bool)
+// Example: the Book struct is already defined
 struct Book {
     title: String,
     author: String,

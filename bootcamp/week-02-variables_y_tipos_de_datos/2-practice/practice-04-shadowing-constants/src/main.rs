@@ -5,7 +5,7 @@
 // ============================================
 
 // Constants: defined outside functions
-const PI: f64 = 3.14159265358979;
+const PI: f64 = std::f64::consts::PI;
 const MAX_ATTEMPTS: u32 = 3;
 const WELCOME_MESSAGE: &str = "Welcome to the system!";
 
@@ -128,7 +128,7 @@ mod tests {
 
     #[test]
     fn test_constants() {
-        assert!((PI - 3.14159).abs() < 0.0001);
+        assert!((PI * 100.0 - 314.159).abs() < 0.001);
         assert_eq!(MAX_ATTEMPTS, 3);
     }
 }

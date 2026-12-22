@@ -91,7 +91,7 @@ let e = edad.unwrap_or(0);  // 0
 
 Valor calculado solo si es necesario:
 
-```rust
+```rust,ignore
 let config = None;
 let c = config.unwrap_or_else(|| {
     cargar_config_por_defecto()  // Solo se ejecuta si es None
@@ -189,7 +189,7 @@ fn main() {
 
 Similar a Option:
 
-```rust
+```rust,should_panic
 let resultado: Result<i32, &str> = Ok(42);
 let n = resultado.unwrap();  // 42
 
@@ -201,7 +201,7 @@ let n = error.unwrap();  // 💥 pánico
 
 ### unwrap_or y unwrap_or_else
 
-```rust
+```rust,ignore
 let resultado: Result<i32, &str> = Err("error");
 
 let n = resultado.unwrap_or(0);  // 0
@@ -258,7 +258,7 @@ fn leer_archivo(ruta: &str) -> Result<String, io::Error> {
 
 Es equivalente a:
 
-```rust
+```rust,ignore
 fn leer_archivo(ruta: &str) -> Result<String, io::Error> {
     let mut archivo = match File::open(ruta) {
         Ok(f) => f,
@@ -300,7 +300,7 @@ let opt: Option<i32> = res.ok();  // Descarta el error
 
 ## Patrón Común: Cadena de Operaciones
 
-```rust
+```rust,ignore
 fn procesar_usuario(id: &str) -> Result<String, String> {
     let id_num: u32 = id
         .parse()
@@ -341,7 +341,7 @@ fn procesar_usuario(id: &str) -> Result<String, String> {
 
 Refactoriza usando `?`:
 
-```rust
+```rust,ignore
 fn obtener_valor(mapa: &HashMap<&str, Option<i32>>) -> Option<i32> {
     match mapa.get("clave") {
         Some(opt) => match opt {
@@ -356,7 +356,7 @@ fn obtener_valor(mapa: &HashMap<&str, Option<i32>>) -> Option<i32> {
 <details>
 <summary>Ver respuesta</summary>
 
-```rust
+```rust,ignore
 fn obtener_valor(mapa: &HashMap<&str, Option<i32>>) -> Option<i32> {
     let valor = mapa.get("clave")?.as_ref()?;
     Some(*valor * 2)

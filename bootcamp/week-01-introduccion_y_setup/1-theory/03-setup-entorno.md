@@ -72,7 +72,7 @@ code .
 
 VS Code mostrará un popup:
 
-```
+```text
 Folder contains a Dev Container configuration file.
 Reopen folder in container?
           [Reopen in Container]
@@ -84,7 +84,7 @@ Click en **"Reopen in Container"**
 
 La primera vez tomará unos minutos. Verás:
 
-```
+```text
 Starting Dev Container...
 Building image...
 Installing extensions...
@@ -155,7 +155,7 @@ docker run -it --rm -v $(pwd):/workspace -w /workspace rust:1.99.1-slim-bookworm
 
 ## 📁 Estructura del Contenedor
 
-```
+```text
 /workspace/                    ← Tu código (montado desde el host)
 ├── bootcamp/
 │   ├── week-01-introduccion_y_setup/

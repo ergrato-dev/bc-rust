@@ -11,15 +11,15 @@ Dominar el uso de referencias inmutables (`&T`) y mutables (`&mut T`).
 Completa la función para que calcule la longitud sin tomar ownership:
 
 ```rust
-fn longitud(s: /* ¿qué tipo? */) -> usize {
+fn length(s: /* ¿qué tipo? */) -> usize {
     // TODO
 }
 
 fn main() {
-    let texto = String::from("Rust es genial");
-    let len = longitud(/* ¿cómo llamar? */);
+    let text = String::from("Rust es genial");
+    let len = length(/* ¿cómo llamar? */);
     
-    println!("'{}' tiene {} caracteres", texto, len);
+    println!("'{}' tiene {} caracteres", text, len);
 }
 ```
 
@@ -28,15 +28,15 @@ fn main() {
 Completa la función que modifica un String:
 
 ```rust
-fn agregar_signo(s: /* ¿qué tipo? */) {
+fn add_exclamation(s: /* ¿qué tipo? */) {
     // TODO: agregar "!" al final
 }
 
 fn main() {
-    let mut saludo = String::from("Hola");
-    agregar_signo(/* ¿cómo llamar? */);
+    let mut greeting = String::from("Hola");
+    add_exclamation(/* ¿cómo llamar? */);
     
-    println!("{}", saludo); // Debería imprimir "Hola!"
+    println!("{}", greeting); // Debería imprimir "Hola!"
 }
 ```
 
@@ -69,7 +69,7 @@ println!("{}", r1);
 Implementa una función que compare dos strings por longitud:
 
 ```rust
-fn mas_larga(s1: &String, s2: &String) -> &String {
+fn longest(s1: &String, s2: &String) -> &String {
     // TODO: retornar la referencia al string más largo
 }
 ```

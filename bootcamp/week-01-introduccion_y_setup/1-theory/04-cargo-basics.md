@@ -32,7 +32,7 @@ cd mi-proyecto
 
 Esto crea:
 
-```
+```text
 mi-proyecto/
 ├── Cargo.toml      ← Configuración del proyecto
 └── src/
@@ -47,7 +47,7 @@ cargo new mi-libreria --lib
 
 Esto crea:
 
-```
+```text
 mi-libreria/
 ├── Cargo.toml
 └── src/
@@ -201,7 +201,7 @@ cargo clippy -- -D warnings
 
 ## 📁 Estructura de un Proyecto Típico
 
-```
+```text
 mi-proyecto/
 ├── Cargo.toml           # Configuración
 ├── Cargo.lock           # Versiones exactas de dependencias

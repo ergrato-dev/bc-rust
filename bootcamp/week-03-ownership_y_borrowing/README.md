@@ -68,7 +68,7 @@ Al finalizar esta semana, serás capaz de:
 
 ### Las 3 Reglas del Ownership
 
-```
+```text
 1. Cada valor tiene UN único dueño (owner)
 2. Solo puede haber UN dueño a la vez
 3. Cuando el dueño sale del scope, el valor se elimina (drop)
@@ -76,7 +76,7 @@ Al finalizar esta semana, serás capaz de:
 
 ### Las Reglas del Borrowing
 
-```
+```text
 EN CUALQUIER MOMENTO puedes tener:
   - UNA referencia mutable (&mut T)
   - O MUCHAS referencias inmutables (&T)

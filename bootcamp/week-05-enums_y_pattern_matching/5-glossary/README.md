@@ -21,7 +21,7 @@ Cada uno de los valores posibles de un enum. Las variantes pueden ser:
 ### Pattern Matching
 Mecanismo para comparar un valor contra patrones y ejecutar código según el patrón que coincida.
 
-```rust
+```rust,ignore
 match valor {
     Patron1 => accion1,
     Patron2 => accion2,
@@ -34,7 +34,7 @@ Propiedad de `match` que garantiza que todos los posibles valores sean manejados
 ### Wildcard (`_`)
 Patrón que coincide con cualquier valor y lo ignora.
 
-```rust
+```rust,ignore
 match x {
     1 => "uno",
     _ => "otro",  // Todo lo demás
@@ -44,7 +44,7 @@ match x {
 ### Guard (Guarda)
 Condición adicional en un brazo de match usando `if`.
 
-```rust
+```rust,ignore
 match x {
     n if n > 0 => "positivo",
     _ => "no positivo",
@@ -54,7 +54,7 @@ match x {
 ### Binding (`@`)
 Captura el valor mientras se verifica un patrón.
 
-```rust
+```rust,ignore
 match edad {
     n @ 0..=17 => println!("Menor: {}", n),
     _ => println!("Adulto"),
@@ -84,7 +84,7 @@ enum Result<T, E> {
 ### if let
 Sintaxis concisa para manejar un solo patrón.
 
-```rust
+```rust,ignore
 if let Some(x) = opcional {
     usar(x);
 }
@@ -93,7 +93,7 @@ if let Some(x) = opcional {
 ### while let
 Iterar mientras un patrón coincida.
 
-```rust
+```rust,ignore
 while let Some(x) = iter.next() {
     procesar(x);
 }
@@ -102,7 +102,7 @@ while let Some(x) = iter.next() {
 ### let else
 Extraer valor o salir de la función.
 
-```rust
+```rust,ignore
 let Some(x) = opcional else {
     return;
 };
@@ -111,14 +111,14 @@ let Some(x) = opcional else {
 ### Operador `?`
 Propaga errores automáticamente (early return).
 
-```rust
+```rust,ignore
 let valor = operacion()?;  // Retorna Err si falla
 ```
 
 ### Destructuring
 Extraer valores de estructuras compuestas.
 
-```rust
+```rust,ignore
 let (x, y) = tupla;
 let Punto { x, y } = punto;
 ```
@@ -126,7 +126,7 @@ let Punto { x, y } = punto;
 ### matches! Macro
 Verificar si un valor coincide con un patrón.
 
-```rust
+```rust,ignore
 if matches!(estado, Estado::Activo) {
     // ...
 }
@@ -144,7 +144,7 @@ Rust evita null usando `Option<T>`. No hay valores nulos implícitos.
 ### Unwrap
 Método que extrae el valor interno o causa pánico si es None/Err.
 
-```rust
+```rust,ignore
 let valor = Some(42).unwrap();  // 42
 let boom = None.unwrap();       // ¡Pánico!
 ```

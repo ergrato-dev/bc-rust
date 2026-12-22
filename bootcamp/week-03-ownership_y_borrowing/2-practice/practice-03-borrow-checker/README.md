@@ -12,12 +12,12 @@ Este código intenta modificar un vector mientras hay una referencia activa:
 
 ```rust
 fn main() {
-    let mut numeros = vec![1, 2, 3, 4, 5];
-    let primero = &numeros[0];
+    let mut numbers = vec![1, 2, 3, 4, 5];
+    let first = &numbers[0];
     
-    numeros.push(6);  // ERROR: modifica mientras hay préstamo
+    numbers.push(6);  // ERROR: modifica mientras hay préstamo
     
-    println!("Primero: {}", primero);
+    println!("Primero: {}", first);
 }
 ```
 
@@ -29,11 +29,11 @@ Corrige este código manteniendo la funcionalidad:
 
 ```rust
 fn main() {
-    let mut texto = String::from("Hola");
+    let mut text = String::from("Hola");
     
-    let r1 = &texto;
-    let r2 = &texto;
-    let r3 = &mut texto;  // ERROR
+    let r1 = &text;
+    let r2 = &text;
+    let r3 = &mut text;  // ERROR
     
     println!("{}, {}", r1, r2);
     r3.push_str(" mundo");
@@ -46,8 +46,8 @@ fn main() {
 ¿Por qué no compila? Corrígelo:
 
 ```rust
-fn crear_mensaje() -> &String {
-    let s = String::from("Hola desde la función");
+fn create_message() -> &String {
+    let s = String::from("Hello from the function");
     &s  // ERROR: devuelve referencia a local
 }
 ```
