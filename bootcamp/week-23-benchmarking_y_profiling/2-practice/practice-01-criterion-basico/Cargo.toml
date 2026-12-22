@@ -1,10 +1,10 @@
 [package]
 name    = "practice-01-criterion-basico"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [dev-dependencies]
-criterion = { version = "0.5.1", features = ["html_reports"] }
+criterion.workspace = true
 
 [[bench]]
 name    = "fibonacci_bench"

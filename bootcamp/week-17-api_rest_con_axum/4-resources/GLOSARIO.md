@@ -18,7 +18,7 @@ Mecanismo de seguridad que permite o restringe solicitudes HTTP desde dominios d
 
 ```rust
 use tower_http::cors::CorsLayer;
-app.layer(CorsLayer::permissive());
+app.layer(CorsLayer::new().allow_origin(origen));
 ```
 
 ### CRUD
@@ -78,7 +78,7 @@ Función async que procesa un request HTTP y retorna una respuesta.
 ```rust
 async fn obtener_usuario(
     Path(id): Path<i64>,
-    State(pool): State<SqlitePool>,
+    State(pool): State<PgPool>,
 ) -> Result<Json<Usuario>, ApiError> {
     // ...
 }
@@ -131,7 +131,7 @@ En Tower/Axum, middleware que envuelve un servicio para agregar funcionalidad.
 
 ```rust
 app.layer(TraceLayer::new_for_http())
-   .layer(CorsLayer::permissive())
+   .layer(CorsLayer::new().allow_origin(origen))
 ```
 
 ## M
@@ -164,7 +164,7 @@ async fn obtener(Path(id): Path<i64>) -> ...
 Grupo de conexiones a base de datos reutilizables. Evita el costo de crear conexiones repetidamente.
 
 ```rust
-let pool = SqlitePool::connect("sqlite:tareas.db").await?;
+let pool = PgPool::connect(&database_url).await?;
 ```
 
 ## Q
@@ -214,15 +214,15 @@ struct Tarea {
 }
 ```
 
-### SQLite
-Base de datos relacional embebida. No requiere servidor separado, los datos se almacenan en un archivo.
+### PostgreSQL
+Base de datos relacional cliente-servidor. En el bootcamp corre como servicio de Docker Compose.
 
 ### SQLx
 Biblioteca Rust para interactuar con bases de datos SQL. Soporta queries verificadas en tiempo de compilación.
 
 ```rust
 let tarea = sqlx::query_as::<_, Tarea>(
-    "SELECT * FROM tareas WHERE id = ?"
+    "SELECT * FROM tareas WHERE id = $1"
 )
 .bind(id)
 .fetch_one(&pool)

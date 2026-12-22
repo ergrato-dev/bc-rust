@@ -62,7 +62,7 @@ name       = "mi_extension"   # nombre del módulo Python
 crate-type = ["cdylib"]
 
 [dependencies]
-pyo3 = { version = "0.23.4", features = ["extension-module"] }
+pyo3 = "0.29.3"
 ```
 
 ---
@@ -236,11 +236,11 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-napi        = "2.16.14"
-napi-derive = "2.16.14"
+napi        = "3.16.3"
+napi-derive = "3.7.2"
 
 [build-dependencies]
-napi-build = "2.1.4"
+napi-build = "2.6.0"
 ```
 
 ```rust

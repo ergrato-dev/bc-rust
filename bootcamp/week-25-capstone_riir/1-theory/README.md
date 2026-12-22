@@ -15,7 +15,7 @@ existentes por implementaciones Rust más seguras, más rápidas o más ergonóm
 | **A** | Parser/lexer expuesto a Python | `pyo3` + `maturin` | `.so` / `.pyd` importable desde Python |
 | **B** | CLI que reemplaza `wc` | `clap` + `indicatif` | Binario nativo |
 | **C** | Motor numérico en el navegador | `wasm-bindgen` + `wasm-pack` | Módulo `.wasm` + JS glue |
-| **D** | Librería criptográfica con API C | `libc` + `cbindgen` | `.so` / `.a` + `.h` |
+| **D** | Librería de hashing no criptográfico con API C | `libc` + `cbindgen` | `.so` / `.a` + `.h` |
 
 ### Criterios de elección
 
@@ -240,7 +240,7 @@ readme      = "README.md"
 crate-type = ["cdylib"]       # obligatorio para módulos Python
 
 [dependencies]
-pyo3 = { version = "0.23.4", features = ["extension-module"] }
+pyo3 = "0.29.3"
 ```
 
 ```bash
@@ -287,7 +287,7 @@ Toda librería de producción necesita medir su rendimiento:
 
 ```toml
 [dev-dependencies]
-criterion = { version = "0.5.1", features = ["html_reports"] }
+criterion = { version = "0.8.1", features = ["html_reports"] }
 
 [[bench]]
 name    = "benchmarks"

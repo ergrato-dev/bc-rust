@@ -58,7 +58,7 @@
     <g transform="translate(20, 45)">
       <!-- Rust -->
       <rect x="0" y="0" width="170" height="60" fill="#2d2d2d" stroke="#CE422B" stroke-width="1" rx="4"/>
-      <text x="85" y="20" class="text" text-anchor="middle" font-weight="bold">🦀 Rust 1.92</text>
+      <text x="85" y="20" class="text" text-anchor="middle" font-weight="bold">🦀 Rust 1.99</text>
       <text x="85" y="38" class="code" text-anchor="middle">rustc, cargo</text>
       <text x="85" y="52" class="code" text-anchor="middle">rustfmt, clippy</text>
     </g>
@@ -90,7 +90,7 @@
   <g transform="translate(100, 400)">
     <text x="0" y="0" class="subtitle">✅ Mismo entorno para todos</text>
     <text x="200" y="0" class="subtitle">✅ Sin instalación local</text>
-    <text x="400" y="0" class="subtitle">✅ Rust 1.92 garantizado</text>
+    <text x="400" y="0" class="subtitle">✅ Rust 1.99 garantizado</text>
   </g>
   
   <!-- Footer -->

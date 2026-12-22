@@ -14,7 +14,7 @@
 cargo install bindgen-cli
 
 # Generar headers C desde Rust
-cargo install cbindgen@0.27.0
+cargo install cbindgen@0.29.3
 
 # Compilar extensiones Python
 pip install maturin

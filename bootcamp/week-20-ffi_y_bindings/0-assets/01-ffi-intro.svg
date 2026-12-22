@@ -66,7 +66,7 @@
   <rect x="340" y="194" width="220" height="90" rx="6" fill="#252526" stroke="#454545"/>
   <text x="450" y="216" text-anchor="middle" class="label" font-weight="700">Rust como Callee</text>
   <text x="450" y="236" text-anchor="middle" class="small">C llama a Rust</text>
-  <text x="360" y="260" class="code" fill="#dcdcaa">#[no_mangle]</text>
+  <text x="360" y="260" class="code" fill="#dcdcaa">#[unsafe(no_mangle)]</text>
   <text x="360" y="276" class="code" fill="#569cd6">pub extern </text>
   <text x="431" y="276" class="code" fill="#ce9178">"C" </text>
   <text x="461" y="276" class="code" fill="#569cd6">fn </text>
@@ -96,7 +96,7 @@
 
   <text x="616" y="274" class="small">Name mangling Rust:</text>
   <text x="616" y="290" class="code" fill="#808080">_ZN7crate3add17h4f...</text>
-  <text x="616" y="306" class="small">Con #[no_mangle]:</text>
+  <text x="616" y="306" class="small">Con #[unsafe(no_mangle)]:</text>
   <text x="616" y="322" class="code" fill="#CE422B">add</text>
 
   <!-- Bottom: decision tree -->

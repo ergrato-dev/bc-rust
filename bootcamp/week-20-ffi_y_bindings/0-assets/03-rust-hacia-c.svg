@@ -16,7 +16,7 @@
   <rect width="900" height="560" fill="#1e1e1e"/>
 
   <text x="450" y="40" text-anchor="middle" class="title">Exportar Rust a C</text>
-  <text x="450" y="60" text-anchor="middle" class="sub">#[no_mangle] · #[repr(C)] · cbindgen · Box::into_raw / from_raw</text>
+  <text x="450" y="60" text-anchor="middle" class="sub">#[unsafe(no_mangle)] · #[repr(C)] · cbindgen · Box::into_raw / from_raw</text>
   <line x1="40" y1="72" x2="860" y2="72" stroke="#3c3c3c" stroke-width="1"/>
 
   <!-- LEFT: #[repr(C)] explanation -->
@@ -64,7 +64,7 @@
   <text x="460" y="108" class="label" font-weight="700">2 — Anatomía de una función exportada</text>
 
   <rect x="456" y="118" width="384" height="120" rx="4" fill="#2d2d2d"/>
-  <text x="468" y="136" class="attr">#[no_mangle]</text>
+  <text x="468" y="136" class="attr">#[unsafe(no_mangle)]</text>
   <text x="468" y="152" class="kw">pub extern </text>
   <text x="527" y="152" class="str">"C"</text>
   <text x="554" y="152" class="kw"> fn </text>
@@ -158,7 +158,7 @@
   <text x="280" y="506" class="code">y: </text>
   <text x="298" y="506" class="type">f64 </text>
   <text x="322" y="506" class="code">}</text>
-  <text x="68" y="514" class="attr">#[no_mangle]</text>
+  <text x="68" y="514" class="attr">#[unsafe(no_mangle)]</text>
   <text x="68" y="530" class="kw">pub extern </text>
   <text x="127" y="530" class="str">"C"</text>
   <text x="152" y="530" class="kw"> fn </text>

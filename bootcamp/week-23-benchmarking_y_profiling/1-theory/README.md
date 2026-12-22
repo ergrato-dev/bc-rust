@@ -26,7 +26,7 @@ Criterion ejecuta cada benchmark múltiples veces y aplica análisis estadístic
 ```toml
 # Cargo.toml — agregar criterion como dev-dependency
 [dev-dependencies]
-criterion = { version = "0.5.1", features = ["html_reports"] }
+criterion = { version = "0.8.1", features = ["html_reports"] }
 
 [[bench]]
 name    = "mi_bench"
@@ -150,7 +150,7 @@ consume esa función.
 
 ```bash
 # Instalar flamegraph
-cargo install flamegraph@0.6.5
+cargo install flamegraph@0.6.14
 
 # En Linux (requiere perf)
 cargo flamegraph --bin mi-binario

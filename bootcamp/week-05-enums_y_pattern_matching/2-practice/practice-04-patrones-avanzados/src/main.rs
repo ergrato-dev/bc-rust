@@ -26,7 +26,7 @@ fn process_stack(stack: &mut Vec<i32>) -> i32 {
 
 // TODO: Extract all texts from a vector of messages
 fn extract_texts(messages: Vec<Message>) -> Vec<String> {
-    let mut texts = Vec::new();
+    let mut texts: Vec<String> = Vec::new();
     todo!("Use for with if let or filter_map")
 }
 

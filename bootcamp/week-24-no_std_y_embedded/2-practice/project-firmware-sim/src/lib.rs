@@ -18,7 +18,8 @@ pub enum Evento {
 
 /// Cola de eventos — capacidad máxima 16, comunicación entre "ISR" y main loop.
 pub struct ColaEventos {
-    cola: Queue<Evento, 16>,
+    // `Queue<T, N>` guarda N - 1 elementos: 17 da capacidad para 16
+    cola: Queue<Evento, 17>,
 }
 
 impl ColaEventos {
@@ -95,11 +96,8 @@ impl Default for BufferAdc {
     }
 }
 
-#[cfg(not(test))]
-#[panic_handler]
-fn panic(_info: &core::panic::PanicInfo) -> ! {
-    loop {}
-}
+// Una librería `no_std` no define `#[panic_handler]`: lo hace una sola vez el
+// binario final (ver practice-04-panic-handler).
 
 #[cfg(test)]
 mod tests {

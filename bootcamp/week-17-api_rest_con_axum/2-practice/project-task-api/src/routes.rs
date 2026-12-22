@@ -1,12 +1,12 @@
 //! API Routes Definition
 
 use axum::{routing::get, Router};
-use sqlx::SqlitePool;
+use sqlx::PgPool;
 
 use crate::handlers;
 
 /// Create API router
-pub fn create_routes() -> Router<SqlitePool> {
+pub fn create_routes() -> Router<PgPool> {
     Router::new()
         .route("/tasks", get(handlers::list_tasks).post(handlers::create_task))
         .route("/tasks/stats", get(handlers::get_stats))

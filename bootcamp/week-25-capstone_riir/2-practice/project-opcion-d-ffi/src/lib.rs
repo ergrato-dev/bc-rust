@@ -23,8 +23,8 @@ pub struct HashResult {
 ///
 /// # Returns
 /// Hash FNV-1a de 64 bits. Retorna 0 si `data` es nulo o `len` es 0.
-#[no_mangle]
-pub extern "C" fn fnv1a_64(data: *const c_uchar, len: size_t) -> uint64_t {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fnv1a_64(data: *const c_uchar, len: size_t) -> uint64_t {
     if data.is_null() || len == 0 {
         return 0;
     }
@@ -37,8 +37,8 @@ pub extern "C" fn fnv1a_64(data: *const c_uchar, len: size_t) -> uint64_t {
 ///
 /// # Safety
 /// `data` debe ser un puntero válido a `len` bytes. No nulo.
-#[no_mangle]
-pub extern "C" fn djb2(data: *const c_uchar, len: size_t) -> uint32_t {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn djb2(data: *const c_uchar, len: size_t) -> uint32_t {
     if data.is_null() || len == 0 {
         return 5381;
     }
@@ -51,8 +51,8 @@ pub extern "C" fn djb2(data: *const c_uchar, len: size_t) -> uint32_t {
 ///
 /// # Safety
 /// `data` debe ser un puntero válido a `len` bytes. No nulo.
-#[no_mangle]
-pub extern "C" fn hash_completo(data: *const c_uchar, len: size_t) -> HashResult {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn hash_completo(data: *const c_uchar, len: size_t) -> HashResult {
     if data.is_null() || len == 0 {
         return HashResult { valor: 0, bytes_procesados: 0 };
     }
@@ -65,7 +65,7 @@ pub extern "C" fn hash_completo(data: *const c_uchar, len: size_t) -> HashResult
 }
 
 /// Libera la memoria de un `HashResult` (no necesario para tipos por valor, incluido por completitud).
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn hash_result_free(_result: HashResult) {
     // HashResult es Copy, nada que liberar. La función existe para completitud del API.
 }
@@ -90,6 +90,9 @@ fn djb2_rust(data: &[u8]) -> u32 {
 mod tests {
     use super::*;
 
+    // SAFETY (todos los tests): los punteros provienen de datos vivos del propio
+    // test, o son nulos, caso que la API acepta.
+
     #[test]
     fn fnv1a_vacio_retorna_offset() {
         // FNV-1a de cadena vacía es el offset base
@@ -98,7 +101,7 @@ mod tests {
 
     #[test]
     fn fnv1a_puntero_nulo_retorna_cero() {
-        assert_eq!(fnv1a_64(std::ptr::null(), 10), 0);
+        assert_eq!(unsafe { fnv1a_64(std::ptr::null(), 10) }, 0);
     }
 
     #[test]
@@ -112,7 +115,7 @@ mod tests {
     #[test]
     fn hash_completo_bytes_procesados() {
         let data = b"test";
-        let r = hash_completo(data.as_ptr(), data.len());
+        let r = unsafe { hash_completo(data.as_ptr(), data.len()) };
         assert_eq!(r.bytes_procesados, 4);
         assert_ne!(r.valor, 0);
     }

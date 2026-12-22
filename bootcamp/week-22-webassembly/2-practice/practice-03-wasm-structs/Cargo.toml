@@ -1,13 +1,13 @@
 [package]
 name    = "practice-03-wasm-structs"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-wasm-bindgen = "0.2.100"
+wasm-bindgen.workspace = true
 
 [dev-dependencies]
-wasm-bindgen-test = "0.3.50"
+wasm-bindgen-test.workspace = true

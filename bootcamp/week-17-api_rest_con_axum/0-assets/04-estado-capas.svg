@@ -46,7 +46,7 @@
     <text x="125" y="40" class="code">{</text>
     
     <text x="25" y="62" class="code">db:</text>
-    <text x="50" y="62" class="type">SqlitePool</text>
+    <text x="50" y="62" class="type">PgPool</text>
     
     <text x="25" y="82" class="code">cache:</text>
     <text x="70" y="82" class="type">Arc&lt;RwLock&lt;T&gt;&gt;</text>
@@ -109,7 +109,7 @@
     
     <text x="25" y="60" class="type">State</text>
     <text x="60" y="60" class="code">(pool):</text>
-    <text x="105" y="60" class="type">State&lt;SqlitePool&gt;</text>
+    <text x="105" y="60" class="type">State&lt;PgPool&gt;</text>
     
     <text x="15" y="80" class="code">) -> Json&lt;Vec&lt;User&gt;&gt; {</text>
     
@@ -130,7 +130,7 @@
     <text x="130" y="85" class="code">::new_for_http())</text>
     <text x="15" y="105" class="code">  .layer(</text>
     <text x="60" y="105" class="type">CorsLayer</text>
-    <text x="125" y="105" class="code">::permissive())</text>
+    <text x="125" y="105" class="code">::new())</text>
     <text x="15" y="125" class="code">  .with_state(pool)</text>
   </g>
   

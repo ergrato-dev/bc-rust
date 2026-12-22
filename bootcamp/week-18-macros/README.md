@@ -94,7 +94,7 @@ Visualiza la expansión de macros:
 
 ```bash
 # Instalar (versión exacta)
-cargo install cargo-expand@1.0.95
+cargo install cargo-expand@1.0.129
 
 # Expandir todas las macros del crate
 cargo expand
@@ -140,7 +140,7 @@ proc-macro2 = "1.0.95"
 ```bash
 # Verificar que las herramientas están disponibles
 cargo --version
-cargo expand --version  # requiere: cargo install cargo-expand@1.0.95
+cargo expand --version  # requiere: cargo install cargo-expand@1.0.129
 
 # Ejecutar práctica 1
 cargo run -p practice-01-macro-rules-basico

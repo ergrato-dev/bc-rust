@@ -202,6 +202,7 @@ let app = Router::new()
 ```rust
 use tower_http::cors::{CorsLayer, Any};
 
+// ⚠️ Solo para pruebas locales: cualquier web podría llamar a la API
 let cors = CorsLayer::new()
     .allow_origin(Any)
     .allow_methods(Any)

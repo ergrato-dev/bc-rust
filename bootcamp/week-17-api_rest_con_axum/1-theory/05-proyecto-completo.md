@@ -1,17 +1,17 @@
-# 📖 Proyecto Completo: API REST con SQLite
+# 📖 Proyecto Completo: API REST con PostgreSQL
 
 ## Arquitectura del Proyecto
 
 Un proyecto API REST profesional tiene una estructura modular:
 
 ```
-proyecto-api-tareas/
+project-task-api/
 ├── Cargo.toml
 ├── src/
 │   ├── main.rs              # Punto de entrada
 │   ├── lib.rs               # Exportaciones públicas
 │   ├── config.rs            # Configuración
-│   ├── db.rs                # Conexión a SQLite
+│   ├── db.rs                # Conexión a PostgreSQL
 │   ├── error.rs             # Manejo de errores
 │   ├── routes/
 │   │   ├── mod.rs
@@ -37,11 +37,11 @@ proyecto-api-tareas/
 
 ---
 
-## Dependencias con SQLite
+## Dependencias con PostgreSQL
 
 ```toml
 [package]
-name = "proyecto-api-tareas"
+name = "project-task-api"
 version = "0.1.0"
 edition = "2024"
 
@@ -54,8 +54,8 @@ tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
-# Base de datos SQLite
-sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite"] }
+# Base de datos PostgreSQL
+sqlx = { version = "0.9.0", features = ["runtime-tokio", "postgres", "migrate", "time"] }
 
 # Middleware y utilidades
 tower-http = { version = "0.6", features = ["trace", "cors"] }
@@ -70,23 +70,23 @@ thiserror = "2"
 
 ## Configuración de Base de Datos
 
-### db.rs - Conexión SQLite
+### db.rs - Conexión PostgreSQL
 
 ```rust
-use sqlx::{sqlite::SqlitePoolOptions, SqlitePool};
+use sqlx::{postgres::PgPoolOptions, PgPool};
 use std::env;
 
-pub type DbPool = SqlitePool;
+pub type DbPool = PgPool;
 
-pub async fn crear_pool() -> Result<DbPool, sqlx::Error> {
-    let database_url = env::var("DATABASE_URL")
-        .unwrap_or_else(|_| "sqlite:tareas.db?mode=rwc".to_string());
-    
-    let pool = SqlitePoolOptions::new()
+pub async fn crear_pool() -> Result<DbPool, Box<dyn std::error::Error>> {
+    // Sin valor por defecto: las credenciales nunca van en el código
+    let database_url = env::var("DATABASE_URL")?;
+
+    let pool = PgPoolOptions::new()
         .max_connections(5)
         .connect(&database_url)
         .await?;
-    
+
     // Ejecutar migraciones
     sqlx::migrate!("./migrations")
         .run(&pool)
@@ -100,14 +100,23 @@ pub async fn crear_pool() -> Result<DbPool, sqlx::Error> {
 
 ```sql
 -- migrations/001_create_tareas.sql
-CREATE TABLE IF NOT EXISTS tareas (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+CREATE TABLE tareas (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     titulo TEXT NOT NULL,
     descripcion TEXT,
     completada BOOLEAN NOT NULL DEFAULT FALSE,
-    creada_en DATETIME DEFAULT CURRENT_TIMESTAMP,
-    actualizada_en DATETIME DEFAULT CURRENT_TIMESTAMP
+    creada_en TIMESTAMPTZ NOT NULL DEFAULT now(),
+    actualizada_en TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- La descripción vive en la propia base de datos
+COMMENT ON TABLE  tareas                IS 'Tareas gestionadas por la API';
+COMMENT ON COLUMN tareas.id             IS 'Identificador único, generado por la base de datos';
+COMMENT ON COLUMN tareas.titulo         IS 'Título obligatorio de la tarea';
+COMMENT ON COLUMN tareas.descripcion    IS 'Descripción libre; NULL si no se indicó';
+COMMENT ON COLUMN tareas.completada     IS 'true si está completada, false si está pendiente';
+COMMENT ON COLUMN tareas.creada_en      IS 'Fecha y hora de creación, con zona horaria';
+COMMENT ON COLUMN tareas.actualizada_en IS 'Fecha y hora de la última modificación';
 
 -- Índice para búsquedas por estado
 CREATE INDEX IF NOT EXISTS idx_tareas_completada ON tareas(completada);
@@ -170,7 +179,7 @@ use axum::{
     http::StatusCode,
     response::Json,
 };
-use sqlx::SqlitePool;
+use sqlx::PgPool;
 
 use crate::models::tarea::{ActualizarTarea, CrearTarea, FiltroTareas, Tarea};
 use crate::error::ApiError;
@@ -179,16 +188,16 @@ type Result<T> = std::result::Result<T, ApiError>;
 
 /// GET /tareas - Listar todas las tareas
 pub async fn listar(
-    State(pool): State<SqlitePool>,
+    State(pool): State<PgPool>,
     Query(filtro): Query<FiltroTareas>,
 ) -> Result<Json<Vec<Tarea>>> {
-    let limite = filtro.limite.unwrap_or(100);
+    let limite = filtro.limite.unwrap_or(100).clamp(1, 100);
     let offset = filtro.offset.unwrap_or(0);
     
     let tareas = match filtro.completada {
         Some(completada) => {
             sqlx::query_as::<_, Tarea>(
-                "SELECT * FROM tareas WHERE completada = ? ORDER BY id DESC LIMIT ? OFFSET ?"
+                "SELECT * FROM tareas WHERE completada = $1 ORDER BY id DESC LIMIT $2 OFFSET $3"
             )
             .bind(completada)
             .bind(limite)
@@ -198,7 +207,7 @@ pub async fn listar(
         }
         None => {
             sqlx::query_as::<_, Tarea>(
-                "SELECT * FROM tareas ORDER BY id DESC LIMIT ? OFFSET ?"
+                "SELECT * FROM tareas ORDER BY id DESC LIMIT $1 OFFSET $2"
             )
             .bind(limite)
             .bind(offset)
@@ -212,11 +221,11 @@ pub async fn listar(
 
 /// GET /tareas/:id - Obtener una tarea
 pub async fn obtener(
-    State(pool): State<SqlitePool>,
+    State(pool): State<PgPool>,
     Path(id): Path<i64>,
 ) -> Result<Json<Tarea>> {
     let tarea = sqlx::query_as::<_, Tarea>(
-        "SELECT * FROM tareas WHERE id = ?"
+        "SELECT * FROM tareas WHERE id = $1"
     )
     .bind(id)
     .fetch_optional(&pool)
@@ -228,7 +237,7 @@ pub async fn obtener(
 
 /// POST /tareas - Crear nueva tarea
 pub async fn crear(
-    State(pool): State<SqlitePool>,
+    State(pool): State<PgPool>,
     Json(datos): Json<CrearTarea>,
 ) -> Result<(StatusCode, Json<Tarea>)> {
     // Validación
@@ -236,84 +245,45 @@ pub async fn crear(
         return Err(ApiError::Validacion("Título es requerido".into()));
     }
     
-    let resultado = sqlx::query(
-        "INSERT INTO tareas (titulo, descripcion) VALUES (?, ?)"
+    // RETURNING devuelve la fila creada sin una segunda consulta
+    let tarea = sqlx::query_as::<_, Tarea>(
+        "INSERT INTO tareas (titulo, descripcion) VALUES ($1, $2) RETURNING *"
     )
     .bind(&datos.titulo)
     .bind(&datos.descripcion)
-    .execute(&pool)
-    .await?;
-    
-    let id = resultado.last_insert_rowid();
-    
-    let tarea = sqlx::query_as::<_, Tarea>(
-        "SELECT * FROM tareas WHERE id = ?"
-    )
-    .bind(id)
     .fetch_one(&pool)
     .await?;
-    
+
     Ok((StatusCode::CREATED, Json(tarea)))
 }
 
 /// PUT /tareas/:id - Actualizar tarea
 pub async fn actualizar(
-    State(pool): State<SqlitePool>,
+    State(pool): State<PgPool>,
     Path(id): Path<i64>,
     Json(datos): Json<ActualizarTarea>,
 ) -> Result<Json<Tarea>> {
-    // Verificar que existe
-    let existe = sqlx::query("SELECT id FROM tareas WHERE id = ?")
-        .bind(id)
-        .fetch_optional(&pool)
-        .await?;
-    
-    if existe.is_none() {
-        return Err(ApiError::NotFound(format!("Tarea {} no encontrada", id)));
-    }
-    
-    // Actualizar campos proporcionados
-    if let Some(titulo) = &datos.titulo {
-        sqlx::query("UPDATE tareas SET titulo = ?, actualizada_en = CURRENT_TIMESTAMP WHERE id = ?")
-            .bind(titulo)
-            .bind(id)
-            .execute(&pool)
-            .await?;
-    }
-    
-    if let Some(descripcion) = &datos.descripcion {
-        sqlx::query("UPDATE tareas SET descripcion = ?, actualizada_en = CURRENT_TIMESTAMP WHERE id = ?")
-            .bind(descripcion)
-            .bind(id)
-            .execute(&pool)
-            .await?;
-    }
-    
-    if let Some(completada) = datos.completada {
-        sqlx::query("UPDATE tareas SET completada = ?, actualizada_en = CURRENT_TIMESTAMP WHERE id = ?")
-            .bind(completada)
-            .bind(id)
-            .execute(&pool)
-            .await?;
-    }
-    
-    // Obtener tarea actualizada
+    // COALESCE conserva el valor actual de los campos no enviados
     let tarea = sqlx::query_as::<_, Tarea>(
-        "SELECT * FROM tareas WHERE id = ?"
+        "UPDATE tareas SET titulo = COALESCE($1, titulo), descripcion = COALESCE($2, descripcion), completada = COALESCE($3, completada), actualizada_en = now() WHERE id = $4 RETURNING *"
     )
+    .bind(&datos.titulo)
+    .bind(&datos.descripcion)
+    .bind(datos.completada)
     .bind(id)
-    .fetch_one(&pool)
-    .await?;
-    
+    .fetch_optional(&pool)
+    .await?
+    .ok_or_else(|| ApiError::NotFound(format!("Tarea {} no encontrada", id)))?;
+
     Ok(Json(tarea))
 }
 
 /// DELETE /tareas/:id - Eliminar tarea
 pub async fn eliminar(
-    State(pool): State<SqlitePool>,
+    State(pool): State<PgPool>,
     Path(id): Path<i64>,
 ) -> Result<StatusCode> {
-    let resultado = sqlx::query("DELETE FROM tareas WHERE id = ?")
+    let resultado = sqlx::query("DELETE FROM tareas WHERE id = $1")
         .bind(id)
         .execute(&pool)
         .await?;
@@ -389,11 +359,11 @@ use axum::{
     routing::{get, post, put, delete},
     Router,
 };
-use sqlx::SqlitePool;
+use sqlx::PgPool;
 
 use crate::handlers::tareas;
 
-pub fn rutas() -> Router<SqlitePool> {
+pub fn rutas() -> Router<PgPool> {
     Router::new()
         .route("/", get(tareas::listar).post(tareas::crear))
         .route("/:id", 
@@ -408,11 +378,11 @@ pub fn rutas() -> Router<SqlitePool> {
 
 ```rust
 use axum::Router;
-use sqlx::SqlitePool;
+use sqlx::PgPool;
 
 mod tareas;
 
-pub fn crear_rutas() -> Router<SqlitePool> {
+pub fn crear_rutas() -> Router<PgPool> {
     Router::new()
         .nest("/tareas", tareas::rutas())
 }
@@ -420,7 +390,7 @@ pub fn crear_rutas() -> Router<SqlitePool> {
 
 ---
 
-## Main con SQLite
+## Main con PostgreSQL
 
 ### main.rs
 
@@ -449,14 +419,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     tracing::info!("🚀 Iniciando API de Tareas...");
     
-    // Crear pool de conexiones SQLite
+    // Crear pool de conexiones PostgreSQL
     let pool = db::crear_pool().await?;
-    tracing::info!("✅ Conexión a SQLite establecida");
+    tracing::info!("✅ Conexión a PostgreSQL establecida");
     
     // Construir aplicación
     let app = Router::new()
         .merge(routes::crear_rutas())
-        .layer(CorsLayer::permissive())
+        .layer(
+            // Solo orígenes conocidos; permissive() acepta cualquier web
+            CorsLayer::new()
+                .allow_origin("http://localhost:5173".parse::<HeaderValue>()?)
+                .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE])
+                .allow_headers([header::CONTENT_TYPE]),
+        )
         .layer(TraceLayer::new_for_http())
         .with_state(pool);
     
@@ -488,22 +464,19 @@ use axum::{
     http::{Request, StatusCode},
 };
 use serde_json::{json, Value};
+use sqlx::PgPool;
 use tower::ServiceExt;
 
-async fn crear_app_test() -> axum::Router {
-    // Usar base de datos en memoria para tests
-    std::env::set_var("DATABASE_URL", "sqlite::memory:");
-    
-    let pool = proyecto_api_tareas::db::crear_pool().await.unwrap();
-    
+fn crear_app_test(pool: PgPool) -> axum::Router {
     axum::Router::new()
         .merge(proyecto_api_tareas::routes::crear_rutas())
         .with_state(pool)
 }
 
-#[tokio::test]
-async fn test_crear_tarea() {
-    let app = crear_app_test().await;
+// sqlx::test crea una base de datos temporal por test y aplica las migraciones
+#[sqlx::test]
+async fn test_crear_tarea(pool: PgPool) {
+    let app = crear_app_test(pool);
     
     let response = app
         .oneshot(
@@ -525,9 +498,9 @@ async fn test_crear_tarea() {
     assert_eq!(response.status(), StatusCode::CREATED);
 }
 
-#[tokio::test]
-async fn test_listar_tareas() {
-    let app = crear_app_test().await;
+#[sqlx::test]
+async fn test_listar_tareas(pool: PgPool) {
+    let app = crear_app_test(pool);
     
     let response = app
         .oneshot(
@@ -542,9 +515,9 @@ async fn test_listar_tareas() {
     assert_eq!(response.status(), StatusCode::OK);
 }
 
-#[tokio::test]
-async fn test_tarea_no_encontrada() {
-    let app = crear_app_test().await;
+#[sqlx::test]
+async fn test_tarea_no_encontrada(pool: PgPool) {
+    let app = crear_app_test(pool);
     
     let response = app
         .oneshot(
@@ -565,15 +538,16 @@ async fn test_tarea_no_encontrada() {
 ## Comandos Docker
 
 ```bash
-# Ejecutar servidor con SQLite
-docker compose run --rm -p 3000:3000 rust-dev cargo run -p proyecto-api-tareas
+# Ejecutar servidor con PostgreSQL
+docker compose up -d --wait postgres
+docker compose run --rm -p 127.0.0.1:3000:3000 rust-dev cargo run -p project-task-api
 
 # Ejecutar tests
-docker compose run --rm rust-dev cargo test -p proyecto-api-tareas
+docker compose run --rm rust-dev cargo test -p project-task-api
 
 # Ver la base de datos
-docker compose run --rm rust-dev sqlite3 tareas.db ".tables"
-docker compose run --rm rust-dev sqlite3 tareas.db "SELECT * FROM tareas"
+docker compose exec postgres psql -U bootcamp -d tasks -c "\\d+ tasks"
+docker compose exec postgres psql -U bootcamp -d tasks -c "SELECT * FROM tasks"
 ```
 
 ---
@@ -611,7 +585,7 @@ curl -X DELETE http://localhost:3000/tareas/1
 | Componente | Archivo | Descripción |
 |------------|---------|-------------|
 | **Entrada** | main.rs | Inicialización y servidor |
-| **Base de datos** | db.rs | Pool SQLite con sqlx |
+| **Base de datos** | db.rs | Pool PostgreSQL con sqlx |
 | **Modelos** | models/tarea.rs | Structs y DTOs |
 | **Handlers** | handlers/tareas.rs | Lógica CRUD |
 | **Rutas** | routes/tareas.rs | Definición endpoints |
@@ -634,6 +608,6 @@ En 17 semanas has dominado:
 - ✅ Smart Pointers y Concurrencia
 - ✅ Async/Await con Tokio
 - ✅ Testing y Documentación
-- ✅ **APIs REST con Axum y SQLite**
+- ✅ **APIs REST con Axum y PostgreSQL**
 
 **¡Ahora eres un Rustacean profesional!** 🦀🎉

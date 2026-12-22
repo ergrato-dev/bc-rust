@@ -45,7 +45,7 @@
 use std::ffi::CString;
 use std::os::raw::c_char;
 
-extern "C" {
+unsafe extern "C" {
     fn puts(s: *const c_char) -> libc::c_int;
 }
 
@@ -96,7 +96,7 @@ use std::os::raw::c_char;
 /// # Safety (caller)
 /// `name` debe ser un puntero no nulo a una cadena C válida (terminada en null)
 /// que viva al menos durante la duración de esta llamada.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn saludar(name: *const c_char) {
     if name.is_null() {
         eprintln!("Error: name es null");
@@ -148,7 +148,7 @@ use std::ffi::CString;
 use std::os::raw::c_char;
 
 /// Retorna una cadena que C debe liberar con `rust_free_string`.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn get_version() -> *mut c_char {
     let version = CString::new("1.0.0").unwrap();
     version.into_raw() // Transfiere ownership — Rust no libera la memoria
@@ -158,7 +158,7 @@ pub extern "C" fn get_version() -> *mut c_char {
 ///
 /// # Safety (caller)
 /// `ptr` debe haber sido retornado por `get_version` y no haberse liberado.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rust_free_string(ptr: *mut c_char) {
     if ptr.is_null() { return; }
     // SAFETY: `ptr` proviene de `CString::into_raw` en `get_version`.
@@ -184,7 +184,7 @@ use std::os::raw::{c_char, c_ulong};
 /// # Safety (caller)
 /// `data` debe apuntar a un buffer válido de al menos `len` bytes.
 /// El buffer debe vivir durante toda la llamada.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn procesar_buffer(
     data: *const c_char,
     len: c_ulong,

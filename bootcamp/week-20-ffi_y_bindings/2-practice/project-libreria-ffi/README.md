@@ -7,7 +7,7 @@ Implementar una librería Rust completa con API C pública: crear/destruir objet
 
 1. Implementar `dataset_new`, `dataset_free`, `dataset_push`, `dataset_mean`, `dataset_len`
 2. Todos los tipos exportados tienen `#[repr(C)]`
-3. Todas las funciones usan `#[no_mangle] pub extern "C" fn`
+3. Todas las funciones usan `#[unsafe(no_mangle)] pub extern "C" fn`
 4. Errores retornados via `FfiError` enum (sin panic)
 5. Documentar invariantes con `// SAFETY:` y `# Safety` en rustdoc
 6. (Opcional) Generar `include/libreria_ffi.h` con `cbindgen`

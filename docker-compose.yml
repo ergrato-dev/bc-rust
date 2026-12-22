@@ -1,69 +1,57 @@
 services:
-  # Contenedor principal de desarrollo
+  # Contenedor de desarrollo:
+  #   docker compose run --rm rust-dev
+  #   docker compose run --rm rust-dev cargo run -p <paquete>
   rust-dev:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: bc-rust-dev
+    build: .
+    image: bc-rust:2.1
     volumes:
       - .:/workspace
       - cargo-cache:/usr/local/cargo/registry
       - target-cache:/workspace/target
     working_dir: /workspace
+    environment: &env
+      DATABASE_URL: postgres://bootcamp:${POSTGRES_PASSWORD:-bootcamp_dev}@postgres:5432/tasks
     stdin_open: true
     tty: true
     command: bash
 
-  # Contenedor para ejecutar código
-  rust-run:
-    build:
-      context: .
-      dockerfile: Dockerfile
+  # Misma verificación que ejecuta el CI
+  rust-check:
+    build: .
+    image: bc-rust:2.1
     volumes:
       - .:/workspace
       - cargo-cache:/usr/local/cargo/registry
       - target-cache:/workspace/target
     working_dir: /workspace
-    command: cargo run
+    environment: *env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: scripts/check.sh
 
-  # Contenedor para tests
-  rust-test:
-    build:
-      context: .
-      dockerfile: Dockerfile
+  # Base de datos de la semana 17. Solo para desarrollo local.
+  postgres:
+    image: postgres:18.7-alpine3.24
+    environment:
+      POSTGRES_USER: bootcamp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bootcamp_dev}
+      POSTGRES_DB: tasks
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
-      - .:/workspace
-      - cargo-cache:/usr/local/cargo/registry
-      - target-cache:/workspace/target
-    working_dir: /workspace
-    command: cargo test --workspace
-
-  # Contenedor para watch mode (hot reload)
-  rust-watch:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    volumes:
-      - .:/workspace
-      - cargo-cache:/usr/local/cargo/registry
-      - target-cache:/workspace/target
-    working_dir: /workspace
-    command: cargo watch -x run
-
-  # Contenedor para linting
-  rust-lint:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    volumes:
-      - .:/workspace
-      - cargo-cache:/usr/local/cargo/registry
-      - target-cache:/workspace/target
-    working_dir: /workspace
-    command: sh -c "cargo fmt --check && cargo clippy -- -D warnings"
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bootcamp -d tasks"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
 
 volumes:
   cargo-cache:
-    name: bc-rust-cargo-cache
+    name: bc-rust-cargo
   target-cache:
-    name: bc-rust-target-cache
+    name: bc-rust-target
+  postgres-data:
+    name: bc-rust-postgres-data

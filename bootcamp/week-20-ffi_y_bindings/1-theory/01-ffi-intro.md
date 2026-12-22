@@ -74,14 +74,14 @@ versiones. Por ejemplo:
 pub fn add(a: i32, b: i32) -> i32 { a + b }
 
 // Nombre C (sin mangling): add
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn add(a: i32, b: i32) -> i32 { a + b }
 ```
 
 | Atributo/keyword | Efecto |
 |------------------|--------|
 | `extern "C"` | Usar ABI de C (sin mangling de Rust) |
-| `#[no_mangle]` | Preservar el nombre exacto en el binario |
+| `#[unsafe(no_mangle)]` | Preservar el nombre exacto en el binario |
 | `#[repr(C)]` | Layout de memoria compatible con C |
 
 ---
@@ -128,7 +128,7 @@ donde el overhead supere el trabajo útil.
 | Semana 20 | Herramienta | Dirección |
 |-----------|-------------|-----------|
 | C → Rust | `extern "C"`, `libc` | Rust llama C |
-| Rust → C | `#[no_mangle]`, `cbindgen` | C llama Rust |
+| Rust → C | `#[unsafe(no_mangle)]`, `cbindgen` | C llama Rust |
 | Python → Rust | `PyO3`, `maturin` | Python llama Rust |
 | Node.js → Rust | `napi-rs` | Node llama Rust |
 
@@ -160,7 +160,7 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 |-------|--------------|----------|
 | Pasar `&str` a C directamente | C espera null terminator, `&str` no tiene | Usar `CString` |
 | Olvidar `#[repr(C)]` en structs | Layout incorrecto → datos corruptos | Siempre `#[repr(C)]` |
-| Olvidar `#[no_mangle]` | El símbolo no se encuentra → linker error | Siempre en exports |
+| Olvidar `#[unsafe(no_mangle)]` | El símbolo no se encuentra → linker error | Siempre en exports |
 | Double-free de un `Box` | Undefined behavior | Documentar ownership |
 | `panic!` cruzando ABI | Undefined behavior en muchos casos | Usar `catch_unwind` |
 

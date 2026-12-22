@@ -10,7 +10,7 @@ Aprender a agregar y usar dependencias externas de crates.io en proyectos Rust.
 |-------|-------------|-----|
 | `serde` | Serialización/Deserialización | JSON, configs |
 | `serde_json` | Soporte JSON para serde | Parsear/generar JSON |
-| `chrono` | Manejo de fechas y tiempo | Timestamps |
+| `time` | Manejo de fechas y tiempo | Timestamps |
 | `rand` | Generación de números aleatorios | IDs, tokens |
 
 ## 📋 Instrucciones
@@ -21,15 +21,14 @@ Crea un sistema de eventos serializable:
 
 ```rust
 use serde::{Serialize, Deserialize};
-use chrono::{DateTime, Utc};
+use time::OffsetDateTime;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Evento {
     pub id: u64,
     pub titulo: String,
     pub descripcion: String,
-    #[serde(with = "chrono::serde::ts_seconds")]
-    pub fecha: DateTime<Utc>,
+    pub fecha: OffsetDateTime,
     pub participantes: Vec<String>,
 }
 
@@ -56,8 +55,7 @@ impl Evento {
 Usa `rand` para generar datos:
 
 ```rust
-use rand::Rng;
-use rand::distributions::Alphanumeric;
+use rand::RngExt;
 
 pub struct GeneradorTokens;
 
@@ -82,19 +80,19 @@ impl GeneradorTokens {
 }
 ```
 
-### Ejercicio 3: Manejo de Fechas con Chrono
+### Ejercicio 3: Manejo de Fechas con time
 
 Implementa un sistema de tareas con fechas:
 
 ```rust
-use chrono::{DateTime, Utc, Duration, Local};
+use time::{Duration, OffsetDateTime};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Tarea {
     pub titulo: String,
-    pub creada: DateTime<Utc>,
-    pub fecha_limite: Option<DateTime<Utc>>,
-    pub completada: Option<DateTime<Utc>>,
+    pub creada: OffsetDateTime,
+    pub fecha_limite: Option<OffsetDateTime>,
+    pub completada: Option<OffsetDateTime>,
 }
 
 impl Tarea {
@@ -179,7 +177,7 @@ mod tests {
 |----------|--------|
 | Serde funciona correctamente | 30% |
 | Rand genera datos válidos | 20% |
-| Chrono maneja fechas bien | 25% |
+| time maneja fechas bien | 25% |
 | Integración completa | 25% |
 
 ## 💡 Comandos Útiles

@@ -5,7 +5,7 @@
 | **FFI** | Foreign Function Interface — mecanismo para llamar código de otro lenguaje |
 | **ABI** | Application Binary Interface — contrato de bajo nivel sobre cómo se llaman funciones |
 | **`extern "C"`** | Indica que la función usa el ABI de C (sin name mangling de Rust) |
-| **`#[no_mangle]`** | Evita que Rust cambie el nombre de la función al compilar |
+| **`#[unsafe(no_mangle)]`** | Evita que Rust cambie el nombre de la función al compilar |
 | **`#[repr(C)]`** | Garantiza que el struct tiene el layout de memoria de C |
 | **`CStr`** | Vista de una cadena C terminada en null (no owned) |
 | **`CString`** | Cadena C terminada en null con ownership (owned) |

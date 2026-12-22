@@ -8,7 +8,6 @@
     "vadimcn.vscode-lldb",
     // Cargo & TOML
     "tamasfe.even-better-toml",
-    "serayuzgur.crates",
     "fill-labs.dependi",
     // Developer Experience
     "usernamehw.errorlens",

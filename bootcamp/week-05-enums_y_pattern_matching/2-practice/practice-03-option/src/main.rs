@@ -38,7 +38,8 @@ fn get_name_uppercase(users: &[User], id: u32) -> Option<String> {
 }
 
 // TODO: Find a user and then find their friend
-fn find_friend(users: &[User], id: u32, friends: &[(u32, u32)]) -> Option<&User> {
+// The 'a says: the returned user is borrowed from `users`, not from `friends` (see week 11)
+fn find_friend<'a>(users: &'a [User], id: u32, friends: &[(u32, u32)]) -> Option<&'a User> {
     // friends is a list of (user_id, friend_id)
     todo!("Use and_then to chain searches")
 }

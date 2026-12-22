@@ -15,7 +15,7 @@ En este bootcamp usamos **Docker** para garantizar un entorno de desarrollo cons
 | **Consistencia** | Mismo entorno para todos |
 | **Aislamiento** | No afecta tu sistema |
 | **Portabilidad** | Funciona en cualquier OS |
-| **Versionado** | Rust 1.92 garantizado |
+| **Versionado** | Rust 1.99 garantizado |
 | **Fácil setup** | Un comando para empezar |
 
 ---
@@ -96,10 +96,10 @@ Abre una terminal en VS Code y verifica:
 
 ```bash
 rustc --version
-# rustc 1.92.0
+# rustc 1.99.1
 
 cargo --version
-# cargo 1.92.0
+# cargo 1.99.1
 ```
 
 ---
@@ -145,10 +145,10 @@ Para comandos rápidos:
 
 ```bash
 # Ejecutar cargo
-docker run --rm -v $(pwd):/workspace -w /workspace rust:1.92-slim-bookworm cargo --version
+docker run --rm -v $(pwd):/workspace -w /workspace rust:1.99.1-slim-bookworm cargo --version
 
 # Shell interactivo
-docker run -it --rm -v $(pwd):/workspace -w /workspace rust:1.92-slim-bookworm bash
+docker run -it --rm -v $(pwd):/workspace -w /workspace rust:1.99.1-slim-bookworm bash
 ```
 
 ---
@@ -176,9 +176,9 @@ docker run -it --rm -v $(pwd):/workspace -w /workspace rust:1.92-slim-bookworm b
 | Comando | Descripción |
 |---------|-------------|
 | `docker compose run --rm rust-dev` | Shell interactivo |
-| `docker compose run --rm rust-run` | Ejecutar cargo run |
-| `docker compose run --rm rust-test` | Ejecutar tests |
-| `docker compose run --rm rust-lint` | Clippy + fmt check |
+| `docker compose run --rm rust-dev cargo run -p <paquete>` | Ejecutar un ejercicio |
+| `docker compose run --rm rust-dev cargo test -p <paquete>` | Ejecutar sus tests |
+| `docker compose run --rm rust-check` | Verificación completa |
 
 ### Gestión
 
@@ -238,8 +238,8 @@ Ejecuta estos comandos para confirmar que todo funciona:
 docker compose run --rm rust-dev
 
 # 2. Verificar versiones
-rustc --version    # rustc 1.92.0
-cargo --version    # cargo 1.92.0
+rustc --version    # rustc 1.99.1
+cargo --version    # cargo 1.99.1
 rustfmt --version  # rustfmt 1.x.x
 cargo clippy --version  # clippy 0.1.x
 

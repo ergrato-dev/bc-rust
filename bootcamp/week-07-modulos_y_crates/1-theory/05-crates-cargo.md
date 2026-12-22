@@ -94,20 +94,20 @@ MAJOR.MINOR.PATCH
 ```rust
 // Cargo.toml
 // [dependencies]
-// rand = "0.8"
-// chrono = "0.4"
+// rand = "0.10.4"
+// time = "0.3.54"
 
-use rand::Rng;
-use chrono::Local;
+use rand::RngExt;
+use time::OffsetDateTime;
 
 fn main() {
     // Número aleatorio
-    let mut rng = rand::thread_rng();
-    let n: u32 = rng.gen_range(1..100);
+    let mut rng = rand::rng();
+    let n: u32 = rng.random_range(1..100);
     println!("Número aleatorio: {}", n);
     
     // Fecha actual
-    let ahora = Local::now();
+    let ahora = OffsetDateTime::now_utc();
     println!("Fecha: {}", ahora.format("%Y-%m-%d %H:%M:%S"));
 }
 ```

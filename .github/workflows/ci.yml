@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 11 * * 1" # lunes: avisos de seguridad nuevos
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18.7-alpine3.24
+        env:
+          POSTGRES_USER: bootcamp
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: tasks
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U bootcamp -d tasks"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      DATABASE_URL: postgres://bootcamp:ci_only@localhost:5432/tasks
+    steps:
+      # actions/checkout@v6.1.0, fijado por SHA (el tag es mutable)
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      # libpython: enlazar los tests de PyO3 (sem. 20 y 25)
+      - run: sudo apt-get update && sudo apt-get install -y python3-dev
+      - run: rustup toolchain install
+      - run: scripts/check.sh
+
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: cargo install --locked cargo-audit@0.22.2
+      - run: cargo audit --deny warnings

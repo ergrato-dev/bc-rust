@@ -119,13 +119,13 @@ rustc --version
 
 ```bash
 # Construir imagen
-docker build -t bc-rust .
+docker compose build rust-dev
 
 # Ejecutar contenedor
-docker run -it --rm -v $(pwd):/workspace bc-rust
+docker compose run --rm rust-dev
 
 # Ejecutar un ejercicio específico
-docker run --rm -v $(pwd):/workspace bc-rust cargo run -p practice-01-hello-axum
+docker compose run --rm rust-dev cargo run -p practice-01-hello-axum
 ```
 
 ---
@@ -215,17 +215,17 @@ docker compose run --rm rust-dev cargo clippy --workspace
 # Desarrollo interactivo
 docker compose run --rm rust-dev
 
-# Ejecutar código
-docker compose run --rm rust-run
+# Ejecutar un ejercicio
+docker compose run --rm rust-dev cargo run -p practice-01-hello-axum
 
-# Ejecutar tests
-docker compose run --rm rust-test
+# Tests de un ejercicio
+docker compose run --rm rust-dev cargo test -p project-task-api
 
-# Watch mode (hot reload)
-docker compose run --rm rust-watch
+# Recompilar al guardar
+docker compose run --rm rust-dev bacon -- -p practice-01-hello-axum
 
-# Linting (clippy + fmt)
-docker compose run --rm rust-lint
+# Verificación completa, la misma del CI
+docker compose run --rm rust-check
 ```
 
 ### Cargo (dentro del contenedor)

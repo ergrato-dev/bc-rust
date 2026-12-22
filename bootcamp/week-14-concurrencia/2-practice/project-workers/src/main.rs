@@ -391,9 +391,11 @@ mod tests {
         }
 
         thread::sleep(Duration::from_millis(200));
+
+        // `shutdown` consume el pool: leer las estadísticas antes
+        let stats = pool.stats();
         pool.shutdown();
 
-        let stats = pool.stats();
         assert_eq!(stats.jobs_completed, 5);
     }
 

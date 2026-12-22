@@ -44,3 +44,8 @@ coverage/
 # Environment
 .env
 .env.local
+
+# Archivos que generan los tests y los build.rs
+bootcamp/week-06-*/2-practice/*/test_*.t*
+bootcamp/week-06-*/2-practice/*/sum_*.txt
+bootcamp/week-25-*/2-practice/project-opcion-d-ffi/capstone_d.h

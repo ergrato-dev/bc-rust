@@ -1,11 +1,11 @@
 # 📝 Task API Project
 
-Bootcamp final project: Complete REST API with SQLite for task management.
+Bootcamp final project: Complete REST API with PostgreSQL for task management.
 
 ## 🎯 Objectives
 
 - Build a functional REST API
-- SQLite persistence
+- PostgreSQL persistence
 - Data validation
 - Robust error handling
 - Integration tests
@@ -37,7 +37,7 @@ proyecto-api-tareas/
 ├── src/
 │   ├── main.rs        # Entry point + OpenAPI
 │   ├── lib.rs         # Module exports
-│   ├── db.rs          # SQLite Pool
+│   ├── db.rs          # PostgreSQL Pool
 │   ├── error.rs       # Error types
 │   ├── models.rs      # Structs + ToSchema
 │   ├── handlers.rs    # Handlers + utoipa::path
@@ -202,25 +202,20 @@ cargo test -p proyecto-api-tareas -- --nocapture
 
 ## 🗄️ Database
 
-The project uses SQLite with file `tasks.db` created automatically.
+The project uses PostgreSQL. The connection comes from the `DATABASE_URL`
+variable, already set inside the `rust-dev` container.
 
-### Schema
-
-```sql
-CREATE TABLE IF NOT EXISTS tareas (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    titulo TEXT NOT NULL,
-    descripcion TEXT,
-    completada BOOLEAN NOT NULL DEFAULT FALSE,
-    creada_en DATETIME DEFAULT CURRENT_TIMESTAMP,
-    actualizada_en DATETIME
-);
+```bash
+docker compose up -d --wait postgres
+docker compose run --rm -p 127.0.0.1:3000:3000 rust-dev cargo run -p project-task-api
+docker compose run --rm rust-dev cargo test -p project-task-api
 ```
 
-### Location
-
-- **Docker**: `/workspace/tasks.db`
-- **Local**: Execution directory
+- Schema: [`migrations/0001_create_tasks.sql`](migrations/0001_create_tasks.sql),
+  applied on startup. Every table and column has its `COMMENT ON`, and a test checks it.
+- Tests: `sqlx::test` creates one temporary database per test.
+- CORS: allowed origins in `ALLOWED_ORIGINS`, comma separated
+  (default `http://localhost:5173`).
 
 ---
 
@@ -230,7 +225,7 @@ CREATE TABLE IF NOT EXISTS tareas (
 | ------------------- | ------- | ------------------------ |
 | axum                | 0.8     | Web framework            |
 | tokio               | 1       | Async runtime            |
-| sqlx                | 0.8     | SQLite database          |
+| sqlx                | 0.9     | PostgreSQL database      |
 | serde               | 1       | JSON serialization       |
 | tower-http          | 0.6     | Middleware (CORS, trace) |
 | tracing             | 0.1     | Logging                  |
@@ -245,8 +240,8 @@ CREATE TABLE IF NOT EXISTS tareas (
 ### `db.rs` - Database Connection
 
 ```rust
-pub async fn create_pool() -> Result<SqlitePool, sqlx::Error> {
-    // Creates connection pool and table if not exists
+pub async fn create_pool() -> Result<PgPool, Box<dyn Error>> {
+    // Creates connection pool and runs migrations
 }
 ```
 

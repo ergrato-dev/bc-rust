@@ -1,0 +1,17 @@
+# Excepciones justificadas. Revisar cada una al actualizar dependencias.
+[advisories]
+ignore = [
+    # wasmtime: corregido en 48.0.12, publicada el 2026-12-17. Subir desde el
+    # 2026-12-24, al cumplir 7 días. La práctica solo ejecuta su propio WASM.
+    "RUSTSEC-2026-0691",
+    "RUSTSEC-2026-0692",
+    "RUSTSEC-2026-0693",
+    # zip 3: solo se usa al compilar utoipa-swagger-ui, para extraer el archivo
+    # incluido en el propio crate (feature "vendored"). Nunca abre ZIP externos.
+    "RUSTSEC-2026-0367",
+    "RUSTSEC-2026-0368",
+    "RUSTSEC-2026-0369",
+    "RUSTSEC-2026-0429",
+    "RUSTSEC-2026-0545",
+    "RUSTSEC-2026-0548",
+]

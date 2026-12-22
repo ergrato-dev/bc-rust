@@ -1,8 +1,9 @@
 use std::ffi::CString;
 
-extern "C" {
+unsafe extern "C" {
     fn strlen(s: *const libc::c_char) -> libc::size_t;
-    fn abs(n: libc::c_int) -> libc::c_int;
+    // `safe`: no hay argumento que cause UB, se puede llamar sin `unsafe`
+    safe fn abs(n: libc::c_int) -> libc::c_int;
 }
 
 /// Wrapper seguro sobre `strlen` de C.
@@ -15,8 +16,7 @@ fn strlen_safe(s: &str) -> usize {
 
 /// Wrapper seguro sobre `abs` de C.
 fn abs_safe(n: i32) -> i32 {
-    // SAFETY: `abs` es una función C estándar sin efectos secundarios ni UB para i32.
-    unsafe { abs(n) }
+    abs(n)
 }
 
 fn main() {

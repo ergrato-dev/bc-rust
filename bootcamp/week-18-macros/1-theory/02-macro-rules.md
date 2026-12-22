@@ -194,7 +194,7 @@ cargo expand
 cargo expand mi_modulo
 
 # Instalar si no está disponible (versión exacta)
-cargo install cargo-expand@1.0.95
+cargo install cargo-expand@1.0.129
 ```
 
 Ejemplo de expansión:

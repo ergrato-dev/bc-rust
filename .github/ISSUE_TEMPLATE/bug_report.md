@@ -38,7 +38,7 @@ Si aplica, agrega capturas de pantalla.
 
 - **OS**: [ej. Ubuntu 22.04, Windows 11, macOS 14]
 - **Docker version**: [ej. 24.0.7]
-- **Rust version**: [ej. 1.92]
+- **Rust version**: [ej. 1.99.1]
 
 ## 📝 Contexto Adicional
 

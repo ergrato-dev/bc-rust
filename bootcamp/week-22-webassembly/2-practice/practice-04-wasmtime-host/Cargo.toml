@@ -1,12 +1,12 @@
 [package]
 name    = "practice-04-wasmtime-host"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [[bin]]
 name = "host"
 path = "src/main.rs"
 
 [dependencies]
-wasmtime = "30.0.2"
-anyhow   = "1.0.98"
+wasmtime.workspace = true
+anyhow.workspace = true

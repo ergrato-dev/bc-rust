@@ -136,7 +136,7 @@ Las funciones importadas desde otros lenguajes son siempre `unsafe fn`:
 
 ```rust
 // Declarar función de la biblioteca C estándar
-extern "C" {
+unsafe extern "C" {
     fn strlen(s: *const std::os::raw::c_char) -> usize;
     fn malloc(size: usize) -> *mut std::os::raw::c_void;
     fn free(ptr: *mut std::os::raw::c_void);

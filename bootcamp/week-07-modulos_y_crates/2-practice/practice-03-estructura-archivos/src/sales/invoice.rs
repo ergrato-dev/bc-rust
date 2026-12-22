@@ -1,6 +1,8 @@
 // src/sales/invoice.rs
 // Invoice generation
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use super::cart::Cart;
 use crate::products::pricing;
 
@@ -27,12 +29,10 @@ pub struct InvoiceLine {
 impl Invoice {
     /// Creates an invoice from a cart
     pub fn from_cart(cart: &Cart, customer: &str) -> Self {
-        static mut INVOICE_NUMBER: u64 = 1000;
+        // Shared counter without `static mut`: safe even with several threads
+        static LAST_NUMBER: AtomicU64 = AtomicU64::new(1000);
 
-        let number = unsafe {
-            INVOICE_NUMBER += 1;
-            INVOICE_NUMBER
-        };
+        let number = LAST_NUMBER.fetch_add(1, Ordering::Relaxed) + 1;
 
         let lines: Vec<InvoiceLine> = cart
             .items()
@@ -73,8 +73,8 @@ impl Invoice {
         invoice.push_str("╠══════════════════════════════════════════╣\n");
 
         for line in &self.lines {
-            let desc = if line.description.len() > 18 {
-                format!("{}...", &line.description[..15])
+            let desc = if line.description.chars().count() > 18 {
+                format!("{}...", line.description.chars().take(15).collect::<String>())
             } else {
                 format!("{:<18}", line.description)
             };
@@ -137,7 +137,7 @@ mod tests {
         let invoice = Invoice::from_cart(&cart, "Test");
         let text = invoice.generate();
 
-        assert!(text.contains("INVOICE"));
+        assert!(text.contains("I N V O I C E"));
         assert!(text.contains("Test"));
     }
 }

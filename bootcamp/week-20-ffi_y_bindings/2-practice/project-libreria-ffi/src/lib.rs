@@ -26,7 +26,7 @@ pub struct DataSet {
 ///
 /// # Safety (caller)
 /// `label` debe apuntar a una cadena C válida terminada en null.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn dataset_new(label: *const c_char) -> *mut DataSet {
     if label.is_null() {
         return std::ptr::null_mut();
@@ -46,8 +46,8 @@ pub unsafe extern "C" fn dataset_new(label: *const c_char) -> *mut DataSet {
 ///
 /// # Safety (caller)
 /// `ptr` debe haber sido creado por `dataset_new` y no haberse liberado antes.
-#[no_mangle]
-pub extern "C" fn dataset_free(ptr: *mut DataSet) {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn dataset_free(ptr: *mut DataSet) {
     if ptr.is_null() {
         return;
     }
@@ -59,8 +59,8 @@ pub extern "C" fn dataset_free(ptr: *mut DataSet) {
 ///
 /// # Safety (caller)
 /// `ptr` debe ser un puntero válido retornado por `dataset_new`.
-#[no_mangle]
-pub extern "C" fn dataset_push(ptr: *mut DataSet, value: f64) -> FfiError {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn dataset_push(ptr: *mut DataSet, value: f64) -> FfiError {
     if ptr.is_null() {
         return FfiError::NullPointer;
     }
@@ -73,8 +73,8 @@ pub extern "C" fn dataset_push(ptr: *mut DataSet, value: f64) -> FfiError {
 ///
 /// # Safety (caller)
 /// `ptr` debe ser un puntero válido retornado por `dataset_new`.
-#[no_mangle]
-pub extern "C" fn dataset_mean(ptr: *const DataSet) -> f64 {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn dataset_mean(ptr: *const DataSet) -> f64 {
     if ptr.is_null() {
         return f64::NAN;
     }
@@ -90,8 +90,8 @@ pub extern "C" fn dataset_mean(ptr: *const DataSet) -> f64 {
 ///
 /// # Safety (caller)
 /// `ptr` debe ser un puntero válido retornado por `dataset_new`.
-#[no_mangle]
-pub extern "C" fn dataset_len(ptr: *const DataSet) -> usize {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn dataset_len(ptr: *const DataSet) -> usize {
     if ptr.is_null() {
         return 0;
     }
@@ -104,6 +104,9 @@ fn main() {}
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // SAFETY (todos los tests): los punteros provienen de datos vivos del propio
+    // test, o son nulos, caso que la API acepta.
     use std::ffi::CString;
 
     fn make_dataset(label: &str) -> *mut DataSet {
@@ -116,25 +119,25 @@ mod tests {
     fn ciclo_completo() {
         let ds = make_dataset("test");
         assert!(!ds.is_null());
-        assert_eq!(dataset_len(ds), 0);
-        assert_eq!(dataset_push(ds, 10.0) as i32, FfiError::Ok as i32);
-        assert_eq!(dataset_push(ds, 20.0) as i32, FfiError::Ok as i32);
-        assert_eq!(dataset_len(ds), 2);
-        assert!((dataset_mean(ds) - 15.0).abs() < 1e-10);
-        dataset_free(ds);
+        assert_eq!(unsafe { dataset_len(ds) }, 0);
+        assert_eq!(unsafe { dataset_push(ds, 10.0) } as i32, FfiError::Ok as i32);
+        assert_eq!(unsafe { dataset_push(ds, 20.0) } as i32, FfiError::Ok as i32);
+        assert_eq!(unsafe { dataset_len(ds) }, 2);
+        assert!((unsafe { dataset_mean(ds) } - 15.0).abs() < 1e-10);
+        unsafe { dataset_free(ds) };
     }
 
     #[test]
     fn null_pointer_seguro() {
-        assert_eq!(dataset_len(std::ptr::null()), 0);
-        assert!(dataset_mean(std::ptr::null()).is_nan());
-        dataset_free(std::ptr::null_mut()); // no debe paniquear
+        assert_eq!(unsafe { dataset_len(std::ptr::null()) }, 0);
+        assert!(unsafe { dataset_mean(std::ptr::null()) }.is_nan());
+        unsafe { dataset_free(std::ptr::null_mut()) }; // no debe paniquear
     }
 
     #[test]
     fn dataset_vacio_mean_nan() {
         let ds = make_dataset("vacio");
-        assert!(dataset_mean(ds).is_nan());
-        dataset_free(ds);
+        assert!(unsafe { dataset_mean(ds) }.is_nan());
+        unsafe { dataset_free(ds) };
     }
 }

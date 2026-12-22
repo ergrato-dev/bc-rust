@@ -29,6 +29,9 @@ curl http://localhost:3000/health
 ```
 
 ### Rutas protegidas (requieren token)
+
+El token se define al arrancar: `API_TOKEN=<valor> cargo run -p practice-04-middleware`.
+
 ```bash
 # Sin token (401 Unauthorized)
 curl http://localhost:3000/privado
@@ -39,11 +42,11 @@ curl http://localhost:3000/privado \
 
 # Con token válido (200 OK)
 curl http://localhost:3000/privado \
-  -H "Authorization: Bearer mi-token-secreto"
+  -H "Authorization: Bearer $API_TOKEN"
 
 # Admin con token
 curl http://localhost:3000/admin \
-  -H "Authorization: Bearer mi-token-secreto"
+  -H "Authorization: Bearer $API_TOKEN"
 ```
 
 ### Ver headers de respuesta (Request ID)

@@ -58,7 +58,7 @@ Diseño de APIs y crates.io
 
 | Herramienta | Propósito | Instalación |
 |-------------|-----------|-------------|
-| `thiserror` | Derivar `Error` para tipos custom | `cargo add thiserror@2.0.12` |
+| `thiserror` | Derivar `Error` para tipos custom | `cargo add thiserror@2.0.20` |
 | `cargo doc --open` | Generar y ver documentación HTML | incluido en Rust |
 | `cargo test --doc` | Ejecutar solo los doctests | incluido en Rust |
 | `cargo publish --dry-run` | Simular publicación | incluido en Cargo |

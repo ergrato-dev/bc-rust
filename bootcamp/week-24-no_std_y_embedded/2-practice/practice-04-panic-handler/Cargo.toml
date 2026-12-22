@@ -1,13 +1,7 @@
 [package]
 name    = "practice-04-panic-handler"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [lib]
 crate-type = ["rlib"]
-
-[profile.dev]
-panic = "abort"
-
-[profile.release]
-panic = "abort"

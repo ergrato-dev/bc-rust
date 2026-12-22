@@ -143,7 +143,7 @@
 
 ### Rust Releases
 - **Stable**: Cada 6 semanas
-- **Actual**: 1.92 (Diciembre 2025)
+- **Actual**: 1.99.1 (la del bootcamp)
 - **Roadmap**: https://github.com/rust-lang/rust/projects
 
 ### Seguir

@@ -15,7 +15,7 @@
 ### SQLx
 - **Docs.rs**: https://docs.rs/sqlx/latest/sqlx/
 - **GitHub**: https://github.com/launchbadge/sqlx
-- **SQLite Guide**: https://docs.rs/sqlx/latest/sqlx/sqlite/index.html
+- **PostgreSQL Guide**: https://docs.rs/sqlx/latest/sqlx/postgres/index.html
 
 ### Tower
 - **Docs.rs**: https://docs.rs/tower/latest/tower/
@@ -46,7 +46,7 @@
 ### SQLx
 - **"SQLx Tutorial"** - Let's Get Rusty
   - https://www.youtube.com/watch?v=Cbw1EPWrmfA
-  - Introducción a SQLx con SQLite
+  - Introducción a SQLx
 
 ---
 
@@ -74,10 +74,10 @@
    - https://nick.groenen.me/posts/rust-error-handling/
    - Cuándo usar cada biblioteca
 
-### SQLite
-6. **"SQLite in Rust"** - SQLx README
-   - https://github.com/launchbadge/sqlx#sqlite
-   - Guía rápida de SQLx con SQLite
+### PostgreSQL
+6. **"SQLx: PostgreSQL"** - SQLx README
+   - https://github.com/launchbadge/sqlx
+   - Guía rápida de SQLx
 
 ---
 
@@ -96,8 +96,8 @@
 - **tokio-console**: Debugger para aplicaciones async
 
 ### Base de Datos
-- **DB Browser for SQLite**: GUI para SQLite - https://sqlitebrowser.org/
-- **SQLite CLI**: Herramienta de línea de comandos
+- **pgAdmin**: GUI para PostgreSQL - https://www.pgadmin.org/
+- **psql**: Cliente de línea de comandos, incluido en el servicio `postgres`
 
 ---
 
@@ -130,17 +130,16 @@
 ### Base de Datos
 | Crate | Descripción |
 |-------|-------------|
-| `sqlx` | Queries SQL async (SQLite, Postgres, MySQL) |
+| `sqlx` | Queries SQL async (PostgreSQL, MySQL, SQLite) |
 | `diesel` | ORM con queries type-safe |
 | `sea-orm` | ORM async inspirado en ActiveRecord |
-| `rusqlite` | Bindings SQLite síncronos |
 
 ### Serialización
 | Crate | Descripción |
 |-------|-------------|
 | `serde` | Framework de serialización |
 | `serde_json` | JSON support |
-| `chrono` | Fechas y timestamps |
+| `time` | Fechas y timestamps |
 | `uuid` | UUIDs |
 
 ### Logging y Tracing
@@ -243,13 +242,13 @@ StatusCode::SERVICE_UNAVAILABLE    // 503
 
 ```rust
 // Query one
-let row = sqlx::query_as::<_, Tarea>("SELECT * FROM tareas WHERE id = ?")
+let row = sqlx::query_as::<_, Tarea>("SELECT * FROM tareas WHERE id = $1")
     .bind(id)
     .fetch_one(&pool)
     .await?;
 
 // Query optional
-let row = sqlx::query_as::<_, Tarea>("SELECT * FROM tareas WHERE id = ?")
+let row = sqlx::query_as::<_, Tarea>("SELECT * FROM tareas WHERE id = $1")
     .bind(id)
     .fetch_optional(&pool)
     .await?;
@@ -261,21 +260,21 @@ let rows = sqlx::query_as::<_, Tarea>("SELECT * FROM tareas")
 
 // Insert with returning
 let row = sqlx::query_as::<_, Tarea>(
-    "INSERT INTO tareas (titulo) VALUES (?) RETURNING *"
+    "INSERT INTO tareas (titulo) VALUES ($1) RETURNING *"
 )
     .bind(&titulo)
     .fetch_one(&pool)
     .await?;
 
 // Update
-sqlx::query("UPDATE tareas SET titulo = ? WHERE id = ?")
+sqlx::query("UPDATE tareas SET titulo = $1 WHERE id = $2")
     .bind(&titulo)
     .bind(id)
     .execute(&pool)
     .await?;
 
 // Delete
-sqlx::query("DELETE FROM tareas WHERE id = ?")
+sqlx::query("DELETE FROM tareas WHERE id = $1")
     .bind(id)
     .execute(&pool)
     .await?;

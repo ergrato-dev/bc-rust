@@ -7,7 +7,7 @@ bloque `extern "C"`. Rust confía ciegamente en esta declaración — si el tipo
 no coincide con la realidad, el comportamiento es indefinido.
 
 ```rust
-extern "C" {
+unsafe extern "C" {
     // Declaramos las funciones C que queremos usar.
     // Los tipos deben coincidir exactamente con el header de C.
     fn strlen(s: *const libc::c_char) -> libc::size_t;
@@ -69,7 +69,7 @@ que cumple las precondiciones antes de llamar al código C.
 use std::ffi::CString;
 use libc::{c_char, size_t};
 
-extern "C" {
+unsafe extern "C" {
     fn strlen(s: *const c_char) -> size_t;
 }
 
@@ -101,7 +101,7 @@ a errores. `bindgen` lee un header `.h` y genera los bloques `extern` de Rust:
 
 ```bash
 # Instalar
-cargo install bindgen-cli@0.71.1
+cargo install bindgen-cli@0.73.1
 
 # Generar bindings desde un header
 bindgen include/mi_libreria.h -o src/bindings.rs
@@ -136,7 +136,7 @@ int compute(int input, double *out);
 ```
 
 ```rust
-extern "C" {
+unsafe extern "C" {
     fn compute(input: libc::c_int, out: *mut libc::c_double) -> libc::c_int;
 }
 
@@ -163,7 +163,7 @@ void set_log_handler(void (*handler)(const char *message));
 ```
 
 ```rust
-extern "C" {
+unsafe extern "C" {
     fn set_log_handler(handler: Option<extern "C" fn(*const libc::c_char)>);
 }
 
@@ -188,7 +188,7 @@ pub fn init_logging() {
 Rust puede llamar a funciones C variádicas (como `printf`):
 
 ```rust
-extern "C" {
+unsafe extern "C" {
     // `...` en el bloque extern
     fn printf(fmt: *const libc::c_char, ...) -> libc::c_int;
 }

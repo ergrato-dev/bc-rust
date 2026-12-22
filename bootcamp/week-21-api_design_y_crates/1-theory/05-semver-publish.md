@@ -164,7 +164,7 @@ categories  = ["text-processing"]         # de la lista de crates.io
 exclude     = ["tests/fixtures/**", ".github/**"]  # no incluir en el crate
 
 [dependencies]
-thiserror = "2.0.12"
+thiserror = "2.0.20"
 ```
 
 ### Licencias válidas en `crates.io`

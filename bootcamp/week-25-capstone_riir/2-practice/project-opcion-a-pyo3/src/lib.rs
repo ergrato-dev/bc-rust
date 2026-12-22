@@ -18,7 +18,7 @@
 use pyo3::prelude::*;
 
 /// Tipo de token en una expresión matemática.
-#[pyclass]
+#[pyclass(eq, eq_int, from_py_object)]
 #[derive(Debug, Clone, PartialEq)]
 pub enum TipoToken {
     /// Número literal.
@@ -38,7 +38,7 @@ pub enum TipoToken {
 }
 
 /// Unidad léxica de una expresión matemática.
-#[pyclass]
+#[pyclass(from_py_object)]
 #[derive(Debug, Clone)]
 pub struct Token {
     /// Tipo del token.
@@ -151,7 +151,7 @@ mod tests {
 
     #[test]
     fn tokenizar_suma() {
-        Python::with_gil(|_py| {
+        Python::attach(|_py| {
             let tokens = tokenizar("3 + 4").unwrap();
             assert_eq!(tokens.len(), 3);
             assert_eq!(tokens[0].valor, "3");
@@ -162,7 +162,7 @@ mod tests {
 
     #[test]
     fn tokenizar_caracter_invalido() {
-        Python::with_gil(|_py| {
+        Python::attach(|_py| {
             assert!(tokenizar("3 @ 4").is_err());
         });
     }

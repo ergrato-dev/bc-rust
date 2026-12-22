@@ -76,7 +76,7 @@
     
     <circle cx="640" cy="30" r="6" fill="#CE422B"/>
     <text x="640" y="55" class="label" text-anchor="middle">2025</text>
-    <text x="640" y="70" class="text" text-anchor="middle" font-size="10">v1.92</text>
+    <text x="640" y="70" class="text" text-anchor="middle" font-size="10">v1.99</text>
   </g>
   
   <!-- Footer -->

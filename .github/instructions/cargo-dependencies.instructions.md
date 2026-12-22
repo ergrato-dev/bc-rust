@@ -20,9 +20,9 @@ reqwest = "~0.11"
 
 ```toml
 # ✅ SIEMPRE — versión exacta, sin prefijos
-serde   = { version = "1.0.219", features = ["derive"] }
-tokio   = { version = "1.44.2",  features = ["full"] }
-axum    = "0.8.4"
+serde   = { version = "1.0.228", features = ["derive"] }
+tokio   = { version = "1.53.4",  features = ["full"] }
+axum    = "0.8.8"
 reqwest = { version = "0.12.15", default-features = false, features = ["json"] }
 ```
 
@@ -76,7 +76,7 @@ cargo audit --deny unsound --deny yanked
 
 ```bash
 # Instalar cargo-audit (versión exacta)
-cargo install cargo-audit@0.21.2
+cargo install cargo-audit@0.22.2
 
 # Ver árbol de dependencias (detectar duplicados)
 cargo tree
@@ -103,11 +103,11 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-axum        = "0.8.4"
-tokio       = { version = "1.44.2", features = ["full"] }
-serde       = { version = "1.0.219", features = ["derive"] }
-serde_json  = "1.0.140"
-sqlx        = { version = "0.8.5", features = ["sqlite", "runtime-tokio"] }
+axum        = "0.8.8"
+tokio       = { version = "1.53.4", features = ["full"] }
+serde       = { version = "1.0.228", features = ["derive"] }
+serde_json  = "1.0.157"
+sqlx        = { version = "0.9.0", features = ["postgres", "runtime-tokio"] }
 
 [dev-dependencies]
 tokio-test  = "0.4.4"

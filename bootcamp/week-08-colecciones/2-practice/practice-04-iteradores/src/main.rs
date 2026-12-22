@@ -566,54 +566,54 @@ mod tests {
     // Tests Ejercicio 1
     #[test]
     fn test_sumar_elementos() {
-        assert_eq!(sumar_elementos(&[1, 2, 3, 4, 5]), 15);
-        assert_eq!(sumar_elementos(&[]), 0);
+        assert_eq!(sum_elements(&[1, 2, 3, 4, 5]), 15);
+        assert_eq!(sum_elements(&[]), 0);
     }
 
     #[test]
     fn test_duplicar_elementos() {
         let mut nums = vec![1, 2, 3];
-        duplicar_elementos(&mut nums);
+        double_elements(&mut nums);
         assert_eq!(nums, vec![2, 4, 6]);
     }
 
     #[test]
     fn test_a_mayusculas() {
         let palabras = vec!["hola".to_string(), "mundo".to_string()];
-        assert_eq!(a_mayusculas(palabras), vec!["HOLA", "MUNDO"]);
+        assert_eq!(to_uppercase_vec(palabras), vec!["HOLA", "MUNDO"]);
     }
 
     #[test]
     fn test_filtrar_positivos() {
-        assert_eq!(filtrar_positivos(&[-2, -1, 0, 1, 2]), vec![1, 2]);
+        assert_eq!(filter_positives(&[-2, -1, 0, 1, 2]), vec![1, 2]);
     }
 
     #[test]
     fn test_encontrar_maximo() {
-        assert_eq!(encontrar_maximo(&[3, 1, 4, 1, 5]), Some(5));
-        assert_eq!(encontrar_maximo(&[]), None);
+        assert_eq!(find_maximum(&[3, 1, 4, 1, 5]), Some(5));
+        assert_eq!(find_maximum(&[]), None);
     }
 
     // Tests Ejercicio 2
     #[test]
     fn test_mapear_cuadrados() {
-        assert_eq!(mapear_cuadrados(&[1, 2, 3]), vec![1, 4, 9]);
+        assert_eq!(map_squares(&[1, 2, 3]), vec![1, 4, 9]);
     }
 
     #[test]
     fn test_filtrar_pares() {
-        assert_eq!(filtrar_pares(&[1, 2, 3, 4, 5]), vec![2, 4]);
+        assert_eq!(filter_evens(&[1, 2, 3, 4, 5]), vec![2, 4]);
     }
 
     #[test]
     fn test_cuadrados_de_pares() {
-        assert_eq!(cuadrados_de_pares(&[1, 2, 3, 4]), vec![4, 16]);
+        assert_eq!(squares_of_evens(&[1, 2, 3, 4]), vec![4, 16]);
     }
 
     #[test]
     fn test_combinar_pares() {
         assert_eq!(
-            combinar_pares(&[1, 2], &[10, 20]),
+            combine_pairs(&[1, 2], &[10, 20]),
             vec![(1, 10), (2, 20)]
         );
     }
@@ -621,22 +621,22 @@ mod tests {
     #[test]
     fn test_aplanar() {
         let anidado = vec![vec![1, 2], vec![3, 4]];
-        assert_eq!(aplanar(&anidado), vec![1, 2, 3, 4]);
+        assert_eq!(flatten_nested(&anidado), vec![1, 2, 3, 4]);
     }
 
     #[test]
     fn test_primeros_n() {
-        assert_eq!(primeros_n(&[1, 2, 3, 4, 5], 3), vec![1, 2, 3]);
+        assert_eq!(first_n(&[1, 2, 3, 4, 5], 3), vec![1, 2, 3]);
     }
 
     #[test]
     fn test_sin_primeros_n() {
-        assert_eq!(sin_primeros_n(&[1, 2, 3, 4, 5], 2), vec![3, 4, 5]);
+        assert_eq!(skip_first_n(&[1, 2, 3, 4, 5], 2), vec![3, 4, 5]);
     }
 
     #[test]
     fn test_tomar_mientras_positivo() {
-        assert_eq!(tomar_mientras_positivo(&[3, 2, -1, 4]), vec![3, 2]);
+        assert_eq!(take_while_positive(&[3, 2, -1, 4]), vec![3, 2]);
     }
 
     // Tests Ejercicio 3

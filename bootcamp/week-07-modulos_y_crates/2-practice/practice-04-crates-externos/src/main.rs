@@ -3,10 +3,10 @@
 //
 // Demostración del uso de dependencias externas de crates.io
 
-use chrono::{DateTime, Duration, Utc};
-use rand::Rng;
+use rand::RngExt;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use time::{Duration, OffsetDateTime};
 
 // =============================================================================
 // EJERCICIO 1: Serialización con Serde
@@ -17,7 +17,7 @@ pub struct Evento {
     pub id: u64,
     pub titulo: String,
     pub descripcion: String,
-    pub fecha: DateTime<Utc>,
+    pub fecha: OffsetDateTime,
     pub participantes: Vec<String>,
 }
 
@@ -27,7 +27,7 @@ impl Evento {
             id: GeneradorTokens::generar_id(),
             titulo: titulo.to_string(),
             descripcion: descripcion.to_string(),
-            fecha: Utc::now(),
+            fecha: OffsetDateTime::now_utc(),
             participantes: Vec::new(),
         }
     }
@@ -56,10 +56,10 @@ pub struct GeneradorTokens;
 impl GeneradorTokens {
     /// Genera un token alfanumérico de longitud específica
     pub fn generar_token(longitud: usize) -> String {
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         (0..longitud)
             .map(|_| {
-                let idx = rng.gen_range(0..62);
+                let idx = rng.random_range(0..62);
                 match idx {
                     0..=9 => (b'0' + idx) as char,
                     10..=35 => (b'A' + idx - 10) as char,
@@ -71,14 +71,14 @@ impl GeneradorTokens {
 
     /// Genera un ID numérico aleatorio
     pub fn generar_id() -> u64 {
-        let mut rng = rand::thread_rng();
-        rng.gen_range(100000..999999)
+        let mut rng = rand::rng();
+        rng.random_range(100000..999999)
     }
 
     /// Genera un código de verificación de 6 dígitos
     pub fn generar_codigo_verificacion() -> String {
-        let mut rng = rand::thread_rng();
-        format!("{:06}", rng.gen_range(0..1000000))
+        let mut rng = rand::rng();
+        format!("{:06}", rng.random_range(0..1000000))
     }
 
     /// Genera un UUID simplificado
@@ -93,21 +93,21 @@ impl GeneradorTokens {
 }
 
 // =============================================================================
-// EJERCICIO 3: Manejo de Fechas con Chrono
+// EJERCICIO 3: Manejo de Fechas con time
 // =============================================================================
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Tarea {
     pub id: u64,
     pub titulo: String,
-    pub creada: DateTime<Utc>,
-    pub fecha_limite: Option<DateTime<Utc>>,
-    pub completada: Option<DateTime<Utc>>,
+    pub creada: OffsetDateTime,
+    pub fecha_limite: Option<OffsetDateTime>,
+    pub completada: Option<OffsetDateTime>,
 }
 
 impl Tarea {
     pub fn nueva(titulo: &str, dias_limite: Option<i64>) -> Self {
-        let ahora = Utc::now();
+        let ahora = OffsetDateTime::now_utc();
         let fecha_limite = dias_limite.map(|dias| ahora + Duration::days(dias));
 
         Self {
@@ -120,7 +120,7 @@ impl Tarea {
     }
 
     pub fn completar(&mut self) {
-        self.completada = Some(Utc::now());
+        self.completada = Some(OffsetDateTime::now_utc());
     }
 
     pub fn esta_completada(&self) -> bool {
@@ -133,7 +133,7 @@ impl Tarea {
         }
 
         match self.fecha_limite {
-            Some(limite) => Utc::now() > limite,
+            Some(limite) => OffsetDateTime::now_utc() > limite,
             None => false,
         }
     }
@@ -143,7 +143,7 @@ impl Tarea {
             return None;
         }
 
-        self.fecha_limite.map(|limite| limite - Utc::now())
+        self.fecha_limite.map(|limite| limite - OffsetDateTime::now_utc())
     }
 
     pub fn descripcion_tiempo(&self) -> String {
@@ -152,12 +152,12 @@ impl Tarea {
         }
 
         match self.tiempo_restante() {
-            Some(duracion) if duracion.num_seconds() < 0 => {
-                format!("⚠ Vencida hace {} días", duracion.num_days().abs())
+            Some(duracion) if duracion.whole_seconds() < 0 => {
+                format!("⚠ Vencida hace {} días", duracion.whole_days().abs())
             }
-            Some(duracion) if duracion.num_days() == 0 => "⏰ Vence hoy".to_string(),
-            Some(duracion) if duracion.num_days() == 1 => "📅 Vence mañana".to_string(),
-            Some(duracion) => format!("📅 {} días restantes", duracion.num_days()),
+            Some(duracion) if duracion.whole_days() == 0 => "⏰ Vence hoy".to_string(),
+            Some(duracion) if duracion.whole_days() == 1 => "📅 Vence mañana".to_string(),
+            Some(duracion) => format!("📅 {} días restantes", duracion.whole_days()),
             None => "Sin fecha límite".to_string(),
         }
     }
@@ -251,7 +251,7 @@ fn main() {
     );
     println!("UUID: {}", GeneradorTokens::generar_uuid());
 
-    // Ejercicio 3: Chrono
+    // Ejercicio 3: time
     println!("\n--- Ejercicio 3: Manejo de Fechas ---");
 
     let mut tarea_urgente = Tarea::nueva("Revisar código", Some(1));

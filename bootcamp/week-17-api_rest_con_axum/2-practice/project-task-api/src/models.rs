@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
+use time::OffsetDateTime;
 use utoipa::ToSchema;
 
 /// Task stored in the database
@@ -14,17 +15,19 @@ pub struct Task {
     #[schema(example = "Learn Rust")]
     pub title: String,
     /// Optional description
-    #[schema(example = "Complete the 17-week bootcamp")]
+    #[schema(example = "Complete the bootcamp")]
     pub description: Option<String>,
     /// Completion status
     #[schema(example = false)]
     pub completed: bool,
     /// Creation timestamp
-    #[schema(example = "2025-01-15 10:30:00")]
-    pub created_at: String,
+    #[schema(example = "2026-01-15T10:30:00Z")]
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
     /// Last update timestamp
-    #[schema(example = "2025-01-15 12:00:00")]
-    pub updated_at: String,
+    #[schema(example = "2026-01-15T12:00:00Z")]
+    #[serde(with = "time::serde::rfc3339")]
+    pub updated_at: OffsetDateTime,
 }
 
 /// DTO for creating a task

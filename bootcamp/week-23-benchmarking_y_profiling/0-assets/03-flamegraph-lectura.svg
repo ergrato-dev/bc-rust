@@ -28,7 +28,7 @@
   <text x="36" y="87" class="label" font-weight="bold">Comandos</text>
 
   <text x="30" y="112" class="small">Instalar</text>
-  <text x="110" y="112" class="cmd">cargo install flamegraph@0.6.5</text>
+  <text x="110" y="112" class="cmd">cargo install flamegraph@0.6.14</text>
   <text x="30" y="130" class="small">Generar</text>
   <text x="110" y="130" class="cmd">cargo flamegraph --bin mi-binario</text>
   <text x="30" y="148" class="small">Abrir</text>

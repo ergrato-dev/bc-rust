@@ -25,7 +25,7 @@
 | **2015** | Rust 1.0 - Primera versión estable |
 | **2021** | Fundación Rust creada (independiente de Mozilla) |
 | **2024** | Rust incluido en el kernel de Linux |
-| **2025** | Rust 1.92+ - Versión actual del bootcamp |
+| **2025** | Rust 1.99 - Versión actual del bootcamp |
 
 ---
 

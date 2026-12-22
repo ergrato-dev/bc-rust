@@ -55,7 +55,7 @@ docker compose build
 ```
 
 **Qué está pasando:**
-- Docker descarga la imagen base `rust:1.92-slim-bookworm`
+- Docker descarga la imagen base `rust:1.99.1-slim-bookworm`
 - Instala herramientas adicionales (clippy, rustfmt, cargo-watch, etc.)
 - Crea una imagen lista para desarrollo
 
@@ -95,9 +95,9 @@ rustfmt --version
 
 **Output esperado:**
 ```
-rustc 1.92.0 (xxxxxxx 2025-xx-xx)
-cargo 1.92.0 (xxxxxxx 2025-xx-xx)
-clippy 0.1.92 (xxxxxxx 2025-xx-xx)
+rustc 1.99.1 (xxxxxxx 2025-xx-xx)
+cargo 1.99.1 (xxxxxxx 2025-xx-xx)
+clippy 0.1.99 (xxxxxxx 2025-xx-xx)
 rustfmt 1.8.0-stable (xxxxxxx 2025-xx-xx)
 ```
 
@@ -155,7 +155,7 @@ exit
 - [ ] Docker versión 24+ instalado
 - [ ] Repositorio clonado correctamente
 - [ ] Imagen Docker construida sin errores
-- [ ] `rustc --version` muestra 1.92
+- [ ] `rustc --version` muestra 1.99
 - [ ] `cargo run` ejecuta "Hello, world!"
 - [ ] `cargo clippy` funciona
 - [ ] `cargo fmt` funciona

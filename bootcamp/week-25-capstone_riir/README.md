@@ -29,7 +29,7 @@ Construir una librería Rust de calidad de producción que:
 | **A** | Parser/lexer expuesto a Python | Rust + PyO3 + maturin |
 | **B** | CLI tool que reemplaza una herramienta | Rust + clap + indicatif |
 | **C** | Motor numérico compilado a WASM | Rust + wasm-pack + TypeScript |
-| **D** | Librería criptográfica con API C | Rust + cbindgen + unsafe |
+| **D** | Librería de hashing no criptográfico con API C | Rust + cbindgen + unsafe |
 
 ---
 

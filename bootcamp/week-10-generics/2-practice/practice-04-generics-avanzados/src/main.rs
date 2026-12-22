@@ -19,7 +19,7 @@ fn main() {
     println!("=== Práctica 04: Genéricos Avanzados ===\n");
 
     // Ejercicio 1: Trait con tipo asociado
-    let range = NumericRange::new(1, 10);
+    let mut range = NumericRange::new(1, 10);
     println!("Range: {:?}", range.next());
     println!("Range: {:?}", range.next());
 
@@ -194,7 +194,9 @@ impl Order<Shipped> {
 // Un Id<User> no puede confundirse con un Id<Product>.
 
 // Tipos marcadores para entidades
+#[derive(Debug)]
 struct User;
+#[derive(Debug)]
 struct Product;
 
 // ID genérico que "pertenece" a un tipo de entidad
@@ -235,7 +237,7 @@ mod tests {
     // Tests Ejercicio 1: Tipo Asociado
     #[test]
     fn test_numeric_range() {
-        let range = NumericRange::new(0, 3);
+        let mut range = NumericRange::new(0, 3);
         assert_eq!(range.next(), Some(0));
         assert_eq!(range.next(), Some(1));
         assert_eq!(range.next(), Some(2));

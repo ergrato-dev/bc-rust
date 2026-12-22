@@ -20,7 +20,7 @@ El bootcamp utiliza Docker para garantizar un entorno de desarrollo consistente:
 
 ```dockerfile
 # Imagen base oficial de Rust
-FROM rust:1.92-slim-bookworm
+FROM rust:1.99.1-slim-bookworm
 
 # Herramientas adicionales
 RUN rustup component add rustfmt clippy rust-src rust-docs rust-analyzer
@@ -35,19 +35,19 @@ WORKDIR /workspace
 
 ```bash
 # Construir imagen del bootcamp
-docker build -t bc-rust .
+docker compose build rust-dev
 
 # Ejecutar contenedor interactivo
-docker run -it --rm -v $(pwd):/workspace bc-rust
+docker compose run --rm rust-dev
 
 # Ejecutar cargo dentro del contenedor
-docker run --rm -v $(pwd):/workspace bc-rust cargo run
+docker compose run --rm rust-dev cargo run
 
 # Verificar código con clippy
-docker run --rm -v $(pwd):/workspace bc-rust cargo clippy
+docker compose run --rm rust-dev cargo clippy
 
 # Formatear código
-docker run --rm -v $(pwd):/workspace bc-rust cargo fmt
+docker compose run --rm rust-dev cargo fmt
 ```
 
 ### VS Code Dev Container
@@ -98,7 +98,7 @@ El proyecto incluye configuración para VS Code Dev Containers en `.devcontainer
 | ------ | --------------- | -------------------------------------- |
 | **15** | Async/Await     | Futures, tokio básico, async runtime   |
 | **16** | Testing y Docs  | Unit tests, integration tests, rustdoc |
-| **17** | API REST        | Axum, endpoints, SQLite, middleware    |
+| **17** | API REST        | Axum, endpoints, PostgreSQL, middleware    |
 
 ### Fase 6: Diseño de Librerías (Semanas 18-21)
 
@@ -124,7 +124,7 @@ El proyecto incluye configuración para VS Code Dev Containers en `.devcontainer
 | A      | Parser/lexer expuesto a Python      | Rust + PyO3 + maturin            |
 | B      | CLI tool que reemplaza herramienta  | Rust + clap + indicatif          |
 | C      | Motor numérico compilado a WASM     | Rust + wasm-pack + TypeScript    |
-| D      | Librería criptográfica con API C    | Rust + cbindgen + unsafe         |
+| D      | Librería de hashing no criptográfico con API C    | Rust + cbindgen + unsafe         |
 
 ---
 
@@ -311,7 +311,7 @@ cargo fmt
 cargo doc --open
 
 # Agregar dependencia (SIEMPRE con versión exacta)
-cargo add serde@1.0.219
+cargo add serde@1.0.228
 
 # Auditoría de CVEs (ejecutar después de cada cambio en dependencias)
 cargo audit --deny warnings

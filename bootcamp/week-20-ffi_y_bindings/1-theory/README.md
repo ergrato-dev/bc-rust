@@ -6,7 +6,7 @@
 |---|---------|------|----------|
 | 01 | [01-ffi-intro.md](01-ffi-intro.md) | ¿Qué es FFI? ABI de C, name mangling, cuándo usar | [SVG](../0-assets/01-ffi-intro.svg) |
 | 02 | [02-c-desde-rust.md](02-c-desde-rust.md) | `extern "C"`, `libc`, `bindgen`, wrappers seguros | [SVG](../0-assets/02-c-desde-rust.svg) |
-| 03 | [03-rust-hacia-c.md](03-rust-hacia-c.md) | `#[no_mangle]`, `#[repr(C)]`, `cbindgen`, ownership | [SVG](../0-assets/03-rust-hacia-c.svg) |
+| 03 | [03-rust-hacia-c.md](03-rust-hacia-c.md) | `#[unsafe(no_mangle)]`, `#[repr(C)]`, `cbindgen`, ownership | [SVG](../0-assets/03-rust-hacia-c.svg) |
 | 04 | [04-strings-ffi.md](04-strings-ffi.md) | `CStr`, `CString`, `*const c_char`, peligros | [SVG](../0-assets/04-strings-ffi.svg) |
 | 05 | [05-pyo3-napi.md](05-pyo3-napi.md) | PyO3 + maturin, napi-rs, clases, async | [SVG](../0-assets/05-pyo3-napi.svg) |
 
@@ -19,7 +19,7 @@ FFI y Language Bindings
 │
 ├── ¿Qué es FFI?
 │   ├── ABI de C — contrato de bajo nivel
-│   ├── Name mangling — por qué #[no_mangle]
+│   ├── Name mangling — por qué #[unsafe(no_mangle)]
 │   └── Cuándo usar FFI vs reescribir en Rust
 │
 ├── Rust llama a C
@@ -29,7 +29,7 @@ FFI y Language Bindings
 │   └── Wrappers seguros — encapsular unsafe
 │
 ├── C llama a Rust
-│   ├── #[no_mangle] + pub extern "C" fn
+│   ├── #[unsafe(no_mangle)] + pub extern "C" fn
 │   ├── #[repr(C)] — layout de structs
 │   ├── Box::into_raw / Box::from_raw — ownership
 │   ├── cbindgen — generar headers

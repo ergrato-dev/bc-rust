@@ -145,7 +145,7 @@ static DATOS: &[u8] = include_bytes!("data.bin");
 
 2. **Interoperabilidad con C**
 ```rust
-#[no_mangle]
+#[unsafe(no_mangle)]
 static EXPORTED_VALUE: i32 = 42;
 ```
 

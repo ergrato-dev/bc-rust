@@ -3,8 +3,7 @@
 //! Implementar middleware de logging y autenticación.
 
 use axum::{
-    body::Body,
-    extract::Request,
+    extract::{Request, State},
     http::{header, StatusCode},
     middleware::{self, Next},
     response::{IntoResponse, Json, Response},
@@ -12,7 +11,7 @@ use axum::{
     Router,
 };
 use serde::Serialize;
-use std::time::Instant;
+use std::{sync::Arc, time::Instant};
 use tower_http::trace::TraceLayer;
 
 // =============================================================================
@@ -55,7 +54,11 @@ async fn logging_middleware(request: Request, next: Next) -> Response {
 // =============================================================================
 
 /// Middleware que verifica el header Authorization
-async fn auth_middleware(request: Request, next: Next) -> Result<Response, StatusCode> {
+async fn auth_middleware(
+    State(expected_token): State<Arc<str>>,
+    request: Request,
+    next: Next,
+) -> Result<Response, StatusCode> {
     // Obtener el header Authorization
     let auth_header = request
         .headers()
@@ -66,12 +69,14 @@ async fn auth_middleware(request: Request, next: Next) -> Result<Response, Statu
         Some(token) if token.starts_with("Bearer ") => {
             let token_value = &token[7..]; // Quitar "Bearer "
             
-            // Validar token (simplificado - en producción usar JWT)
-            if token_value == "mi-token-secreto" {
+            // El token esperado llega por configuración, nunca escrito en el código.
+            // Simplificado: en producción usar JWT o sesiones y comparar en tiempo constante.
+            if token_value == expected_token.as_ref() {
                 tracing::info!("🔓 Token válido");
                 Ok(next.run(request).await)
             } else {
-                tracing::warn!("🔒 Token inválido: {}", token_value);
+                // Nunca registrar el token: los logs también se filtran
+                tracing::warn!("🔒 Token inválido");
                 Err(StatusCode::UNAUTHORIZED)
             }
         }
@@ -166,7 +171,7 @@ async fn health() -> &'static str {
 // ROUTER
 // =============================================================================
 
-pub fn create_app() -> Router {
+pub fn create_app(api_token: &str) -> Router {
     // Public routes
     let public_routes = Router::new()
         .route("/", get(public_handler))
@@ -176,7 +181,10 @@ pub fn create_app() -> Router {
     let protected_routes = Router::new()
         .route("/private", get(private_handler))
         .route("/admin", get(admin_handler))
-        .layer(middleware::from_fn(auth_middleware));
+        .layer(middleware::from_fn_with_state(
+            Arc::<str>::from(api_token),
+            auth_middleware,
+        ));
 
     // Combine and apply global middleware
     Router::new()
@@ -199,7 +207,8 @@ async fn main() {
         .compact()
         .init();
 
-    let app = create_app();
+    let api_token = std::env::var("API_TOKEN").expect("Define la variable API_TOKEN");
+    let app = create_app(&api_token);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
         .await
@@ -216,7 +225,7 @@ async fn main() {
     tracing::info!("   GET /private - Private area");
     tracing::info!("   GET /admin   - Administration");
     tracing::info!("");
-    tracing::info!("💡 Valid token: Bearer mi-token-secreto");
+    tracing::info!("💡 Send: Authorization: Bearer <API_TOKEN>");
 
     axum::serve(listener, app).await.unwrap();
 }
@@ -228,13 +237,15 @@ async fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use axum::http::Request;
+    use axum::{body::Body, http::Request};
     use tower::ServiceExt;
+
+    const TEST_TOKEN: &str = "token-solo-para-tests";
 
     #[tokio::test]
     async fn test_public_route() {
-        let app = create_app();
-        
+        let app = create_app(TEST_TOKEN);
+
         let response = app
             .oneshot(
                 Request::builder()
@@ -250,8 +261,8 @@ mod tests {
 
     #[tokio::test]
     async fn test_protected_route_without_token() {
-        let app = create_app();
-        
+        let app = create_app(TEST_TOKEN);
+
         let response = app
             .oneshot(
                 Request::builder()
@@ -267,13 +278,13 @@ mod tests {
 
     #[tokio::test]
     async fn test_protected_route_with_token() {
-        let app = create_app();
-        
+        let app = create_app(TEST_TOKEN);
+
         let response = app
             .oneshot(
                 Request::builder()
                     .uri("/private")
-                    .header("Authorization", "Bearer mi-token-secreto")
+                    .header("Authorization", format!("Bearer {TEST_TOKEN}"))
                     .body(Body::empty())
                     .unwrap()
             )
@@ -285,8 +296,8 @@ mod tests {
 
     #[tokio::test]
     async fn test_invalid_token() {
-        let app = create_app();
-        
+        let app = create_app(TEST_TOKEN);
+
         let response = app
             .oneshot(
                 Request::builder()

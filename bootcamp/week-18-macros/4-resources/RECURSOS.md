@@ -56,7 +56,7 @@ Expande macros en código Rust legible:
 
 ```bash
 # Instalar
-cargo install cargo-expand@1.0.95
+cargo install cargo-expand@1.0.129
 
 # Usar
 cargo expand                         # todo el crate

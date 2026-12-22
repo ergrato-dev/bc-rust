@@ -1,6 +1,6 @@
 //! Task API - Rust Bootcamp Final Project
 //!
-//! Complete REST API with SQLite for task management.
+//! Complete REST API with PostgreSQL for task management.
 //!
 //! ## Endpoints
 //!
@@ -24,8 +24,14 @@
 //! - `?limit=10` - Limit results
 //! - `?offset=0` - Pagination
 
-use axum::Router;
-use tower_http::{cors::CorsLayer, trace::TraceLayer};
+use axum::{
+    http::{header, HeaderValue, Method},
+    Router,
+};
+use tower_http::{
+    cors::{AllowOrigin, CorsLayer},
+    trace::TraceLayer,
+};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
@@ -72,6 +78,22 @@ use project_task_api::{db, handlers, models, routes};
 )]
 struct ApiDoc;
 
+/// CORS: only the origins listed in `ALLOWED_ORIGINS` (comma separated).
+///
+/// `CorsLayer::permissive()` would let any website call this API from the browser.
+fn cors_layer() -> Result<CorsLayer, Box<dyn std::error::Error>> {
+    let origins = std::env::var("ALLOWED_ORIGINS")
+        .unwrap_or_else(|_| "http://localhost:5173".to_string())
+        .split(',')
+        .map(|origin| origin.trim().parse::<HeaderValue>())
+        .collect::<Result<Vec<_>, _>>()?;
+
+    Ok(CorsLayer::new()
+        .allow_origin(AllowOrigin::list(origins))
+        .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE])
+        .allow_headers([header::CONTENT_TYPE]))
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Initialize logging
@@ -82,15 +104,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     tracing::info!("🚀 Starting Task API...");
 
-    // Create SQLite connection pool
+    // Connect to PostgreSQL and run migrations
     let pool = db::create_pool().await?;
-    tracing::info!("✅ SQLite connection established");
+    tracing::info!("✅ PostgreSQL connection established");
 
     // Build application
     let app = Router::new()
         .merge(routes::create_routes())
         .merge(SwaggerUi::new("/swagger-ui").url("/api-docs/openapi.json", ApiDoc::openapi()))
-        .layer(CorsLayer::permissive())
+        .layer(cors_layer()?)
         .layer(TraceLayer::new_for_http())
         .with_state(pool);
 

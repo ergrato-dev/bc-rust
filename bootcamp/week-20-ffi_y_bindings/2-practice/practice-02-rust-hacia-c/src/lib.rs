@@ -12,8 +12,8 @@ pub struct Point {
 ///
 /// # Safety (para el caller en C)
 /// `a` y `b` deben ser punteros válidos y no nulos.
-#[no_mangle]
-pub extern "C" fn point_distance(a: *const Point, b: *const Point) -> f64 {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn point_distance(a: *const Point, b: *const Point) -> f64 {
     if a.is_null() || b.is_null() {
         return -1.0;
     }
@@ -24,7 +24,7 @@ pub extern "C" fn point_distance(a: *const Point, b: *const Point) -> f64 {
 }
 
 /// Crea un `Point` en el heap de Rust. El caller DEBE liberar con `point_free`.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn point_new(x: f64, y: f64) -> *mut Point {
     Box::into_raw(Box::new(Point { x, y }))
 }
@@ -33,8 +33,8 @@ pub extern "C" fn point_new(x: f64, y: f64) -> *mut Point {
 ///
 /// # Safety (para el caller en C)
 /// `ptr` debe haber sido creado por `point_new` y no haberse liberado antes.
-#[no_mangle]
-pub extern "C" fn point_free(ptr: *mut Point) {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn point_free(ptr: *mut Point) {
     if ptr.is_null() {
         return;
     }
@@ -47,7 +47,7 @@ pub extern "C" fn point_free(ptr: *mut Point) {
 ///
 /// # Safety (para el caller en C)
 /// `s` debe apuntar a una cadena C válida terminada en null.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rust_strlen(s: *const c_char) -> usize {
     if s.is_null() {
         return 0;
@@ -62,18 +62,21 @@ fn main() {}
 mod tests {
     use super::*;
 
+    // SAFETY (todos los tests): los punteros provienen de datos vivos del propio
+    // test, o son nulos, caso que la API acepta.
+
     #[test]
     fn distance_basica() {
         let a = Point { x: 0.0, y: 0.0 };
         let b = Point { x: 3.0, y: 4.0 };
-        let d = point_distance(&a, &b);
+        let d = unsafe { point_distance(&a, &b) };
         assert!((d - 5.0).abs() < 1e-10);
     }
 
     #[test]
     fn distance_null_retorna_menos_uno() {
         let a = Point { x: 0.0, y: 0.0 };
-        let d = point_distance(&a, std::ptr::null());
+        let d = unsafe { point_distance(&a, std::ptr::null()) };
         assert_eq!(d, -1.0);
     }
 
@@ -81,8 +84,8 @@ mod tests {
     fn point_new_free() {
         let p = point_new(1.0, 2.0);
         assert!(!p.is_null());
-        point_free(p);
+        unsafe { point_free(p) };
         // No double-free: point_free con null es no-op
-        point_free(std::ptr::null_mut());
+        unsafe { point_free(std::ptr::null_mut()) };
     }
 }

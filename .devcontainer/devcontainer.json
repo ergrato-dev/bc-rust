@@ -1,31 +1,29 @@
 {
   "name": "Bootcamp Rust",
-  "dockerFile": "Dockerfile",
-  "context": "..",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "rust-dev",
+  "runServices": ["rust-dev", "postgres"],
   "workspaceFolder": "/workspace",
+  "remoteUser": "dev",
+  "forwardPorts": [3000],
+  "postCreateCommand": "rustc --version && cargo --version",
   "customizations": {
     "vscode": {
       "settings": {
         "terminal.integrated.defaultProfile.linux": "bash",
-        "rust-analyzer.checkOnSave.command": "clippy",
-        "rust-analyzer.cargo.allFeatures": true,
+        "rust-analyzer.check.command": "clippy",
         "editor.formatOnSave": true,
-        "editor.defaultFormatter": "rust-lang.rust-analyzer",
         "[rust]": {
-          "editor.defaultFormatter": "rust-lang.rust-analyzer",
-          "editor.formatOnSave": true
+          "editor.defaultFormatter": "rust-lang.rust-analyzer"
         }
       },
       "extensions": [
         "rust-lang.rust-analyzer",
         "tamasfe.even-better-toml",
         "usernamehw.errorlens",
-        "serayuzgur.crates",
         "vadimcn.vscode-lldb",
         "fill-labs.dependi"
       ]
     }
-  },
-  "postCreateCommand": "rustc --version && cargo --version",
-  "remoteUser": "root"
+  }
 }

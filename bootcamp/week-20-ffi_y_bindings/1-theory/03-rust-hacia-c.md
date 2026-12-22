@@ -5,17 +5,17 @@
 Para que código C pueda llamar a una función Rust, se necesitan tres ingredientes:
 
 ```rust
-// 1. #[no_mangle]   — deshabilita el name mangling de Rust
+// 1. #[unsafe(no_mangle)]   — deshabilita el name mangling de Rust
 // 2. pub            — visibilidad pública
 // 3. extern "C"     — ABI de C (convención de llamada)
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn add(a: i32, b: i32) -> i32 {
     a + b
 }
 ```
 
-Sin `#[no_mangle]`, el símbolo en el binario sería algo como
+Sin `#[unsafe(no_mangle)]`, el símbolo en el binario sería algo como
 `_ZN8mi_crate3add17h3f9a1b2c4d5e6f7gE`, imposible de llamar desde C.
 
 ---
@@ -114,7 +114,7 @@ pub struct Motor {
 ///
 /// # Safety (caller)
 /// `nombre` debe apuntar a una cadena C válida terminada en null.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn motor_new(nombre: *const c_char, vel: f64) -> *mut Motor {
     if nombre.is_null() {
         return std::ptr::null_mut();
@@ -132,8 +132,8 @@ pub unsafe extern "C" fn motor_new(nombre: *const c_char, vel: f64) -> *mut Moto
 
 /// Retorna la velocidad del Motor.
 /// Retorna -1.0 si el puntero es nulo.
-#[no_mangle]
-pub extern "C" fn motor_velocidad(ptr: *const Motor) -> f64 {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn motor_velocidad(ptr: *const Motor) -> f64 {
     if ptr.is_null() { return -1.0; }
     // SAFETY: verificamos null arriba. El caller garantiza puntero válido.
     unsafe { (*ptr).velocidad }
@@ -143,8 +143,8 @@ pub extern "C" fn motor_velocidad(ptr: *const Motor) -> f64 {
 ///
 /// # Safety (caller)
 /// `ptr` debe haber sido creado por `motor_new` y no haberse liberado antes.
-#[no_mangle]
-pub extern "C" fn motor_free(ptr: *mut Motor) {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn motor_free(ptr: *mut Motor) {
     if ptr.is_null() { return; }
     // SAFETY: `ptr` proviene de `Box::into_raw` en `motor_new`.
     // La API garantiza que se llama exactamente una vez.
@@ -160,7 +160,7 @@ pub extern "C" fn motor_free(ptr: *mut Motor) {
 
 ```bash
 # Instalar
-cargo install cbindgen@0.27.0
+cargo install cbindgen@0.29.3
 
 # cbindgen.toml (en la raíz del crate)
 cat > cbindgen.toml << 'EOF'
@@ -204,7 +204,7 @@ La solución es capturar el panic con `std::panic::catch_unwind`:
 use std::panic;
 
 /// Versión segura ante panics para exportar a C.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn operacion_segura(input: i32) -> i32 {
     match panic::catch_unwind(|| {
         // Aquí puede haber código que potencialmente paniquea
@@ -233,8 +233,8 @@ pub enum FfiResult {
     OutOfMemory = 3,
 }
 
-#[no_mangle]
-pub extern "C" fn procesar(ptr: *mut Motor, factor: f64) -> FfiResult {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn procesar(ptr: *mut Motor, factor: f64) -> FfiResult {
     if ptr.is_null() {
         return FfiResult::NullPointer;
     }
@@ -258,8 +258,8 @@ use std::sync::OnceLock;
 
 static CONFIGURACION: OnceLock<String> = OnceLock::new();
 
-#[no_mangle]
-pub extern "C" fn init_config(valor: *const std::os::raw::c_char) -> bool {
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn init_config(valor: *const std::os::raw::c_char) -> bool {
     if valor.is_null() { return false; }
     // SAFETY: verificamos null arriba.
     let s = unsafe { std::ffi::CStr::from_ptr(valor) };
@@ -278,7 +278,7 @@ pub extern "C" fn init_config(valor: *const std::os::raw::c_char) -> bool {
 | Aspecto | Rust | C++ |
 |---------|------|-----|
 | ABI estable | `extern "C"` forzado | `extern "C"` opcional |
-| Name mangling | deshabilitado con `#[no_mangle]` | deshabilitado con `extern "C"` |
+| Name mangling | deshabilitado con `#[unsafe(no_mangle)]` | deshabilitado con `extern "C"` |
 | Excepciones | `catch_unwind` explícito | pueden cruzar ABI (UB) |
 | Tipos genéricos en ABI | No permitido | No permitido |
 | Documentación de safety | `// SAFETY:` explícito | No enforced |
