@@ -27,6 +27,9 @@ Thumbs.db
 # Logs
 *.log
 
+# Volcados de memoria: un todo!() en extern "C" aborta (sem. 20)
+core.[0-9]*
+
 # Temporary files
 *.tmp
 *.temp

@@ -2,7 +2,7 @@
 
 ## El problema: Rust y C tienen modelos de strings incompatibles
 
-```
+```text
 ┌────────────────────────────────────────────────────────────────────┐
 │             COMPARACIÓN DE MODELOS DE STRING                       │
 ├────────────────────────────────────────────────────────────────────┤
@@ -42,8 +42,7 @@
 `CString` añade el byte nulo al final y garantiza que no hay bytes nulos en medio.
 
 ```rust
-use std::ffi::CString;
-use std::os::raw::c_char;
+use std::ffi::{CString, c_char};
 
 unsafe extern "C" {
     fn puts(s: *const c_char) -> libc::c_int;
@@ -70,13 +69,36 @@ fn imprimir_en_c(mensaje: &str) {
 ### Métodos útiles de `CString`
 
 ```rust
-let cs = CString::new("hola mundo").unwrap();
+use std::ffi::CString;
 
-cs.as_ptr()          // *const c_char — válido mientras cs vive
-cs.as_bytes()        // &[u8] — SIN el null terminator
-cs.as_bytes_with_nul() // &[u8] — CON el null terminator
-cs.into_raw()        // *mut c_char — transfiere ownership (requiere from_raw!)
-cs.to_str()          // Result<&str, Utf8Error>
+fn main() {
+    let cs = CString::new("hola").unwrap();
+
+    let _ptr = cs.as_ptr(); // *const c_char — válido mientras cs vive
+    assert_eq!(cs.as_bytes(), b"hola"); // SIN el null terminator
+    assert_eq!(cs.as_bytes_with_nul(), b"hola\0"); // CON el null terminator
+    assert_eq!(cs.to_str(), Ok("hola")); // Result<&str, Utf8Error>
+
+    let raw = cs.into_raw(); // *mut c_char — transfiere ownership
+    // SAFETY: `raw` viene de `into_raw` y se recupera una sola vez.
+    drop(unsafe { CString::from_raw(raw) });
+}
+```
+
+### Literales `c"..."`
+
+Si el texto se conoce al compilar, no hace falta `CString`: el literal `c"hola"`
+es un `&'static CStr` con su null terminator, sin asignar memoria.
+
+```rust
+use std::ffi::CStr;
+
+const SALUDO: &CStr = c"hola";
+
+fn main() {
+    assert_eq!(SALUDO.count_bytes(), 4);
+    assert_eq!(SALUDO.to_bytes_with_nul(), b"hola\0");
+}
 ```
 
 ---
@@ -88,12 +110,11 @@ cs.to_str()          // Result<&str, Utf8Error>
 - Queremos leer el contenido sin copiar
 
 ```rust
-use std::ffi::CStr;
-use std::os::raw::c_char;
+use std::ffi::{CStr, c_char};
 
 /// Función exportada que recibe una cadena desde C.
 ///
-/// # Safety (caller)
+/// # Safety
 /// `name` debe ser un puntero no nulo a una cadena C válida (terminada en null)
 /// que viva al menos durante la duración de esta llamada.
 #[unsafe(no_mangle)]
@@ -122,30 +143,33 @@ pub unsafe extern "C" fn saludar(name: *const c_char) {
 ### `to_str()` vs `to_string_lossy()`
 
 ```rust
-let c_str: &CStr = ...;
+use std::borrow::Cow;
 
-// to_str() — falla si hay bytes no-UTF-8
-match c_str.to_str() {
-    Ok(s)  => { /* &str válido */ },
-    Err(e) => { /* manejo de error */ },
+fn main() {
+    let valida = c"hola";
+    let invalida = c"hola\xFF";
+
+    // to_str() — falla si hay bytes no-UTF-8
+    assert_eq!(valida.to_str(), Ok("hola"));
+    assert!(invalida.to_str().is_err());
+
+    // to_string_lossy() — nunca falla, reemplaza bytes inválidos con U+FFFD
+    // UTF-8 válido: Cow::Borrowed(&str), sin copia
+    assert!(matches!(valida.to_string_lossy(), Cow::Borrowed("hola")));
+    // No válido: Cow::Owned(String), con copia y reemplazo
+    assert_eq!(invalida.to_string_lossy(), "hola\u{FFFD}");
 }
-
-// to_string_lossy() — nunca falla, reemplaza bytes inválidos con U+FFFD (?)
-let s: Cow<str> = c_str.to_string_lossy();
-// Si la cadena era UTF-8 válido: Cow::Borrowed(&str) — sin copia
-// Si no era UTF-8 válido:        Cow::Owned(String)  — con copia y reemplazo
 ```
 
 ---
 
-## El peligro del dangling pointer con `CString::into_raw`
+## Entregar una cadena a C: `CString::into_raw`
 
-En ocasiones, necesitamos transferir ownership de una `CString` a C
-(que la liberará con `free`). Para esto existe `into_raw` / `from_raw`:
+A veces C debe quedarse con una cadena creada en Rust y devolverla cuando
+termine, para que Rust la libere. Para esto existe `into_raw` / `from_raw`:
 
 ```rust
-use std::ffi::CString;
-use std::os::raw::c_char;
+use std::ffi::{CString, c_char};
 
 /// Retorna una cadena que C debe liberar con `rust_free_string`.
 #[unsafe(no_mangle)]
@@ -156,7 +180,7 @@ pub extern "C" fn get_version() -> *mut c_char {
 
 /// DEBE llamarse exactamente una vez con un puntero de `get_version`.
 ///
-/// # Safety (caller)
+/// # Safety
 /// `ptr` debe haber sido retornado por `get_version` y no haberse liberado.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rust_free_string(ptr: *mut c_char) {
@@ -177,27 +201,27 @@ pub unsafe extern "C" fn rust_free_string(ptr: *mut c_char) {
 Cuando C nos pasa un puntero + longitud (no null-terminated):
 
 ```rust
-use std::os::raw::{c_char, c_ulong};
+use std::ffi::c_char;
 
-/// Procesa un buffer de bytes con longitud explícita.
+/// Procesa un buffer de bytes con longitud explícita (`size_t` en C).
 ///
-/// # Safety (caller)
+/// # Safety
 /// `data` debe apuntar a un buffer válido de al menos `len` bytes.
 /// El buffer debe vivir durante toda la llamada.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn procesar_buffer(
     data: *const c_char,
-    len: c_ulong,
-) -> c_ulong {
+    len: usize,
+) -> usize {
     if data.is_null() || len == 0 {
         return 0;
     }
     // SAFETY: el caller garantiza que `data` apunta a `len` bytes válidos.
-    let bytes = unsafe { std::slice::from_raw_parts(data as *const u8, len as usize) };
+    let bytes = unsafe { std::slice::from_raw_parts(data.cast::<u8>(), len) };
 
     // Intentar interpretar como UTF-8
     match std::str::from_utf8(bytes) {
-        Ok(s) => s.chars().count() as c_ulong,
+        Ok(s) => s.lines().count(),
         Err(_) => 0,
     }
 }
@@ -209,8 +233,8 @@ pub unsafe extern "C" fn procesar_buffer(
 
 | Desde | Hacia | Código |
 |-------|-------|--------|
-| `&str` | `*const c_char` | `CString::new(s)?.as_ptr()` |
-| `*const c_char` | `&str` | `CStr::from_ptr(ptr)?.to_str()?` |
+| `&str` | `*const c_char` | `let c = CString::new(s)?;` y después `c.as_ptr()` |
+| `*const c_char` | `&str` | `CStr::from_ptr(ptr).to_str()?` |
 | `String` | `*mut c_char` | `CString::new(s)?.into_raw()` |
 | `*mut c_char` | `String` | `CString::from_raw(ptr).into_string()?` |
 | `&[u8]` | `*const c_char` | Verificar ausencia de nulos, añadir `\0` |
@@ -221,26 +245,34 @@ pub unsafe extern "C" fn procesar_buffer(
 ## Errores frecuentes con strings en FFI
 
 ```rust
-// ❌ ERROR 1: dangling pointer — CString dropeado antes de usarse
-let ptr = {
+use libc::puts;
+use std::ffi::CString;
+
+fn main() {
+    // ❌ ERROR 1: dangling pointer — CString liberada antes de usarse
+    // let ptr = {
+    //     let cs = CString::new("hola").unwrap();
+    //     cs.as_ptr() // cs se libera al salir del bloque
+    // };
+    // unsafe { puts(ptr) }; // UB
+
+    // ❌ ERROR 2: guardar el puntero de una temporal, que se libera en el `;`
+    // let ptr = CString::new("hola").unwrap().as_ptr();
+    // unsafe { puts(ptr) }; // UB
+
+    // ❌ ERROR 3: olvidar from_raw → memory leak
+    // let raw = CString::new("hola").unwrap().into_raw();
+
+    // ✅ CORRECTO: variable que vive más que el puntero
     let cs = CString::new("hola").unwrap();
-    cs.as_ptr() // cs droppea al salir del bloque → ptr es dangling!
-};
-unsafe { strlen(ptr) }; // UB
+    // SAFETY: `cs` termina en nulo y sigue viva durante la llamada.
+    unsafe { puts(cs.as_ptr()) };
 
-// ❌ ERROR 2: olvidar from_raw → memory leak
-let raw = CString::new("hola").unwrap().into_raw();
-// Si nunca llamamos CString::from_raw(raw), la memoria se pierde
-
-// ❌ ERROR 3: as_ptr en una CString temporaria
-unsafe { strlen(CString::new("hola").unwrap().as_ptr()) };
-// La CString temporaria puede droppear antes de que strlen termine
-
-// ✅ CORRECTO: variable con lifetime explícito
-let cs = CString::new("hola").unwrap();
-let len = unsafe { strlen(cs.as_ptr()) };
-// cs droppea aquí, después de que ya no se usa el puntero
-println!("len = {}", len);
+    // ✅ También es correcto: dentro de la misma llamada, la temporal vive
+    // hasta el final de la instrucción, es decir, hasta después de `puts`.
+    // SAFETY: la CString temporal sigue viva durante la llamada.
+    unsafe { puts(CString::new("hola").unwrap().as_ptr()) };
+}
 ```
 
 ---
@@ -255,7 +287,6 @@ use pyo3::prelude::*;
 #[pyfunction]
 fn invertir(s: &str) -> String {
     // PyO3 convierte Python str → &str automáticamente
-    // Python str es Unicode (UTF-16/32 interno, UTF-8 en la interfaz)
     s.chars().rev().collect()
 }
 // La función retorna String → PyO3 la convierte a Python str automáticamente
@@ -264,6 +295,8 @@ fn invertir(s: &str) -> String {
 Para `bytes` de Python (bytes object):
 
 ```rust
+use pyo3::prelude::*;
+
 #[pyfunction]
 fn hash_bytes(data: &[u8]) -> u64 {
     // PyO3 convierte Python bytes → &[u8] automáticamente

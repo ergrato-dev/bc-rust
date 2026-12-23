@@ -26,12 +26,12 @@
 
 ## 🧠 Evaluación de Conocimiento (30 pts)
 
-1. ¿Qué hace `#[repr(C)]` y por qué es obligatorio en FFI? (5 pts)
+1. ¿Qué hace `#[repr(C)]`? ¿Cuándo es obligatorio en FFI y cuándo no? (5 pts)
 2. ¿Cuál es la diferencia entre `CStr` y `CString`? (5 pts)
 3. ¿Qué es el ABI y por qué importa en `extern "C"`? (5 pts)
 4. ¿Cómo se gestiona la memoria cuando Rust crea un objeto y lo pasa a C? (5 pts)
 5. ¿Qué hace `#[unsafe(no_mangle)]`? ¿Qué problema resuelve? (5 pts)
-6. ¿Por qué los tipos `bool` de Rust y C no son interoperables directamente? (5 pts)
+6. ¿Qué ocurre si un `panic!` llega al borde de una función `extern "C"`, y cómo se evita? (5 pts)
 
 ---
 
@@ -39,10 +39,10 @@
 
 ### Ejercicio: Envolver librería C (20 pts)
 
-Crear un wrapper seguro sobre `libc::strlen`:
+Crear un wrapper seguro sobre `libc::strstr`. Retorna `None` si alguna cadena contiene un byte nulo:
 
 ```rust
-pub fn strlen_safe(s: &str) -> usize { ... }
+pub fn contains_c(text: &str, pattern: &str) -> Option<bool> { ... }
 ```
 
 - [ ] Usa `CString::new` correctamente (5 pts)
@@ -53,7 +53,7 @@ pub fn strlen_safe(s: &str) -> usize { ... }
 
 Crear una función `add_vectors` que C pueda llamar:
 
-- [ ] `#[repr(C)]` en el struct del resultado (5 pts)
+- [ ] `#[repr(C)]` en el struct `Vector` (5 pts)
 - [ ] `#[unsafe(no_mangle)] pub extern "C" fn` (5 pts)
 - [ ] Manejo de puntero null (5 pts)
 - [ ] Header C generado con `cbindgen` o escrito manualmente (5 pts)
@@ -68,11 +68,11 @@ Implementar una librería Rust que exponga una API C completa:
 
 | Criterio | Puntos |
 |----------|--------|
-| Structs con `#[repr(C)]` correctos | 6 pts |
-| Funciones `create`/`destroy`/`use` con ownership claro | 8 pts |
+| `DataSet` opaco y resultados que C entiende (`FfiError`, `out`) | 6 pts |
+| Pares `dataset_new`/`dataset_free` y `dataset_label`/`dataset_string_free` con ownership claro | 8 pts |
 | Manejo de errores via código de retorno (no panic) | 6 pts |
-| `// SAFETY:` en todos los bloques unsafe | 5 pts |
-| Tests de integración que verifican el ciclo completo | 5 pts |
+| `# Safety` en cada función y `// SAFETY:` en cada bloque unsafe | 5 pts |
+| Pasan los 6 tests dados y `examples/main.c` funciona | 5 pts |
 
 ---
 

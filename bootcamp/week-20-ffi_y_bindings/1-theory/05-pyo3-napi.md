@@ -4,9 +4,10 @@
 
 PyO3 permite escribir módulos Python nativos en Rust. El módulo compilado
 es un archivo `.so` (Linux) que Python importa directamente — sin overhead
-de IPC ni subprocesos, con rendimiento idéntico al código C nativo.
+de IPC ni subprocesos. Convertir los argumentos sí tiene un coste: una `list`
+que llega como `Vec<f64>` se copia entera.
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────────┐
 │                   ARQUITECTURA PyO3                              │
 ├──────────────────────────────────────────────────────────────────┤
@@ -26,7 +27,7 @@ de IPC ni subprocesos, con rendimiento idéntico al código C nativo.
 │  │  └───────────────────────────┘  │                            │
 │  └─────────────────────────────────┘                            │
 │                                                                  │
-│  Mismo proceso, mismo heap — cero overhead de serialización      │
+│  Mismo proceso — sin serializar ni enviar datos entre procesos   │
 │                                                                  │
 └──────────────────────────────────────────────────────────────────┘
 ```
@@ -52,13 +53,16 @@ maturin develop --uv
 maturin build --release
 ```
 
+`cargo test` también funciona: una `#[pyfunction]` se puede llamar desde Rust como
+una función normal. Necesita la librería de Python para enlazar; el contenedor la trae.
+
 `Cargo.toml` mínimo:
 
 ```toml
 [package]
 name    = "mi-extension"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [lib]
 name       = "mi_extension"   # nombre del módulo Python
@@ -159,7 +163,7 @@ impl Pila {
 
 ## `#[pymodule]` — registrar el módulo
 
-```rust
+```rust,ignore
 use pyo3::prelude::*;
 
 // Funciones y clases definidas arriba...
@@ -197,11 +201,11 @@ print(pila.pop())  # 99
 
 ## napi-rs: Rust como addon Node.js
 
-`napi-rs` es el framework oficial para addons nativos de Node.js/Deno
-escritos en Rust. Usa la API N-API (ahora llamada Node-API) de Node.js,
-que garantiza compatibilidad entre versiones.
+`napi-rs` es el framework más usado para addons nativos de Node.js escritos en
+Rust; es un proyecto de la comunidad. Usa Node-API (antes N-API), la interfaz de
+Node.js que mantiene la compatibilidad entre versiones.
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────────┐
 │                  ARQUITECTURA napi-rs                            │
 ├──────────────────────────────────────────────────────────────────┤
@@ -214,7 +218,7 @@ que garantiza compatibilidad entre versiones.
 │                      │  Node-API (ABI estable)                   │
 │                      ▼                                           │
 │  ┌──────────────────────────────────────┐                       │
-│  │  index.node (cdylib)                 │                       │
+│  │  mi-addon.linux-x64-gnu.node (cdylib)│                       │
 │  │  ┌────────────────────────────────┐  │                       │
 │  │  │  Rust + napi-rs                │  │                       │
 │  │  │  #[napi] pub fn suma(...)      │  │                       │
@@ -233,7 +237,7 @@ que garantiza compatibilidad entre versiones.
 [package]
 name    = "mi-addon"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [lib]
 crate-type = ["cdylib"]
@@ -246,7 +250,7 @@ napi-derive = "3.7.2"
 napi-build = "2.6.0"
 ```
 
-```rust
+```rust,ignore
 // build.rs — obligatorio para napi-rs
 fn main() {
     napi_build::setup();
@@ -258,20 +262,12 @@ fn main() {
 ## `#[napi]` — funciones y clases para Node.js
 
 ```rust
-#![deny(clippy::all)]
 use napi_derive::napi;
 
 /// Función simple: automáticamente genera la type definition TypeScript.
 #[napi]
 pub fn suma(a: f64, b: f64) -> f64 {
     a + b
-}
-
-/// Función asíncrona — Node.js la llama como Promise.
-#[napi]
-pub async fn calcular_async(n: u32) -> u64 {
-    // En la realidad aquí iría I/O asíncrono con tokio
-    (1..=n as u64).sum()
 }
 
 /// Clase para Node.js
@@ -300,6 +296,34 @@ impl Contador {
         self.valor
     }
 }
+
+fn main() {} // solo para compilar el ejemplo suelto: un addon no lleva main
+```
+
+### Enteros grandes
+
+| Rust | JavaScript | Rango |
+|------|------------|-------|
+| `i32`, `u32`, `f64` | `number` | Exacto |
+| `i64` | `number` | Exacto solo hasta 2^53 |
+| `u64` | `bigint` | Exacto; requiere la feature `napi6` |
+
+### Funciones asíncronas
+
+Una `async fn` llega a JavaScript como una `Promise`. Hay que activar una feature:
+
+```toml
+[dependencies]
+napi  = { version = "3.16.3", features = ["async"] }
+tokio = { version = "1.53.4", features = ["time"] }
+```
+
+```rust,ignore
+#[napi]
+pub async fn suma_lenta(a: f64, b: f64) -> f64 {
+    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    a + b
+}
 ```
 
 ---
@@ -313,7 +337,10 @@ napi build --platform
 # Compilar en modo release
 napi build --platform --release
 
-# El resultado es index.node (+ index.d.ts con tipos TypeScript)
+# El resultado:
+#   mi-addon.linux-x64-gnu.node  el binario de esta plataforma
+#   index.js                     carga el binario que corresponda
+#   index.d.ts                   tipos de TypeScript
 ```
 
 Uso desde JavaScript/TypeScript:
@@ -335,7 +362,7 @@ console.log(c.valor)          // 2
 
 | Aspecto | PyO3 | napi-rs | cbindgen (C) |
 |---------|------|---------|--------------|
-| Lenguaje destino | Python | Node.js / Deno | C / C++ / cualquiera |
+| Lenguaje destino | Python | Node.js | C / C++ / cualquiera |
 | Build tool | maturin | napi CLI | cbindgen |
 | Tipos automáticos | No (.pyi manual) | Sí (.d.ts) | Sí (.h) |
 | Async | `#[pyfunction]` + asyncio | `async fn` + Promise | No (manual) |
@@ -347,25 +374,36 @@ console.log(c.valor)          // 2
 
 ## Anti-patrones comunes con PyO3 y napi-rs
 
+El GIL es el cerrojo que solo deja ejecutar Python a un hilo a la vez. Una
+`#[pyfunction]` se ejecuta con él tomado.
+
 ```rust
-// ❌ PyO3: GIL innecesario
-#[pyfunction]
-fn calcular(py: Python) -> PyResult<i64> {
-    // Adquirir el GIL y no soltarlo durante cómputo pesado
-    Ok(heavy_computation()) // Bloquea todo el intérprete Python
+use pyo3::prelude::*;
+
+fn computo_pesado() -> u64 {
+    (0..1_000_000u64).map(|n| n % 7).sum()
 }
 
-// ✅ PyO3: liberar el GIL durante cómputo intensivo
+// ❌ PyO3: conservar el GIL durante un cómputo largo
 #[pyfunction]
-fn calcular(py: Python) -> PyResult<i64> {
-    py.allow_threads(|| {
-        Ok(heavy_computation()) // Python puede ejecutar otros hilos
-    })
+fn calcular_bloqueando() -> u64 {
+    computo_pesado() // los demás hilos de Python esperan
 }
 
+// ✅ PyO3: soltar el GIL durante el cómputo
+#[pyfunction]
+fn calcular(py: Python<'_>) -> u64 {
+    py.detach(computo_pesado) // Python puede ejecutar otros hilos
+}
+```
+
+`detach` se llamaba `allow_threads` en versiones antiguas de PyO3; muchos
+tutoriales usan todavía ese nombre.
+
+```rust,ignore
 // ❌ napi-rs: bloquear el event loop de Node
 #[napi]
-pub fn operacion_lenta() -> String {
+pub fn operacion_bloqueante() -> String {
     std::thread::sleep(std::time::Duration::from_secs(5)); // Bloquea Node!
     "listo".to_string()
 }
@@ -389,8 +427,8 @@ maturin publish
 # Construir wheels para múltiples plataformas (en CI)
 # usa cibuildwheel o maturin action en GitHub Actions
 
-# napi-rs: publicar en npm
-napi prepublish
+# napi-rs: publicar en el registro de npm (prepara un paquete por plataforma)
+napi pre-publish
 pnpm publish
 ```
 

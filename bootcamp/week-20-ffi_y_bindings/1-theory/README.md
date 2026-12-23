@@ -14,7 +14,7 @@
 
 ## Mapa Conceptual
 
-```
+```text
 FFI y Language Bindings
 │
 ├── ¿Qué es FFI?
@@ -23,7 +23,7 @@ FFI y Language Bindings
 │   └── Cuándo usar FFI vs reescribir en Rust
 │
 ├── Rust llama a C
-│   ├── extern "C" { fn ... }
+│   ├── unsafe extern "C" { fn ... } — novedades de la edición 2024
 │   ├── libc — tipos portables (c_int, c_char, size_t)
 │   ├── bindgen — generar bindings desde headers
 │   └── Wrappers seguros — encapsular unsafe
@@ -33,7 +33,7 @@ FFI y Language Bindings
 │   ├── #[repr(C)] — layout de structs
 │   ├── Box::into_raw / Box::from_raw — ownership
 │   ├── cbindgen — generar headers
-│   └── catch_unwind — no panic! en la frontera
+│   └── catch_unwind — un panic! en la frontera aborta
 │
 ├── Strings en FFI
 │   ├── CString — Rust crea string para C

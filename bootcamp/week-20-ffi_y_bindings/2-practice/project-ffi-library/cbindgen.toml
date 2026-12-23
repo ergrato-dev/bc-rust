@@ -1,0 +1,5 @@
+language = "C"
+include_guard = "DATASET_H"
+
+[enum]
+prefix_with_name = true

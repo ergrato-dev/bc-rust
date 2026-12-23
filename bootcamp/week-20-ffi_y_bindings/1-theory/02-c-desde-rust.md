@@ -17,8 +17,38 @@ unsafe extern "C" {
 }
 ```
 
-Toda llamada a una función en un bloque `extern` es `unsafe` porque el
-compilador no puede verificar las precondiciones de la función C.
+Llamar a una función de un bloque `extern` es `unsafe` porque el compilador no
+puede verificar las precondiciones de la función C. La excepción son las que se
+declaran con `safe fn`.
+
+### FFI en la edición 2024
+
+| Edición 2021 | Edición 2024 | Motivo |
+|--------------|--------------|--------|
+| `extern "C" { ... }` | `unsafe extern "C" { ... }` | Una firma mal escrita ya es UB: quien la escribe responde por ella |
+| Toda función externa es `unsafe` | Se puede declarar `safe fn` | Hay funciones C que no tienen precondiciones |
+| `#[no_mangle]` | `#[unsafe(no_mangle)]` | Un símbolo repetido es UB |
+| `unsafe fn` permite operaciones `unsafe` en todo su cuerpo | Avisa si falta el bloque `unsafe { }` | Cada operación lleva su `// SAFETY:` |
+
+```rust
+unsafe extern "C" {
+    // Sin argumentos y sin fallos posibles: se puede declarar `safe`
+    safe fn getppid() -> libc::c_int;
+    // Lee memoria a través de un puntero: sigue siendo `unsafe`
+    unsafe fn atoi(s: *const libc::c_char) -> libc::c_int;
+}
+
+fn main() {
+    println!("proceso padre: {}", getppid()); // sin bloque unsafe
+
+    // SAFETY: el literal c"42" termina en nulo y vive todo el programa.
+    let n = unsafe { atoi(c"42".as_ptr()) };
+    assert_eq!(n, 42);
+}
+```
+
+`safe` es una promesa tuya, no una comprobación. `abs` parece inofensiva, pero
+`abs(INT_MIN)` es UB en C, así que no se debe declarar `safe`.
 
 ---
 
@@ -39,7 +69,7 @@ use libc::{
 
 **¿Por qué no usar `i32` directamente?**
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────────┐
 │              TIPOS C vs TIPOS RUST                               │
 ├──────────────────────────────────────────────────────────────────┤
@@ -66,25 +96,30 @@ El módulo interno usa `unsafe`; el módulo público expone una API
 que cumple las precondiciones antes de llamar al código C.
 
 ```rust
+use libc::{c_char, c_int};
+use std::cmp::Ordering;
 use std::ffi::CString;
-use libc::{c_char, size_t};
 
 unsafe extern "C" {
-    fn strlen(s: *const c_char) -> size_t;
+    fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
 }
 
-/// Calcula la longitud de una cadena UTF-8.
+/// Compara dos cadenas byte a byte con `strcmp`.
 ///
-/// # Errores
-/// Retorna `None` si la cadena contiene bytes nulos.
-pub fn strlen_safe(s: &str) -> Option<usize> {
-    // CString::new falla si hay bytes nulos — cumplimos la precondición de strlen.
-    let c_string = CString::new(s).ok()?;
-    // SAFETY: `c_string.as_ptr()` es un puntero válido a una cadena C terminada
-    // en null. `c_string` vive hasta el fin de esta función, por lo que el
-    // puntero es válido durante la llamada a `strlen`.
-    let len = unsafe { strlen(c_string.as_ptr()) };
-    Some(len)
+/// Retorna `None` si alguna contiene bytes nulos.
+pub fn compare_c(a: &str, b: &str) -> Option<Ordering> {
+    // CString::new falla si hay bytes nulos — cumplimos la precondición de strcmp.
+    let a = CString::new(a).ok()?;
+    let b = CString::new(b).ok()?;
+    // SAFETY: ambos punteros apuntan a cadenas C terminadas en null, y las dos
+    // CString viven hasta el fin de esta función.
+    let result = unsafe { strcmp(a.as_ptr(), b.as_ptr()) };
+    Some(result.cmp(&0))
+}
+
+fn main() {
+    assert_eq!(compare_c("a", "b"), Some(Ordering::Less));
+    assert_eq!(compare_c("a\0", "a"), None);
 }
 ```
 
@@ -101,7 +136,7 @@ a errores. `bindgen` lee un header `.h` y genera los bloques `extern` de Rust:
 
 ```bash
 # Instalar
-cargo install bindgen-cli@0.73.1
+cargo install --locked bindgen-cli@0.73.1
 
 # Generar bindings desde un header
 bindgen include/mi_libreria.h -o src/bindings.rs
@@ -109,7 +144,7 @@ bindgen include/mi_libreria.h -o src/bindings.rs
 # Usar en build.rs (recomendado para librerías publicadas)
 ```
 
-```rust
+```rust,ignore
 // build.rs — genera bindings en tiempo de compilación
 fn main() {
     let bindings = bindgen::Builder::default()
@@ -120,7 +155,7 @@ fn main() {
 
     let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
     bindings.write_to_file(out.join("bindings.rs")).unwrap();
-    println!("cargo:rerun-if-changed=include/mi_libreria.h");
+    println!("cargo::rerun-if-changed=include/mi_libreria.h");
 }
 ```
 
@@ -135,7 +170,7 @@ En C es común el patrón de "parámetro de salida" (out-param):
 int compute(int input, double *out);
 ```
 
-```rust
+```rust,no_run
 unsafe extern "C" {
     fn compute(input: libc::c_int, out: *mut libc::c_double) -> libc::c_int;
 }
@@ -144,7 +179,7 @@ pub fn compute_safe(input: i32) -> Result<f64, i32> {
     let mut result: f64 = 0.0;
     // SAFETY: `&mut result` es un puntero válido, alineado y exclusivo.
     // `compute` es una función C que sigue la convención de out-param documentada.
-    let ret = unsafe { compute(input, &mut result as *mut f64) };
+    let ret = unsafe { compute(input, &mut result) };
     if ret == 0 {
         Ok(result)
     } else {
@@ -162,7 +197,7 @@ pub fn compute_safe(input: i32) -> Result<f64, i32> {
 void set_log_handler(void (*handler)(const char *message));
 ```
 
-```rust
+```rust,no_run
 unsafe extern "C" {
     fn set_log_handler(handler: Option<extern "C" fn(*const libc::c_char)>);
 }
@@ -196,8 +231,8 @@ unsafe extern "C" {
 pub fn c_print(s: &str) {
     // Preferir `puts` sobre `printf` para strings simples (sin %s)
     let msg = std::ffi::CString::new(s).expect("null byte");
-    // SAFETY: llamamos printf con formato "%s\n" y un argumento c_str válido.
-    unsafe { printf(b"%s\n\0".as_ptr() as *const libc::c_char, msg.as_ptr()) };
+    // SAFETY: el formato "%s\n" pide una cadena C, y `msg` lo es.
+    unsafe { printf(c"%s\n".as_ptr(), msg.as_ptr()) };
 }
 ```
 
@@ -209,24 +244,23 @@ pub fn c_print(s: &str) {
 ## Gestión de memoria: `malloc`/`free` vs Box
 
 ```rust
-use libc::{malloc, free, c_void, size_t};
-use std::mem;
+use libc::{c_void, calloc, free};
 
-/// Asigna un buffer con malloc de C y lo llena con ceros.
-pub fn c_alloc_zeros(len: usize) -> *mut u8 {
-    let size = len * mem::size_of::<u8>();
-    // SAFETY: `malloc` retorna un puntero alineado al tipo más estricto.
-    // Verificamos que no sea nulo antes de usarlo.
-    let ptr = unsafe { malloc(size as size_t) } as *mut u8;
-    assert!(!ptr.is_null(), "malloc devolvió null (OOM)");
-    // SAFETY: ptr es válido y tiene tamaño `len`. Escribir ceros es seguro.
-    unsafe { std::ptr::write_bytes(ptr, 0, len); }
-    ptr
+/// Pide a C un buffer de `len` contadores a cero.
+///
+/// Retorna un puntero nulo si no hay memoria.
+pub fn counters_new(len: usize) -> *mut u32 {
+    // SAFETY: `calloc` acepta cualquier tamaño y comprueba el desbordamiento.
+    unsafe { calloc(len, size_of::<u32>()) }.cast::<u32>()
 }
 
-/// SAFETY: `ptr` debe haber sido creado con `c_alloc_zeros` y no liberado antes.
-pub unsafe fn c_free(ptr: *mut u8) {
-    free(ptr as *mut c_void);
+/// Libera un buffer de `counters_new`.
+///
+/// # Safety
+/// `ptr` es nulo o viene de `counters_new`, y no se ha liberado antes.
+pub unsafe fn counters_free(ptr: *mut u32) {
+    // SAFETY: el caller garantiza que viene de `calloc`. `free` acepta nulos.
+    unsafe { free(ptr.cast::<c_void>()) };
 }
 ```
 
@@ -238,20 +272,26 @@ Si C asigna memoria, C debe liberarla. Si Rust la asigna, Rust la libera.
 ## Errores comunes al llamar C desde Rust
 
 ```rust
-// ❌ ERROR: lifetime del CString demasiado corto
-let ptr = CString::new("hola").unwrap().as_ptr(); // CString dropeado aquí!
-unsafe { strlen(ptr) }; // UB: dangling pointer
+use std::ffi::CString;
 
-// ✅ CORRECTO: CString vive mientras se usa el puntero
-let c_str = CString::new("hola").unwrap();
-let len = unsafe { strlen(c_str.as_ptr()) };
+fn main() {
+    // ❌ ERROR: la CString temporal se libera al acabar esta línea.
+    // El compilador avisa (dangling_pointers_from_temporaries).
+    // let ptr = CString::new("42").unwrap().as_ptr();
+    // unsafe { libc::atoi(ptr) }; // UB: dangling pointer
 
-// ❌ ERROR: pasar &str directamente (no tiene null terminator)
-// strlen(texto.as_ptr() as *const c_char) — puede leer más allá del buffer!
+    // ❌ ERROR: un &str no termina en nulo; C seguiría leyendo tras el buffer.
+    // unsafe { libc::atoi("42".as_ptr().cast()) };
 
-// ✅ CORRECTO: siempre convertir con CString
-let c_str = CString::new(texto).unwrap();
-let len = unsafe { strlen(c_str.as_ptr()) };
+    // ✅ CORRECTO: la CString vive mientras se usa el puntero
+    let text = CString::new("42").unwrap();
+    // SAFETY: `text` termina en nulo y sigue viva durante la llamada.
+    assert_eq!(unsafe { libc::atoi(text.as_ptr()) }, 42);
+
+    // ✅ CORRECTO y sin asignar memoria: un literal de C
+    // SAFETY: el literal termina en nulo y vive todo el programa.
+    assert_eq!(unsafe { libc::atoi(c"42".as_ptr()) }, 42);
+}
 ```
 
 ---

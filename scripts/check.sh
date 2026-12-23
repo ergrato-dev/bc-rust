@@ -3,6 +3,7 @@
 # Requiere DATABASE_URL (semana 17).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ulimit -c 0 # sem. 20: un todo!() en extern "C" aborta y dejaría un archivo core
 
 python3 scripts/check-links.py
 
@@ -22,10 +23,18 @@ externos_de() {
   { cargo test --doc --locked -p "$1" -v 2>&1 || true; } |
     grep -E 'rustdoc .*--test' | grep -oE -- '--extern [^ ]+=[^ ]+' | sort -u | tr '\n' ' '
 }
+# --extern de una dependencia concreta: paquete, crate y extensión (rlib, o so si es una macro).
+# Sirve para los paquetes que no tienen doctests: binarios y cdylib.
+externo() {
+  local ruta
+  ruta=$(cargo build --locked -p "$1" --message-format=json 2>/dev/null |
+    sed -nE "/\"name\":\"$2\"/s/.*\"([^\"]*lib$2-[^\"]*\.$3)\".*/\1/p" | head -1)
+  printf -- '--extern %s=%s ' "$2" "$ruta"
+}
 BASE=(-L "dependency=${CARGO_TARGET_DIR:-target}/debug/deps")
 
 shopt -s nullglob
-for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19; do
+for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20; do
   case $semana in
     # shellcheck disable=SC2207
     17) EXTERNOS=("${BASE[@]}" $(externos_de project-task-api))
@@ -34,6 +43,13 @@ for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19; do
         export CARGO_MANIFEST_DIR ;;
     # shellcheck disable=SC2207
     18) EXTERNOS=("${BASE[@]}" $(externos_de practice-04-attribute-macro-impl)); unset CARGO_MANIFEST_DIR ;;
+    # shellcheck disable=SC2046,SC2207
+    20) export CARGO_PKG_NAME=teoria CARGO_PKG_VERSION=0.1.0 # las lee la macro napi
+        EXTERNOS=("${BASE[@]}"
+          $(externo practice-01-c-from-rust libc rlib)
+          $(externo practice-03-pyo3-basic pyo3 rlib)
+          $(externo practice-04-napi-basic napi rlib)
+          $(externo practice-04-napi-basic napi_derive so)) ;;
   esac
   # Desde la semana 13 el glosario está en 4-resources
   for md in bootcamp/week-"$semana"-*/{README.md,1-theory/*.md,5-glossary/*.md,4-resources/GLOSARIO.md}; do

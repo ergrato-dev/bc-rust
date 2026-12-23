@@ -16,7 +16,7 @@ pub extern "C" fn add(a: i32, b: i32) -> i32 {
 ```
 
 Sin `#[unsafe(no_mangle)]`, el símbolo en el binario sería algo como
-`_ZN8mi_crate3add17h3f9a1b2c4d5e6f7gE`, imposible de llamar desde C.
+`_RNvCsh8YYvfq6pgY_8mi_crate3add`, y C no encontraría `add`.
 
 ---
 
@@ -33,7 +33,7 @@ crate-type = ["staticlib"] # librería estática (.a / .lib)
 crate-type = ["cdylib", "rlib"]  # dynamic + rlib para tests de Rust
 ```
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────────┐
 │                 TIPOS DE LIBRERÍA                                │
 ├──────────────────────────────────────────────────────────────────┤
@@ -61,31 +61,40 @@ el uso de memoria. Esto rompe cualquier código C que asuma un layout fijo.
 `#[repr(C)]` garantiza que el orden y padding son idénticos a los de C.
 
 ```rust
-// ❌ Sin #[repr(C)]: el compilador Rust puede reordenar campos
-pub struct Punto {
-    pub x: f32,  // podría quedar en posición y de C
-    pub y: f32,
+// ❌ Sin #[repr(C)]: Rust elige el orden de los campos
+pub struct PixelRust {
+    pub alfa: u8,
+    pub color: u32,
+    pub visible: u8,
 }
 
 // ✅ Con #[repr(C)]: layout idéntico al struct C equivalente
 #[repr(C)]
-pub struct Punto {
-    pub x: f32,  // siempre offset 0
-    pub y: f32,  // siempre offset 4
+pub struct Pixel {
+    pub alfa: u8,    // offset 0, seguido de 3 bytes de relleno
+    pub color: u32,  // offset 4
+    pub visible: u8, // offset 8, seguido de 3 bytes de relleno
+}
+
+fn main() {
+    assert_eq!(size_of::<Pixel>(), 12);
+    assert_eq!(size_of::<PixelRust>(), 8); // color va primero: menos relleno
 }
 ```
 
 ```c
 /* Equivalente en C */
 typedef struct {
-    float x;  /* offset 0 */
-    float y;  /* offset 4 */
-} Punto;
+    uint8_t  alfa;     /* offset 0 */
+    uint32_t color;    /* offset 4 */
+    uint8_t  visible;  /* offset 8 */
+} Pixel;
 ```
 
 **Reglas para `#[repr(C)]`:**
 - Toda struct pasada por valor a/desde C
-- Toda struct accedida a través de puntero desde C
+- Toda struct cuyos campos lee o escribe C a través de un puntero
+- **No** hace falta en un tipo opaco: C solo guarda el puntero, como con `Motor` más abajo
 - Enums que se mapean a enteros C (`#[repr(C)]` o `#[repr(i32)]`)
 
 ---
@@ -95,15 +104,14 @@ typedef struct {
 Este es el patrón más importante para gestionar objetos Rust desde C.
 El ciclo de vida es:
 
-```
+```text
 Rust crea el objeto     → Box::into_raw     → *mut T (C lo almacena)
 C usa el puntero opaco  → funciones Rust     → acceden vía &mut *ptr
 C ya no necesita el obj → función_free(ptr)  → Box::from_raw → drop
 ```
 
 ```rust
-use std::os::raw::c_char;
-use std::ffi::CStr;
+use std::ffi::{CStr, c_char};
 
 pub struct Motor {
     velocidad: f64,
@@ -112,7 +120,7 @@ pub struct Motor {
 
 /// Crea un Motor. El caller DEBE liberarlo con `motor_free`.
 ///
-/// # Safety (caller)
+/// # Safety
 /// `nombre` debe apuntar a una cadena C válida terminada en null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn motor_new(nombre: *const c_char, vel: f64) -> *mut Motor {
@@ -120,7 +128,7 @@ pub unsafe extern "C" fn motor_new(nombre: *const c_char, vel: f64) -> *mut Moto
         return std::ptr::null_mut();
     }
     // SAFETY: verificamos null arriba. El caller garantiza cadena C válida.
-    let nombre_str = match CStr::from_ptr(nombre).to_str() {
+    let nombre_str = match unsafe { CStr::from_ptr(nombre) }.to_str() {
         Ok(s) => s.to_string(),
         Err(_) => return std::ptr::null_mut(),
     };
@@ -132,6 +140,9 @@ pub unsafe extern "C" fn motor_new(nombre: *const c_char, vel: f64) -> *mut Moto
 
 /// Retorna la velocidad del Motor.
 /// Retorna -1.0 si el puntero es nulo.
+///
+/// # Safety
+/// `ptr` es nulo o viene de `motor_new` y no se ha liberado.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn motor_velocidad(ptr: *const Motor) -> f64 {
     if ptr.is_null() { return -1.0; }
@@ -141,7 +152,7 @@ pub unsafe extern "C" fn motor_velocidad(ptr: *const Motor) -> f64 {
 
 /// Libera el Motor. Llamar exactamente una vez.
 ///
-/// # Safety (caller)
+/// # Safety
 /// `ptr` debe haber sido creado por `motor_new` y no haberse liberado antes.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn motor_free(ptr: *mut Motor) {
@@ -197,11 +208,17 @@ void motor_free(Motor *ptr);
 
 ## Manejo de errores: sin `panic!` en funciones exportadas
 
-Un `panic!` que cruza la frontera FFI produce **comportamiento indefinido** (UB).
-La solución es capturar el panic con `std::panic::catch_unwind`:
+Un `panic!` que llega al borde de una función `extern "C"` **aborta el proceso**
+(desde Rust 1.81; antes era comportamiento indefinido). No corrompe memoria, pero
+tumba el programa de C que te llamó. Para evitarlo se captura con
+`std::panic::catch_unwind`:
 
 ```rust
 use std::panic;
+
+fn calcular(input: i32) -> i32 {
+    100 / input // paniquea con 0
+}
 
 /// Versión segura ante panics para exportar a C.
 #[unsafe(no_mangle)]
@@ -217,7 +234,8 @@ pub extern "C" fn operacion_segura(input: i32) -> i32 {
 ```
 
 **Alternativa preferida**: diseñar funciones que no puedan paniquear.
-Validar los inputs al principio y retornar códigos de error.
+Validar los inputs al principio y retornar códigos de error. Además,
+`catch_unwind` no captura nada si el perfil usa `panic = "abort"`.
 
 ---
 
@@ -230,15 +248,22 @@ pub enum FfiResult {
     Ok          = 0,
     NullPointer = 1,
     InvalidArg  = 2,
-    OutOfMemory = 3,
 }
 
+pub struct Motor {
+    velocidad: f64,
+}
+
+/// Multiplica la velocidad por `factor`.
+///
+/// # Safety
+/// `ptr` es nulo o viene de `motor_new`, y nadie más lo usa durante la llamada.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn procesar(ptr: *mut Motor, factor: f64) -> FfiResult {
     if ptr.is_null() {
         return FfiResult::NullPointer;
     }
-    if factor <= 0.0 {
+    if factor.is_nan() || factor <= 0.0 {
         return FfiResult::InvalidArg;
     }
     // SAFETY: verificamos null y validez del factor arriba.
@@ -258,6 +283,8 @@ use std::sync::OnceLock;
 
 static CONFIGURACION: OnceLock<String> = OnceLock::new();
 
+/// # Safety
+/// `valor` es nulo o apunta a una cadena C terminada en null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn init_config(valor: *const std::os::raw::c_char) -> bool {
     if valor.is_null() { return false; }
@@ -271,17 +298,21 @@ pub unsafe extern "C" fn init_config(valor: *const std::os::raw::c_char) -> bool
 }
 ```
 
+El `bool` de Rust es compatible con el `_Bool` de C: ocupa un byte y vale 0 o 1.
+Si C entrega un `bool` con otro valor, hay UB; ante la duda, recibe un `u8` y
+compáralo con 0.
+
 ---
 
 ## Comparación: exportar Rust vs exportar C++
 
 | Aspecto | Rust | C++ |
 |---------|------|-----|
-| ABI estable | `extern "C"` forzado | `extern "C"` opcional |
+| ABI estable | Solo con `extern "C"` | Solo con `extern "C"` |
 | Name mangling | deshabilitado con `#[unsafe(no_mangle)]` | deshabilitado con `extern "C"` |
-| Excepciones | `catch_unwind` explícito | pueden cruzar ABI (UB) |
+| Panics / excepciones | Abortan en la frontera; `catch_unwind` los captura | Si llegan a código C, UB |
 | Tipos genéricos en ABI | No permitido | No permitido |
-| Documentación de safety | `// SAFETY:` explícito | No enforced |
+| Documentación de safety | `# Safety` y `// SAFETY:` (convención que Clippy comprueba) | Sin convención |
 
 ---
 

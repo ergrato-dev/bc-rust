@@ -2494,9 +2494,6 @@ version = "0.1.0"
 [[package]]
 name = "practice-02-rust-to-c"
 version = "0.1.0"
-dependencies = [
- "libc",
-]
 
 [[package]]
 name = "practice-02-strings"
@@ -2822,9 +2819,6 @@ dependencies = [
 [[package]]
 name = "project-ffi-library"
 version = "0.1.0"
-dependencies = [
- "libc",
-]
 
 [[package]]
 name = "project-firmware-sim"

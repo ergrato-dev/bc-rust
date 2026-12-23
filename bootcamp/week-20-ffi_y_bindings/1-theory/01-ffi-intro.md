@@ -7,7 +7,7 @@ Ningún lenguaje existe en aislamiento. Hay décadas de código C/C++ en el mund
 (**Foreign Function Interface**) permite que Rust hable con ese código sin copiar
 la lógica ni sacrificar rendimiento.
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────┐
 │                     EL MUNDO POLÍGLOTA                              │
 ├─────────────────────────────────────────────────────────────────────┤
@@ -43,7 +43,7 @@ El **ABI** (Application Binary Interface) es el contrato de bajo nivel que defin
 El **ABI de C** es el estándar universal. Casi todos los lenguajes de sistema pueden
 generar o consumir código con ABI C. Por eso lo usamos como "lingua franca" de FFI.
 
-```
+```text
 ┌────────────────────────────────────────────────────────────────────┐
 │                    CALLING CONVENTION (x86-64 Linux)               │
 ├────────────────────────────────────────────────────────────────────┤
@@ -63,24 +63,32 @@ generar o consumir código con ABI C. Por eso lo usamos como "lingua franca" de 
 
 ---
 
-## Name Mangling: el problema que resuelve `extern "C"`
+## Name Mangling: el problema que resuelve `no_mangle`
 
 El compilador de Rust transforma los nombres de las funciones internamente
 (name mangling) para incorporar información de módulo, tipos genéricos y
-versiones. Por ejemplo:
+versiones. Usar `extern "C"` cambia la convención de llamada, pero **no** el
+nombre: para eso hace falta `#[unsafe(no_mangle)]`.
 
 ```rust
-// Nombre Rust (mangled): _ZN7my_crate3add17h4f3e1a9b2c7d5e8fE
+// Símbolo: _RNvCsh8YYvfq6pgY_8my_crate3add
 pub fn add(a: i32, b: i32) -> i32 { a + b }
 
-// Nombre C (sin mangling): add
+// Símbolo: _RNvCsh8YYvfq6pgY_8my_crate5add_c — ABI de C, pero C no lo encuentra
+pub extern "C" fn add_c(a: i32, b: i32) -> i32 { a + b }
+
+// Símbolo: add_exported
 #[unsafe(no_mangle)]
-pub extern "C" fn add(a: i32, b: i32) -> i32 { a + b }
+pub extern "C" fn add_exported(a: i32, b: i32) -> i32 { a + b }
 ```
+
+El atributo lleva `unsafe` desde la edición 2024: si dos librerías exportan el
+mismo símbolo, o el tuyo pisa uno de C (`malloc`, por ejemplo), hay UB sin que
+aparezca ningún bloque `unsafe`.
 
 | Atributo/keyword | Efecto |
 |------------------|--------|
-| `extern "C"` | Usar ABI de C (sin mangling de Rust) |
+| `extern "C"` | Usar la convención de llamada de C |
 | `#[unsafe(no_mangle)]` | Preservar el nombre exacto en el binario |
 | `#[repr(C)]` | Layout de memoria compatible con C |
 
@@ -88,7 +96,7 @@ pub extern "C" fn add(a: i32, b: i32) -> i32 { a + b }
 
 ## Cuándo usar FFI — árbol de decisiones
 
-```
+```text
 ¿Existe una librería que necesito?
         │
         ├── Sí, está en Rust (crates.io)
@@ -147,9 +155,15 @@ Por eso **cada bloque `unsafe` en código FFI debe tener `// SAFETY:`**
 que documente qué invariantes asume Rust sobre el código C.
 
 ```rust
-// SAFETY: `ptr` fue creado por `malloc` de C y tiene tamaño >= `len`.
-// No hay otros alias mutables activos. El caller garantiza alineación.
-let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
+/// Suma los `len` enteros que C dejó en `ptr`.
+///
+/// # Safety
+/// `ptr` apunta a `len` enteros inicializados que nadie modifica durante la llamada.
+pub unsafe fn sum_from_c(ptr: *const i32, len: usize) -> i32 {
+    // SAFETY: el caller garantiza `len` enteros válidos, alineados y sin alias mutables.
+    let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
+    slice.iter().sum()
+}
 ```
 
 ---
@@ -159,10 +173,10 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 | Error | Consecuencia | Solución |
 |-------|--------------|----------|
 | Pasar `&str` a C directamente | C espera null terminator, `&str` no tiene | Usar `CString` |
-| Olvidar `#[repr(C)]` en structs | Layout incorrecto → datos corruptos | Siempre `#[repr(C)]` |
+| Olvidar `#[repr(C)]` en un struct cuyos campos lee C | Layout incorrecto → datos corruptos | `#[repr(C)]`; no hace falta si C solo guarda el puntero |
 | Olvidar `#[unsafe(no_mangle)]` | El símbolo no se encuentra → linker error | Siempre en exports |
 | Double-free de un `Box` | Undefined behavior | Documentar ownership |
-| `panic!` cruzando ABI | Undefined behavior en muchos casos | Usar `catch_unwind` |
+| `panic!` que llega a la frontera `extern "C"` | El proceso aborta (desde Rust 1.81; antes era UB) | Devolver errores, o `catch_unwind` |
 
 ---
 
@@ -170,11 +184,12 @@ let slice = unsafe { std::slice::from_raw_parts(ptr, len) };
 
 | Lenguaje | Mecanismo FFI hacia C | Seguridad |
 |----------|----------------------|-----------|
-| **Rust** | `extern "C"` + `unsafe` | Alta (verificado en frontera) |
+| **Rust** | `extern "C"` + `unsafe` | Media: el cruce queda marcado, pero nadie comprueba la declaración |
 | Python | `ctypes`, `cffi` | Baja (todo es runtime) |
-| Go | `cgo` | Media (GC complica ownership) |
+| Go | `cgo` | Media (el GC complica el ownership) |
 | Java | JNI | Baja (JVM overhead + runtime checks) |
-| C++ | Directo, `extern "C"` | Media (no enforces SAFETY comments) |
+| C++ | Directo, `extern "C"` | Baja (el cruce no se distingue de una llamada normal) |
 
-Rust es el único lenguaje donde el compilador te obliga a marcar cada cruce FFI
-con `unsafe`, haciéndolo explícito y auditable.
+La ventaja de Rust es que el cruce FFI se marca con `unsafe`: es explícito y se
+puede auditar buscando esa palabra. Otros lenguajes tienen marcas parecidas, como
+`unsafe` en C#.

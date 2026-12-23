@@ -108,7 +108,7 @@
   <text x="512" y="180" class="code">(3, 4)</text>
   <text x="690" y="150" class="small">Node-API ↓</text>
   <rect x="688" y="158" width="156" height="36" rx="4" fill="#CE422B" fill-opacity="0.12" stroke="#CE422B"/>
-  <text x="766" y="172" text-anchor="middle" class="code" fill="#CE422B">index.node</text>
+  <text x="766" y="172" text-anchor="middle" class="code" fill="#CE422B">addon.node</text>
   <text x="766" y="188" text-anchor="middle" class="small">cdylib (Rust+napi)</text>
 
   <!-- napi-rs code -->
@@ -149,7 +149,7 @@
   <text x="584" y="368" class="code">).</text>
   <text x="596" y="368" class="fn">sum</text>
   <text x="618" y="368" class="code">() }</text>
-  <text x="488" y="388" class="comment">// napi build --platform → index.node + index.d.ts</text>
+  <text x="488" y="388" class="comment">// napi build --platform → addon.*.node + index.d.ts</text>
 
   <!-- napi build workflow -->
   <rect x="460" y="402" width="400" height="80" rx="6" fill="#252526" stroke="#454545"/>
@@ -157,7 +157,7 @@
   <rect x="476" y="428" width="368" height="44" rx="4" fill="#2d2d2d"/>
   <text x="488" y="444" class="comment"># build.rs: napi_build::setup();</text>
   <text x="488" y="460" class="code">napi build --platform</text>
-  <text x="648" y="460" class="comment">  # → index.node</text>
+  <text x="648" y="460" class="comment">  # → addon.*.node</text>
 
   <!-- BOTTOM: Comparison table -->
   <rect x="40" y="500" width="820" height="44" rx="6" fill="#252526" stroke="#3c3c3c"/>

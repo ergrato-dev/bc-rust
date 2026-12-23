@@ -50,7 +50,7 @@ pnpm --package=@napi-rs/cli@3.11.1 dlx napi build --platform  # en el directorio
 
 # Para generar headers C desde Rust
 cargo install --locked cbindgen@0.29.3
-cbindgen --config cbindgen.toml --output include/libreria.h
+cbindgen --config cbindgen.toml --output target/dataset.h  # en el directorio del proyecto
 ```
 
 ---
@@ -59,10 +59,10 @@ cbindgen --config cbindgen.toml --output include/libreria.h
 
 | # | Práctica | Descripción | Tiempo |
 |---|----------|-------------|--------|
-| 1 | [practice-01-c-from-rust](2-practice/practice-01-c-from-rust/) | Llamar `strlen`, `abs`, `malloc` desde Rust | 30 min |
+| 1 | [practice-01-c-from-rust](2-practice/practice-01-c-from-rust/) | Llamar a `strlen`, `abs`, `toupper` y `malloc` desde Rust | 30 min |
 | 2 | [practice-02-rust-to-c](2-practice/practice-02-rust-to-c/) | Exportar `Point` con `#[unsafe(no_mangle)]` y `#[repr(C)]` | 30 min |
 | 3 | [practice-03-pyo3-basic](2-practice/practice-03-pyo3-basic/) | `#[pyfunction]`, `#[pyclass]`, `#[pymodule]` | 30 min |
-| 4 | [practice-04-napi-basic](2-practice/practice-04-napi-basic/) | `#[napi]` functions y clase para Node.js | 30 min |
+| 4 | [practice-04-napi-basic](2-practice/practice-04-napi-basic/) | `#[napi]`: funciones y una clase para Node.js | 30 min |
 | P | [project-ffi-library](2-practice/project-ffi-library/) | Mini motor de estadísticas con API C completa | 90 min |
 
 ---
@@ -79,7 +79,7 @@ cargo test -p project-ffi-library
 cd 2-practice/practice-03-pyo3-basic
 uv venv && source .venv/bin/activate
 maturin develop --uv
-python3 -c "import practice_03_pyo3_basic as m; print(m.sum(3, 4))"
+python3 -c "import practice_03_pyo3_basic as m; print(m.sum(3, 4))"  # en el contenedor, cargo test también funciona
 
 # Práctica napi-rs (requiere Node.js)
 cd 2-practice/practice-04-napi-basic
@@ -91,7 +91,7 @@ node -e "const m = require('./index.js'); console.log(m.sum(3, 4))"
 
 ## ⚠️ Reglas FFI
 
-- `#[repr(C)]` es **obligatorio** en toda struct que cruce la frontera ABI
+- `#[repr(C)]` es **obligatorio** en toda struct cuyos campos vea C; un tipo opaco no lo necesita
 - `#[unsafe(no_mangle)]` es **obligatorio** en toda función exportada a C
 - Los strings en FFI usan `CStr`/`CString` — **nunca** `&str`/`String` directamente
 - Documentar siempre quién es responsable de liberar la memoria

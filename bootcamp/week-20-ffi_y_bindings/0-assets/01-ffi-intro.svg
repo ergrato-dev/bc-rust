@@ -55,9 +55,9 @@
   <rect x="340" y="88" width="220" height="90" rx="6" fill="#252526" stroke="#454545"/>
   <text x="450" y="110" text-anchor="middle" class="label" font-weight="700">Rust como Caller</text>
   <text x="450" y="130" text-anchor="middle" class="small">Rust llama a C</text>
-  <text x="360" y="154" class="code" fill="#569cd6">extern </text>
-  <text x="410" y="154" class="code" fill="#ce9178">"C"</text>
-  <text x="441" y="154" class="code" fill="#d4d4d4"> { fn strlen(...) }</text>
+  <text x="360" y="154" class="code" fill="#569cd6">unsafe extern </text>
+  <text x="460" y="154" class="code" fill="#ce9178">"C"</text>
+  <text x="491" y="154" class="code" fill="#d4d4d4"> { ... }</text>
   <text x="360" y="168" class="code" fill="#569cd6">use </text>
   <text x="388" y="168" class="code" fill="#4ec9b0">libc</text>
   <text x="408" y="168" class="code" fill="#808080">; // tipos C</text>
@@ -95,7 +95,7 @@
   <text x="814" y="230" text-anchor="middle" class="code" fill="#CE422B">rax</text>
 
   <text x="616" y="274" class="small">Name mangling Rust:</text>
-  <text x="616" y="290" class="code" fill="#808080">_ZN7crate3add17h4f...</text>
+  <text x="616" y="290" class="code" fill="#808080">_RNvCs..._5crate3add</text>
   <text x="616" y="306" class="small">Con #[unsafe(no_mangle)]:</text>
   <text x="616" y="322" class="code" fill="#CE422B">add</text>
 
