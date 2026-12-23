@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 540">
+<svg font-family="Arial, sans-serif" font-size="11" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 540">
   <style>
     .title    { font-family: 'Segoe UI', sans-serif; font-size: 22px; font-weight: bold; fill: #d4d4d4; }
     .subtitle { font-family: 'Segoe UI', sans-serif; font-size: 13px; fill: #808080; }
@@ -27,8 +27,8 @@
   <!-- ===== CONCEPTUAL: stack vs heap ===== -->
   <rect x="20" y="68" width="820" height="60" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>
   <text x="36" y="88" class="label" font-weight="bold">Diferencia clave con std</text>
-  <text x="36" y="108" class="code" fill="#f44747">std::Vec   </text><text x="102" y="108" class="comment"> // capacidad dinámica — alloca en heap en runtime → prohibido en bare metal</text>
-  <text x="36" y="124" class="code" fill="#4ec9b0">heapless::Vec&lt;T, 16&gt;</text><text x="210" y="124" class="comment"> // capacidad = 16, en stack, resuelta en compile-time → siempre disponible</text>
+  <text x="36" y="108" xml:space="preserve"><tspan class="code" fill="#f44747">std::Vec   </tspan><tspan class="comment"> // capacidad dinámica: pide memoria al ejecutarse → necesita un allocator</tspan></text>
+  <text x="36" y="124" xml:space="preserve"><tspan class="code" fill="#4ec9b0">heapless::Vec&lt;T, 16&gt;</tspan><tspan class="comment"> // capacidad fija; los elementos van dentro del propio valor</tspan></text>
 
   <!-- ===== CARGO.TOML ===== -->
   <rect x="20" y="144" width="240" height="66" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>
@@ -36,7 +36,7 @@
   <rect x="20" y="156" width="240" height="14" fill="#2d2d2d"/>
   <text x="36" y="163" class="label" font-weight="bold">Cargo.toml</text>
   <text x="30" y="188" class="code">[dependencies]</text>
-  <text x="30" y="204" class="attr">heapless</text><text x="86" y="204" class="code"> = </text><text x="104" y="204" class="str">"0.8.0"</text>
+  <text x="30" y="204" xml:space="preserve"><tspan class="attr">heapless</tspan><tspan class="code"> = </tspan><tspan class="str">"0.9.4"</tspan></text>
 
   <!-- ===== VEC ===== -->
   <rect x="276" y="144" width="584" height="112" rx="6" fill="#252526" stroke="#CE422B" stroke-width="1"/>
@@ -44,10 +44,10 @@
   <rect x="276" y="156" width="584" height="14" fill="#2d2d2d"/>
   <text x="292" y="163" class="label" font-weight="bold" fill="#CE422B">heapless::Vec&lt;T, N&gt;</text>
 
-  <text x="286" y="188" class="kw">use </text><text x="308" y="188" class="ty">heapless</text><text x="356" y="188" class="code">::</text><text x="362" y="188" class="ty">Vec</text><text x="380" y="188" class="code">;</text>
-  <text x="286" y="204" class="kw">let mut </text><text x="328" y="204" class="code">v: </text><text x="344" y="204" class="ty">Vec</text><text x="362" y="204" class="code">&lt;</text><text x="368" y="204" class="ty">u8</text><text x="380" y="204" class="code">, </text><text x="388" y="204" class="num">8</text><text x="396" y="204" class="code">&gt; = </text><text x="420" y="204" class="ty">Vec</text><text x="438" y="204" class="code">::</text><text x="446" y="204" class="fn">new</text><text x="464" y="204" class="code">();  </text><text x="496" y="204" class="comment">// stack, 8 bytes</text>
-  <text x="286" y="220" class="code">v.</text><text x="298" y="220" class="fn">push</text><text x="322" y="220" class="code">(</text><text x="328" y="220" class="num">42</text><text x="340" y="220" class="code">).</text><text x="352" y="220" class="fn">ok</text><text x="368" y="220" class="code">();   </text><text x="408" y="220" class="comment">// Err(42) si full — nunca panic</text>
-  <text x="286" y="236" class="kw">if </text><text x="304" y="236" class="code">v.</text><text x="316" y="236" class="fn">is_full</text><text x="352" y="236" class="code">() { </text><text x="384" y="236" class="comment">/* manejar overflow */</text><text x="520" y="236" class="code"> }</text>
+  <text x="286" y="188" xml:space="preserve"><tspan class="kw">use </tspan><tspan class="ty">heapless</tspan><tspan class="code">::</tspan><tspan class="ty">Vec</tspan><tspan class="code">;</tspan></text>
+  <text x="286" y="204" xml:space="preserve"><tspan class="kw">let mut </tspan><tspan class="code">v: </tspan><tspan class="ty">Vec</tspan><tspan class="code">&lt;</tspan><tspan class="ty">u8</tspan><tspan class="code">, </tspan><tspan class="num">8</tspan><tspan class="code">&gt; = </tspan><tspan class="ty">Vec</tspan><tspan class="code">::</tspan><tspan class="fn">new</tspan><tspan class="code">();  </tspan><tspan class="comment">// sin heap</tspan></text>
+  <text x="286" y="220" xml:space="preserve"><tspan class="code">v.</tspan><tspan class="fn">push</tspan><tspan class="code">(</tspan><tspan class="num">42</tspan><tspan class="code">).</tspan><tspan class="fn">ok</tspan><tspan class="code">();   </tspan><tspan class="comment">// Err(42) si full — nunca panic</tspan></text>
+  <text x="286" y="236" xml:space="preserve"><tspan class="kw">if </tspan><tspan class="code">v.</tspan><tspan class="fn">is_full</tspan><tspan class="code">() { </tspan><tspan class="comment">/* manejar overflow */</tspan><tspan class="code"> }</tspan></text>
   <text x="286" y="252" class="comment">// v.len() &lt;= 8 siempre garantizado</text>
 
   <!-- ===== STRING ===== -->
@@ -55,10 +55,10 @@
   <rect x="20" y="222" width="240" height="26" rx="6" fill="#2d2d2d"/>
   <rect x="20" y="234" width="240" height="14" fill="#2d2d2d"/>
   <text x="36" y="241" class="label" font-weight="bold" fill="#CE422B">heapless::String&lt;N&gt;</text>
-  <text x="30" y="266" class="kw">use </text><text x="52" y="266" class="ty">heapless</text><text x="100" y="266" class="code">::</text><text x="106" y="266" class="ty">String</text><text x="142" y="266" class="code">;</text>
-  <text x="30" y="282" class="kw">let mut </text><text x="72" y="282" class="code">s: </text><text x="88" y="282" class="ty">String</text><text x="124" y="282" class="code">&lt;</text><text x="130" y="282" class="num">32</text><text x="142" y="282" class="code">&gt; =</text>
-  <text x="42" y="298" class="ty">String</text><text x="78" y="298" class="code">::</text><text x="86" y="298" class="fn">new</text><text x="104" y="298" class="code">();</text>
-  <text x="30" y="314" class="code">s.</text><text x="42" y="314" class="fn">push_str</text><text x="86" y="314" class="code">(</text><text x="92" y="314" class="str">"hola"</text><text x="126" y="314" class="code">).</text><text x="138" y="314" class="fn">ok</text><text x="154" y="314" class="code">();</text>
+  <text x="30" y="266" xml:space="preserve"><tspan class="kw">use </tspan><tspan class="ty">heapless</tspan><tspan class="code">::</tspan><tspan class="ty">String</tspan><tspan class="code">;</tspan></text>
+  <text x="30" y="282" xml:space="preserve"><tspan class="kw">let mut </tspan><tspan class="code">s: </tspan><tspan class="ty">String</tspan><tspan class="code">&lt;</tspan><tspan class="num">32</tspan><tspan class="code">&gt; =</tspan></text>
+  <text x="42" y="298" xml:space="preserve"><tspan class="ty">String</tspan><tspan class="code">::</tspan><tspan class="fn">new</tspan><tspan class="code">();</tspan></text>
+  <text x="30" y="314" xml:space="preserve"><tspan class="code">s.</tspan><tspan class="fn">push_str</tspan><tspan class="code">(</tspan><tspan class="str">"hola"</tspan><tspan class="code">).</tspan><tspan class="fn">ok</tspan><tspan class="code">();</tspan></text>
 
   <!-- ===== SPSC QUEUE ===== -->
   <rect x="20" y="330" width="460" height="120" rx="6" fill="#252526" stroke="#569cd6" stroke-width="1"/>
@@ -66,12 +66,11 @@
   <rect x="20" y="342" width="460" height="14" fill="#2d2d2d"/>
   <text x="36" y="349" class="label" font-weight="bold" fill="#569cd6">heapless::spsc::Queue — ISR ↔ main loop</text>
 
-  <text x="30" y="374" class="kw">use </text><text x="52" y="374" class="ty">heapless</text><text x="100" y="374" class="code">::spsc::</text><text x="148" y="374" class="ty">Queue</text><text x="178" y="374" class="code">;</text>
-  <text x="30" y="390" class="kw">static mut </text><text x="92" y="390" class="code">COLA: </text><text x="130" y="390" class="ty">Queue</text><text x="158" y="390" class="code">&lt;</text><text x="164" y="390" class="ty">u32</text><text x="180" y="390" class="code">, </text><text x="188" y="390" class="num">16</text><text x="200" y="390" class="code">&gt; = </text><text x="224" y="390" class="ty">Queue</text><text x="252" y="390" class="code">::</text><text x="260" y="390" class="fn">new</text><text x="278" y="390" class="code">();</text>
-  <text x="30" y="406" class="kw">let </text><text x="52" y="406" class="code">(</text><text x="58" y="406" class="kw">mut</text><text x="80" y="406" class="code"> prod, </text><text x="122" y="406" class="kw">mut</text><text x="144" y="406" class="code"> cons) = </text><text x="192" y="406" class="kw">unsafe </text><text x="228" y="406" class="code">{ COLA.</text><text x="276" y="406" class="fn">split</text><text x="304" y="406" class="code">() };</text>
-  <text x="30" y="422" class="comment">// En ISR: prod.enqueue(valor).ok();</text>
-  <text x="30" y="438" class="comment">// En main: if let Some(v) = cons.dequeue() { … }</text>
-  <text x="30" y="454" class="small" fill="#569cd6">SPSC = single-producer / single-consumer — seguro sin Mutex</text>
+  <text x="30" y="374" xml:space="preserve"><tspan class="kw">let mut </tspan><tspan class="code">cola: </tspan><tspan class="ty">Queue</tspan><tspan class="code">&lt;</tspan><tspan class="ty">u32</tspan><tspan class="code">, </tspan><tspan class="num">16</tspan><tspan class="code">&gt; = </tspan><tspan class="ty">Queue</tspan><tspan class="code">::</tspan><tspan class="fn">new</tspan><tspan class="code">(); </tspan><tspan class="comment">// caben 15</tspan></text>
+  <text x="30" y="390" xml:space="preserve"><tspan class="kw">let </tspan><tspan class="code">(</tspan><tspan class="kw">mut</tspan><tspan class="code"> prod, </tspan><tspan class="kw">mut</tspan><tspan class="code"> cons) = cola.</tspan><tspan class="fn">split</tspan><tspan class="code">();</tspan></text>
+  <text x="30" y="406" class="comment">// En ISR: prod.enqueue(valor).ok();</text>
+  <text x="30" y="422" class="comment">// En main: if let Some(v) = cons.dequeue() { … }</text>
+  <text x="30" y="438" class="small" fill="#569cd6">SPSC = single-producer / single-consumer — seguro sin Mutex</text>
 
   <!-- ===== TABLA TIPOS ===== -->
   <rect x="496" y="330" width="344" height="190" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>
@@ -79,15 +78,15 @@
   <rect x="496" y="342" width="344" height="14" fill="#2d2d2d"/>
   <text x="512" y="349" class="label" font-weight="bold">Tipos disponibles en heapless</text>
 
-  <text x="506" y="374" class="ty">Vec&lt;T, N&gt;</text>         <text x="610" y="374" class="small">Vector, capacidad N</text>
-  <text x="506" y="390" class="ty">String&lt;N&gt;</text>        <text x="610" y="390" class="small">String UTF-8, N bytes</text>
-  <text x="506" y="406" class="ty">Deque&lt;T, N&gt;</text>      <text x="610" y="406" class="small">Doble-cola, N elementos</text>
-  <text x="506" y="422" class="ty">FnvIndexMap</text>       <text x="610" y="422" class="small">HashMap FNV, N pares</text>
-  <text x="506" y="438" class="ty">FnvIndexSet</text>       <text x="610" y="438" class="small">HashSet FNV, N elementos</text>
-  <text x="506" y="454" class="ty">spsc::Queue</text>       <text x="610" y="454" class="small">Cola ISR↔main, N slots</text>
-  <text x="506" y="470" class="ty">mpmc_queue::MpMcQueue</text> <text x="688" y="470" class="small">multi-productor</text>
-  <text x="506" y="486" class="ty">pool::Pool&lt;T&gt;</text>    <text x="610" y="486" class="small">Pool de objetos fijo</text>
-  <text x="506" y="502" class="ty">Arc (heapless)</text>    <text x="610" y="502" class="small">Rc sin heap via Pool</text>
+  <text x="506" y="374" xml:space="preserve"><tspan class="ty">Vec&lt;T, N&gt;</tspan><tspan x="650" class="small">Vector, capacidad N</tspan></text>
+  <text x="506" y="390" xml:space="preserve"><tspan class="ty">String&lt;N&gt;</tspan><tspan x="650" class="small">String UTF-8, N bytes</tspan></text>
+  <text x="506" y="406" xml:space="preserve"><tspan class="ty">Deque&lt;T, N&gt;</tspan><tspan x="650" class="small">Cola doble, N elementos</tspan></text>
+  <text x="506" y="422" xml:space="preserve"><tspan class="ty">FnvIndexMap</tspan><tspan x="650" class="small">Mapa, N pares</tspan></text>
+  <text x="506" y="438" xml:space="preserve"><tspan class="ty">FnvIndexSet</tspan><tspan x="650" class="small">Conjunto, N elementos</tspan></text>
+  <text x="506" y="454" xml:space="preserve"><tspan class="ty">spsc::Queue</tspan><tspan x="650" class="small">Cola, caben N - 1</tspan></text>
+  <text x="506" y="470" xml:space="preserve"><tspan class="ty">mpmc::Queue</tspan><tspan x="650" class="small">Varios productores</tspan></text>
+  <text x="506" y="486" xml:space="preserve"><tspan class="ty">pool</tspan><tspan x="650" class="small">Box y Arc sin heap</tspan></text>
+  <text x="506" y="502" xml:space="preserve"><tspan class="ty">LinearMap</tspan><tspan x="650" class="small">Mapa pequeño, N pares</tspan></text>
 
   <!-- ===== MEMORIA VISUAL ===== -->
   <rect x="20" y="462" width="460" height="62" rx="6" fill="#2d2d2d" stroke="#3c3c3c" stroke-width="1"/>
@@ -101,5 +100,5 @@
   <text x="156" y="505" class="num" text-anchor="middle">7</text>
   <text x="180" y="505" class="num" text-anchor="middle">3</text>
   <text x="204" y="505" class="small" text-anchor="middle" fill="#454545">—</text>
-  <text x="240" y="505" class="small">len=3, cap=4 (stack)</text>
+  <text x="240" y="505" class="small">len = 3, capacidad = 4</text>
 </svg>

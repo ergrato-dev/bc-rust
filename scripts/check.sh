@@ -34,7 +34,7 @@ externo() {
 BASE=(-L "dependency=${CARGO_TARGET_DIR:-target}/debug/deps")
 
 shopt -s nullglob
-for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23; do
+for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do
   case $semana in
     # shellcheck disable=SC2207
     17) EXTERNOS=("${BASE[@]}" $(externos_de project-task-api))
@@ -57,6 +57,8 @@ for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 
         export CARGO_MANIFEST_DIR # la lee la macro wasm_bindgen
         EXTERNOS=("${BASE[@]}" $(externos_de practice-01-wasm-bindgen)
           $(externo practice-04-wasmtime-host wasmtime rlib)) ;;
+    # shellcheck disable=SC2207
+    24) EXTERNOS=("${BASE[@]}" $(externo practice-03-heapless heapless rlib)); unset CARGO_MANIFEST_DIR ;;
   esac
   # Desde la semana 13 el glosario está en 4-resources
   for md in bootcamp/week-"$semana"-*/{README.md,1-theory/*.md,5-glossary/*.md,4-resources/GLOSARIO.md}; do
@@ -84,6 +86,10 @@ excluir() { printf -- '--exclude %s ' "$@"; }
 
 # shellcheck disable=SC2046
 cargo check --locked --workspace $(excluir "${NO_COMPILAN[@]}")
+# La semana 24 debe compilar sin std
+cargo check --locked --target thumbv7em-none-eabihf \
+  -p practice-01-no-std-lib -p practice-02-core-primitivos -p practice-03-heapless \
+  -p practice-04-panic-handler -p project-firmware-sim
 # cargo test no compila los benchmarks (sem. 23)
 # shellcheck disable=SC2046
 cargo check --locked --workspace --benches $(excluir "${NO_COMPILAN[@]}" "${TESTS_NO_COMPILAN[@]}")

@@ -1,14 +1,22 @@
-# Recursos — Semana 24: `no_std` e Embedded
+# Recursos — Semana 24: `no_std` y Embedded
 
-## 📖 Lectura Obligatoria
+## 📖 Lectura
 
-- [The Embedded Rust Book](https://doc.rust-lang.org/stable/embedded-book/)
-- [heapless docs](https://docs.rs/heapless)
-- [The Rustonomicon — Allocators](https://doc.rust-lang.org/nomicon/vec/vec.html)
+- [The Embedded Rust Book](https://doc.rust-lang.org/stable/embedded-book/) — la introducción oficial, en inglés
+- [Discovery](https://docs.rust-embedded.org/discovery/) — aprender con una placa micro:bit
+- [The Embedonomicon](https://docs.rust-embedded.org/embedonomicon/) — cómo arranca un programa sin sistema operativo
+
+## 📦 Documentación
+
+- [`core`](https://doc.rust-lang.org/core/)
+- [`heapless`](https://docs.rs/heapless)
+- [`embedded-hal`](https://docs.rs/embedded-hal)
+- [RTIC](https://rtic.rs/)
+- [Embassy](https://embassy.dev/)
 
 ## 🔧 Herramientas
 
-- `probe-rs` — flasheo y depuración de microcontroladores
-- `defmt` — logging eficiente para embedded
-- `RTIC` — framework de concurrencia por interrupciones
-- `cargo embed` — build + flash + RTT en un comando
+- [probe-rs](https://probe.rs/) — grabar y depurar
+- [defmt](https://defmt.ferrous-systems.com/) — mensajes compactos
+- [Wokwi](https://wokwi.com/) — simulador de placas en el navegador
+- [awesome-embedded-rust](https://github.com/rust-embedded/awesome-embedded-rust) — listado de HAL y drivers

@@ -1,78 +1,133 @@
-//! Demostración de primitivos de `core::` disponibles en `no_std`.
+//! Práctica 02: Construir con `core` lo que falta de `std`
 #![no_std]
 
-use core::mem;
-use core::ptr;
+use core::sync::atomic::{AtomicU32, Ordering};
 
-/// Retorna el tamaño en bytes de un tipo en compile-time.
-pub const fn size_of_type<T>() -> usize {
-    mem::size_of::<T>()
-}
-
-/// Retorna la alineación de un tipo en compile-time.
-pub const fn align_of_type<T>() -> usize {
-    mem::align_of::<T>()
-}
-
-/// Intercambia dos valores en memoria.
-pub fn swap_values<T>(a: &mut T, b: &mut T) {
-    mem::swap(a, b);
-}
-
-/// Copia bytes de `src` a `dst` con `core::ptr::copy_nonoverlapping`.
+/// Contador que una interrupción incrementa y el bucle principal lee.
 ///
-/// # Safety
-/// `dst` debe tener al menos `n` bytes de espacio disponible.
-/// `src` y `dst` no deben solaparse.
-pub unsafe fn copy_bytes(src: *const u8, dst: *mut u8, n: usize) {
-    // SAFETY: la función es unsafe — el caller garantiza los invariantes.
-    unsafe { ptr::copy_nonoverlapping(src, dst, n) };
+/// Sus métodos reciben `&self`: así puede ser un `static`, sin `Mutex` ni
+/// `static mut`.
+pub struct TickCounter {
+    ticks: AtomicU32,
 }
 
-/// Rellena un slice con un valor constante.
-pub fn fill<T: Copy>(slice: &mut [T], value: T) {
-    for elem in slice.iter_mut() {
-        *elem = value;
+impl TickCounter {
+    /// Empieza en 0. Es `const` para poder usarla en un `static`.
+    pub const fn new() -> Self {
+        TickCounter {
+            ticks: AtomicU32::new(0),
+        }
+    }
+
+    /// Anota un tick. La llama la interrupción.
+    pub fn tick(&self) {
+        todo!("Suma 1 a {:?}", self.ticks.load(Ordering::Relaxed))
+    }
+
+    /// Devuelve los ticks acumulados y vuelve a 0, sin perder ninguno.
+    pub fn take(&self) -> u32 {
+        todo!("Lee y pon a 0 en una sola operación")
     }
 }
 
-/// Demuestra tamaños de tipos comunes (verificable en compile-time).
-pub const U8_SIZE: usize = size_of_type::<u8>();
-pub const U32_SIZE: usize = size_of_type::<u32>();
-pub const F64_SIZE: usize = size_of_type::<f64>();
+impl Default for TickCounter {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// Pila de hasta `N` elementos, guardados dentro del propio struct.
+#[derive(Debug)]
+pub struct FixedStack<T, const N: usize> {
+    items: [Option<T>; N],
+    len: usize,
+}
+
+impl<T, const N: usize> FixedStack<T, N> {
+    /// Crea una pila vacía.
+    pub const fn new() -> Self {
+        FixedStack {
+            items: [const { None }; N],
+            len: 0,
+        }
+    }
+
+    /// Añade un elemento. Si no cabe, lo devuelve en el error.
+    pub fn push(&mut self, item: T) -> Result<(), T> {
+        todo!("Busca el hueco; si no hay, devuelve el elemento")
+    }
+
+    /// Saca el último elemento añadido.
+    pub fn pop(&mut self) -> Option<T> {
+        todo!("Saca el último y deja None en su sitio")
+    }
+
+    /// Número de elementos.
+    pub const fn len(&self) -> usize {
+        self.len
+    }
+
+    /// Indica si no hay elementos.
+    pub const fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+}
+
+impl<T, const N: usize> Default for FixedStack<T, N> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    extern crate std;
+
     #[test]
-    fn sizes_correct() {
-        assert_eq!(U8_SIZE, 1);
-        assert_eq!(U32_SIZE, 4);
-        assert_eq!(F64_SIZE, 8);
+    fn take_returns_and_resets() {
+        let counter = TickCounter::new();
+        counter.tick();
+        counter.tick();
+        assert_eq!(counter.take(), 2);
+        assert_eq!(counter.take(), 0);
     }
 
     #[test]
-    fn swap_works() {
-        let (mut a, mut b) = (10i32, 20i32);
-        swap_values(&mut a, &mut b);
-        assert_eq!(a, 20);
-        assert_eq!(b, 10);
+    fn no_tick_is_lost() {
+        // El hilo hace de interrupción
+        static COUNTER: TickCounter = TickCounter::new();
+        let isr = std::thread::spawn(|| (0..10_000).for_each(|_| COUNTER.tick()));
+        let mut total = 0;
+        while !isr.is_finished() {
+            total += COUNTER.take();
+        }
+        isr.join().unwrap();
+        assert_eq!(total + COUNTER.take(), 10_000);
     }
 
     #[test]
-    fn fill_works() {
-        let mut data = [0u8; 8];
-        fill(&mut data, 0xFF);
-        assert!(data.iter().all(|&x| x == 0xFF));
+    fn stack_is_last_in_first_out() {
+        let mut stack = FixedStack::<_, 3>::new();
+        assert_eq!(stack.push('a'), Ok(()));
+        assert_eq!(stack.push('b'), Ok(()));
+        assert_eq!(stack.len(), 2);
+        assert_eq!(stack.pop(), Some('b'));
+        assert_eq!(stack.pop(), Some('a'));
+        assert_eq!(stack.pop(), None);
+        assert!(stack.is_empty());
     }
 
     #[test]
-    fn copy_bytes_safe() {
-        let src = [1u8, 2, 3, 4];
-        let mut dst = [0u8; 4];
-        // SAFETY: dst tiene 4 bytes, src tiene 4 bytes, no se solapan.
-        unsafe { copy_bytes(src.as_ptr(), dst.as_mut_ptr(), 4) };
-        assert_eq!(dst, src);
+    fn full_stack_gives_the_item_back() {
+        // Un tipo sin Copy ni Clone: hay que moverlo
+        #[derive(Debug, PartialEq)]
+        struct Packet(u8);
+
+        let mut stack = FixedStack::<_, 1>::new();
+        stack.push(Packet(1)).unwrap();
+        assert_eq!(stack.push(Packet(2)), Err(Packet(2)));
+        assert_eq!(stack.pop(), Some(Packet(1)));
     }
 }

@@ -1,118 +1,91 @@
-//! Uso de `heapless` para estructuras de datos sin allocación dinámica.
+//! Práctica 03: Colecciones de capacidad fija con `heapless`
 #![no_std]
 
 use heapless::{String, Vec};
 
-/// Buffer de temperatura con capacidad máxima de 16 lecturas.
-pub struct BufferTemperatura {
-    readings: Vec<f32, 16>,
+/// Lecturas que caben en el buffer.
+pub const CAPACITY: usize = 16;
+
+/// Buffer de temperaturas en grados Celsius.
+#[derive(Debug, Default)]
+pub struct TemperatureBuffer {
+    readings: Vec<f32, CAPACITY>,
 }
 
-impl BufferTemperatura {
+impl TemperatureBuffer {
     /// Crea un buffer vacío.
-    pub fn new() -> Self {
-        BufferTemperatura {
+    pub const fn new() -> Self {
+        TemperatureBuffer {
             readings: Vec::new(),
         }
     }
 
-    /// Agrega una lectura. Retorna `Err(())` si el buffer está lleno.
-    pub fn add(&mut self, temp: f32) -> Result<(), ()> {
-        self.readings.push(temp).map_err(|_| ())
+    /// Añade una lectura. Si no cabe, la devuelve en el error.
+    pub fn add(&mut self, celsius: f32) -> Result<(), f32> {
+        todo!("push ya devuelve el valor que no cabe")
     }
 
-    /// Calcula el promedio de las lecturas.
+    /// Media de las lecturas, o `None` si no hay ninguna.
     pub fn average(&self) -> Option<f32> {
-        if self.readings.is_empty() {
-            return None;
-        }
-        let sum: f32 = self.readings.iter().sum();
-        Some(sum / self.readings.len() as f32)
+        todo!("Trata aparte el buffer vacío")
     }
 
-    /// Retorna la temperatura mínima.
-    pub fn minimum(&self) -> Option<f32> {
-        self.readings
-            .iter()
-            .copied()
-            .reduce(f32::min)
+    /// Lectura mínima y máxima, o `None` si no hay ninguna.
+    pub fn range(&self) -> Option<(f32, f32)> {
+        todo!("f32 no implementa Ord: usa f32::min y f32::max")
     }
 
-    /// Retorna la temperatura máxima.
-    pub fn maximum(&self) -> Option<f32> {
-        self.readings
-            .iter()
-            .copied()
-            .reduce(f32::max)
+    /// Resumen para una pantalla de 20 caracteres, como `18.5C (17.0..20.0)`.
+    ///
+    /// Sin lecturas, devuelve `sin datos`. Si el texto no cabe, devuelve error.
+    pub fn summary(&self) -> Result<String<20>, core::fmt::Error> {
+        todo!("Usa write! sobre un String<20> y propaga su error")
     }
-
-    /// Retorna el número de lecturas almacenadas.
-    pub fn len(&self) -> usize {
-        self.readings.len()
-    }
-
-    /// Retorna `true` si el buffer está vacío.
-    pub fn is_empty(&self) -> bool {
-        self.readings.is_empty()
-    }
-
-    /// Retorna `true` si el buffer está lleno.
-    pub fn is_full(&self) -> bool {
-        self.readings.is_full()
-    }
-}
-
-impl Default for BufferTemperatura {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-/// Formatea un número en una cadena `heapless::String<32>`.
-pub fn format_temp(temp: f32) -> String<32> {
-    let mut s: String<32> = String::new();
-    // Usamos formato manual simple ya que write! requiere std en algunos contextos.
-    // En un sistema real se usaría `ufmt` o `defmt`.
-    let integer = temp as i32;
-    let decimal = ((temp - integer as f32) * 10.0).abs() as u32;
-    let _ = core::fmt::write(
-        &mut s,
-        format_args!("{integer}.{decimal}C"),
-    );
-    s
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn buffer_average() {
-        let mut buf = BufferTemperatura::new();
-        buf.add(20.0).unwrap();
-        buf.add(22.0).unwrap();
-        buf.add(24.0).unwrap();
-        let avg = buf.average().unwrap();
-        assert!((avg - 22.0).abs() < 0.001);
+    fn buffer(readings: &[f32]) -> TemperatureBuffer {
+        let mut buffer = TemperatureBuffer::new();
+        for &reading in readings {
+            buffer.add(reading).unwrap();
+        }
+        buffer
     }
 
     #[test]
-    fn full_buffer_returns_err() {
-        let mut buf = BufferTemperatura::new();
-        for i in 0..16 {
-            buf.add(i as f32).unwrap();
-        }
-        assert!(buf.is_full());
-        assert!(buf.add(99.0).is_err());
+    fn full_buffer_returns_the_reading() {
+        let mut buffer = buffer(&[20.0; CAPACITY]);
+        assert_eq!(buffer.add(99.0), Err(99.0));
     }
 
     #[test]
-    fn min_max_correct() {
-        let mut buf = BufferTemperatura::new();
-        for t in [15.0f32, 22.0, 30.0, 10.0, 25.0] {
-            buf.add(t).unwrap();
-        }
-        assert_eq!(buf.minimum(), Some(10.0));
-        assert_eq!(buf.maximum(), Some(30.0));
+    fn average_and_range() {
+        let buffer = buffer(&[20.0, -4.0, 26.0]);
+        assert_eq!(buffer.average(), Some(14.0));
+        assert_eq!(buffer.range(), Some((-4.0, 26.0)));
+    }
+
+    #[test]
+    fn empty_buffer_has_no_statistics() {
+        let buffer = TemperatureBuffer::new();
+        assert_eq!(buffer.average(), None);
+        assert_eq!(buffer.range(), None);
+        assert_eq!(buffer.summary().unwrap(), "sin datos");
+    }
+
+    #[test]
+    fn summary_has_one_decimal() {
+        assert_eq!(
+            buffer(&[17.0, 20.0]).summary().unwrap(),
+            "18.5C (17.0..20.0)"
+        );
+    }
+
+    #[test]
+    fn long_summary_is_an_error() {
+        assert!(buffer(&[-1000.0, 5000.0]).summary().is_err());
     }
 }

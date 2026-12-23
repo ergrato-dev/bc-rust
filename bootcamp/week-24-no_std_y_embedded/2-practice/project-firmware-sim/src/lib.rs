@@ -1,142 +1,184 @@
-//! Simulación de firmware embebido con cola de eventos y buffer de sensores.
+//! Proyecto: Núcleo de un firmware, sin heap y probado sin hardware
 //!
-//! Usa solo `core::` y `heapless` — sin allocación dinámica.
+//! Una interrupción deja eventos en una cola. El bucle principal los procesa y
+//! enciende una alarma si la media de las últimas muestras supera un umbral.
 #![no_std]
 
+use heapless::Deque;
 use heapless::spsc::Queue;
-use heapless::Vec;
 
-/// Tipos de evento del sistema.
+/// Eventos que producen las interrupciones.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Event {
+    /// Una muestra del conversor analógico, de 12 bits.
+    Sample(u16),
+    /// Se pulsó el botón de silenciar.
     ButtonPressed,
-    SensorReady(u16),
-    Timeout,
-    ErrorHardware,
-    Reset,
 }
 
-/// Cola de eventos — capacidad máxima 16, comunicación entre "ISR" y main loop.
-pub struct EventQueue {
-    // `Queue<T, N>` guarda N - 1 elementos: 17 da capacidad para 16
-    queue: Queue<Event, 17>,
+/// Salida digital. Es una versión mínima de `OutputPin`, de `embedded-hal`.
+///
+/// En el equipo real la implementa el HAL; en los tests, una imitación.
+pub trait OutputPin {
+    /// Pone la salida a nivel alto.
+    fn set_high(&mut self);
+    /// Pone la salida a nivel bajo.
+    fn set_low(&mut self);
 }
 
-impl EventQueue {
-    /// Crea una cola de eventos vacía.
-    pub fn new() -> Self {
-        EventQueue {
+/// Muestras que se promedian.
+pub const WINDOW: usize = 4;
+
+/// Las últimas [`WINDOW`] muestras.
+#[derive(Debug, Default)]
+pub struct SampleWindow {
+    samples: Deque<u16, WINDOW>,
+}
+
+impl SampleWindow {
+    /// Añade una muestra. Si no cabe, descarta la más antigua.
+    ///
+    /// Solo cuentan los 12 bits bajos: el conversor no usa los demás.
+    pub fn add(&mut self, sample: u16) {
+        todo!("Aplica la máscara y haz sitio si hace falta")
+    }
+
+    /// Media con dos decimales en punto fijo: 12,34 es `1234`.
+    ///
+    /// Muchos microcontroladores no tienen unidad de coma flotante.
+    pub fn average_x100(&self) -> Option<u32> {
+        todo!("Calcula en u32: la suma de varias muestras no cabe en u16")
+    }
+
+    /// Olvida todas las muestras.
+    pub fn clear(&mut self) {
+        self.samples.clear();
+    }
+}
+
+/// Estado del firmware. Funciona con cualquier salida digital.
+pub struct Firmware<P> {
+    // Queue<T, N> guarda N - 1 elementos: aquí, 8
+    queue: Queue<Event, 9>,
+    window: SampleWindow,
+    alarm: P,
+    threshold: u16,
+}
+
+impl<P: OutputPin> Firmware<P> {
+    /// La alarma suena si la media es **mayor** que `threshold`.
+    pub fn new(alarm: P, threshold: u16) -> Self {
+        Firmware {
             queue: Queue::new(),
+            window: SampleWindow::default(),
+            alarm,
+            threshold,
         }
     }
 
-    /// Encola un evento (llamado desde "ISR"). Retorna `Err` si la cola está llena.
-    pub fn send(&mut self, event: Event) -> Result<(), Event> {
-        self.queue.enqueue(event)
+    /// Lo que haría la interrupción: encolar y salir cuanto antes.
+    ///
+    /// Si la cola está llena, devuelve el evento.
+    pub fn on_interrupt(&mut self, event: Event) -> Result<(), Event> {
+        todo!("Encola el evento")
     }
 
-    /// Desencola el próximo evento (llamado desde el main loop).
-    pub fn receive(&mut self) -> Option<Event> {
-        self.queue.dequeue()
+    /// Una vuelta del bucle principal: procesa todos los eventos pendientes.
+    ///
+    /// Devuelve cuántos procesó.
+    pub fn run_pending(&mut self) -> usize {
+        todo!("Saca eventos hasta vaciar la cola y pasa cada uno a handle")
     }
 
-    /// Retorna el número de eventos pendientes.
-    pub fn pending(&self) -> usize {
-        self.queue.len()
-    }
-}
-
-impl Default for EventQueue {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-/// Buffer circular de lecturas de un sensor ADC (12 bits, max 32 muestras).
-pub struct BufferAdc {
-    samples: Vec<u16, 32>,
-}
-
-impl BufferAdc {
-    /// Crea un buffer vacío.
-    pub fn new() -> Self {
-        BufferAdc {
-            samples: Vec::new(),
+    /// Procesa un evento.
+    fn handle(&mut self, event: Event) {
+        match event {
+            Event::Sample(_) => todo!("Añade la muestra y actualiza la alarma"),
+            Event::ButtonPressed => todo!("Apaga la alarma y olvida las muestras"),
         }
     }
-
-    /// Agrega una muestra (valor 0–4095). Retorna `Err` si el buffer está lleno.
-    pub fn add(&mut self, sample: u16) -> Result<(), ()> {
-        self.samples.push(sample & 0x0FFF).map_err(|_| ())
-    }
-
-    /// Calcula el promedio de las muestras en punto fijo (×100 para 2 decimales).
-    pub fn average_fp(&self) -> Option<u32> {
-        if self.samples.is_empty() {
-            return None;
-        }
-        let sum: u32 = self.samples.iter().map(|&x| x as u32).sum();
-        Some(sum * 100 / self.samples.len() as u32)
-    }
-
-    /// Retorna el número de muestras almacenadas.
-    pub fn len(&self) -> usize {
-        self.samples.len()
-    }
-
-    /// Retorna `true` si no hay muestras.
-    pub fn is_empty(&self) -> bool {
-        self.samples.is_empty()
-    }
 }
 
-impl Default for BufferAdc {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-// Una librería `no_std` no define `#[panic_handler]`: lo hace una sola vez el
-// binario final (ver practice-04-panic-handler).
+// Una librería no define `#[panic_handler]`: lo hace una sola vez el binario.
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::cell::Cell;
 
-    #[test]
-    fn queue_send_receive() {
-        let mut queue = EventQueue::new();
-        queue.send(Event::ButtonPressed).unwrap();
-        queue.send(Event::SensorReady(1234)).unwrap();
-        assert_eq!(queue.pending(), 2);
-        assert_eq!(queue.receive(), Some(Event::ButtonPressed));
-        assert_eq!(queue.receive(), Some(Event::SensorReady(1234)));
-        assert_eq!(queue.receive(), None);
-    }
+    /// Imitación de un pin: anota su nivel donde el test puede verlo.
+    struct FakePin<'a>(&'a Cell<bool>);
 
-    #[test]
-    fn full_queue_returns_err() {
-        let mut queue = EventQueue::new();
-        for _ in 0..16 {
-            queue.send(Event::Timeout).unwrap();
+    impl OutputPin for FakePin<'_> {
+        fn set_high(&mut self) {
+            self.0.set(true);
         }
-        assert!(queue.send(Event::Reset).is_err());
+        fn set_low(&mut self) {
+            self.0.set(false);
+        }
     }
 
     #[test]
-    fn adc_average() {
-        let mut buf = BufferAdc::new();
-        buf.add(100).unwrap();
-        buf.add(200).unwrap();
-        buf.add(300).unwrap();
-        // promedio = 200, × 100 = 20000
-        assert_eq!(buf.average_fp(), Some(20000));
+    fn window_keeps_the_newest() {
+        let mut window = SampleWindow::default();
+        assert_eq!(window.average_x100(), None);
+        for sample in [1000, 1, 2, 3, 5] {
+            window.add(sample);
+        }
+        // El 1000 ya no cuenta: (1 + 2 + 3 + 5) / 4 = 2,75
+        assert_eq!(window.average_x100(), Some(275));
     }
 
     #[test]
-    fn adc_mask_12bits() {
-        let mut buf = BufferAdc::new();
-        buf.add(0xFFFF).unwrap(); // se enmasca a 0x0FFF = 4095
-        assert_eq!(buf.samples[0], 4095);
+    fn window_uses_12_bits() {
+        let mut window = SampleWindow::default();
+        window.add(0xF00A);
+        assert_eq!(window.average_x100(), Some(1000));
+    }
+
+    #[test]
+    fn full_queue_returns_the_event() {
+        let level = Cell::new(false);
+        let mut firmware = Firmware::new(FakePin(&level), 100);
+        for _ in 0..8 {
+            assert_eq!(firmware.on_interrupt(Event::Sample(1)), Ok(()));
+        }
+        let extra = Event::ButtonPressed;
+        assert_eq!(firmware.on_interrupt(extra), Err(extra));
+        assert_eq!(firmware.run_pending(), 8);
+        assert_eq!(firmware.on_interrupt(extra), Ok(()));
+    }
+
+    #[test]
+    fn alarm_follows_the_average() {
+        let level = Cell::new(false);
+        let mut firmware = Firmware::new(FakePin(&level), 100);
+
+        firmware.on_interrupt(Event::Sample(100)).unwrap();
+        assert!(!level.get(), "la interrupción no debe procesar nada");
+        firmware.run_pending();
+        assert!(!level.get(), "100 no es mayor que 100");
+
+        firmware.on_interrupt(Event::Sample(101)).unwrap();
+        firmware.run_pending();
+        assert!(level.get(), "la media es 100,5");
+
+        firmware.on_interrupt(Event::Sample(0)).unwrap();
+        firmware.run_pending();
+        assert!(!level.get());
+    }
+
+    #[test]
+    fn button_silences_and_starts_over() {
+        let level = Cell::new(false);
+        let mut firmware = Firmware::new(FakePin(&level), 100);
+        firmware.on_interrupt(Event::Sample(4000)).unwrap();
+        firmware.run_pending();
+        assert!(level.get());
+
+        firmware.on_interrupt(Event::ButtonPressed).unwrap();
+        firmware.on_interrupt(Event::Sample(50)).unwrap();
+        assert_eq!(firmware.run_pending(), 2);
+        assert!(!level.get(), "la muestra de 4000 ya no debe contar");
     }
 }

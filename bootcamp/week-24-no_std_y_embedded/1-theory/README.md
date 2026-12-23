@@ -1,284 +1,386 @@
-# Semana 24 — Teoría: `no_std` e Embedded
+# Semana 24 — Teoría: `no_std` y Embedded
 
-## 1. El ecosistema: `core`, `alloc`, `std`
+## 1. Tres capas: `core`, `alloc` y `std`
 
-La librería de Rust se divide en tres capas que se apilan una sobre la otra:
+![Jerarquía de core, alloc y std](../0-assets/01-no-std-jerarquia.svg)
 
-```
-┌─────────────────────────────────────────┐
-│   std  (sistema operativo requerido)    │
-│   Vec, String, File, Thread, Mutex…     │
-├─────────────────────────────────────────┤
-│   alloc  (allocator requerido)          │
-│   Box, Rc, Arc, Vec, String…            │
-├─────────────────────────────────────────┤
-│   core   (siempre disponible)           │
-│   Option, Result, Iterator, fmt, mem…   │
-└─────────────────────────────────────────┘
-```
+| Capa | Necesita | Contiene |
+|------|----------|----------|
+| `core` | Nada | `Option`, `Result`, iteradores, `fmt`, `mem`, atómicos |
+| `alloc` | Un allocator | `Box`, `Rc`, `Arc`, `Vec`, `String`, `BTreeMap` |
+| `std` | Un sistema operativo | Archivos, red, hilos, `println!`, `HashMap` |
 
-| Capa | Requiere | Disponible en |
-|------|----------|---------------|
-| `core` | Nada | Todo entorno |
-| `alloc` | Allocator global | Embedded con heap |
-| `std` | OS + allocator | Entornos con OS |
+`std` incluye las otras dos y las reexporta: `std::mem::swap` y `core::mem::swap` son la misma función.
 
-`#![no_std]` desactiva `std` automáticamente. La capa `core` siempre
-está disponible. Si el hardware tiene heap y registras un allocator, puedes
-añadir `alloc` con `extern crate alloc;`.
+Un microcontrolador ejecuta tu programa sin sistema operativo. No hay archivos ni hilos, y la memoria se mide en kilobytes. Ahí solo está garantizado `core`.
+
+También se usa `no_std` en librerías normales: si no necesitan `std`, sirven en más sitios.
 
 ---
 
-## 2. `#![no_std]` — qué se pierde y qué queda
+## 2. `#![no_std]`
 
-El atributo `#![no_std]` va al inicio del crate raíz (`lib.rs` o `main.rs`):
+El atributo va al principio de `lib.rs` o `main.rs`, y hace que el crate no use `std` por defecto:
 
-```rust
+```rust,ignore
 #![no_std]
 
-// core:: sigue disponible sin ningún import adicional
-use core::fmt::Write;
-use core::mem;
+use core::time::Duration;
+
+/// Tiempo de espera del intento `n`: 100 ms, 200 ms, 400 ms… hasta 5 s.
+pub fn espera(n: u32) -> Duration {
+    let ms = 100_u64.saturating_mul(2_u64.saturating_pow(n));
+    Duration::from_millis(ms.min(5000))
+}
 ```
 
-**Qué se pierde con `#![no_std]`:**
+| No está | En su lugar |
+|---------|-------------|
+| `println!` | `write!` sobre un puerto serie, `defmt` |
+| `Vec`, `String` | `heapless`, o `alloc` con un allocator |
+| `HashMap` | `heapless::index_map::FnvIndexMap` |
+| `std::sync::Mutex` | Atómicos, `critical-section`, RTIC |
+| `std::thread` | Interrupciones, RTIC, Embassy |
+| `std::time::Instant` | Los temporizadores del HAL |
+| `std::error::Error` | `core::error::Error`, desde Rust 1.81 |
 
-| Eliminado | Alternativa `no_std` |
-|-----------|----------------------|
-| `println!` / `print!` | `core::fmt::Write` + UART |
-| `Vec<T>`, `String` | `heapless::Vec`, `heapless::String` |
-| `HashMap`, `BTreeMap` | `heapless::FnvIndexMap` |
-| `std::sync::Mutex` | `core::sync::atomic`, RTIC |
-| `std::thread` | Interrupciones + RTIC |
-| `Box<T>`, `Rc<T>` | Solo si hay `alloc` |
-| `std::error::Error` | Trait custom o tipos concretos |
-| `std::time` | HAL timers / `core::time::Duration` |
+### Comprobar que funciona
 
-**Qué queda disponible:**
+Tu máquina siempre tiene `std`. Para asegurarte de que una librería no lo usa, ni ella ni sus dependencias, compílala para un target que no lo tiene:
 
-- `core::option::Option`, `core::result::Result`
-- `core::iter` — iteradores completos
-- `core::cmp`, `core::ops`, `core::convert`
-- `core::fmt` — `Display`, `Debug`, `Write`
-- `core::mem` — `size_of`, `align_of`, `swap`, `replace`
-- `core::ptr` — `copy_nonoverlapping`, `write`, `read`
-- `core::sync::atomic` — `AtomicBool`, `AtomicU32`, etc.
+```bash
+rustup target add thumbv7em-none-eabihf
+cargo build --target thumbv7em-none-eabihf
+```
+
+El nombre describe el equipo: `thumbv7em` es la arquitectura de los Cortex-M4F y M7F, `none` indica que no hay sistema operativo y `hf`, que hay unidad de coma flotante.
+
+Los tests sí se ejecutan en tu máquina. `cargo test` enlaza `std` para el programa de pruebas, aunque la librería sea `no_std`.
 
 ---
 
-## 3. `core::fmt`, `core::mem`, `core::ptr`
+## 3. Trabajar solo con `core`
 
-### `core::fmt` — formateo sin heap
+### Texto sin `String`
+
+`write!` funciona con cualquier tipo que implemente `core::fmt::Write`. Solo hay que decir qué hacer con cada trozo de texto. Nada se guarda en memoria:
 
 ```rust
-use core::fmt::Write;
+use core::fmt::{self, Write};
 
-// Implementar Write sobre un buffer fijo para simular println!
-struct UartWriter;
+/// Puerto serie simulado: cuenta los bytes en lugar de enviarlos.
+struct Uart {
+    enviados: usize,
+}
 
-impl Write for UartWriter {
-    fn write_str(&mut self, s: &str) -> core::fmt::Result {
-        // Enviar s byte a byte por UART hardware
+impl Write for Uart {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        for _byte in s.bytes() {
+            // En el equipo real: esperar al registro y escribir _byte
+            self.enviados += 1;
+        }
         Ok(())
     }
 }
 
-let mut uart = UartWriter;
-core::write!(uart, "temp={:.2}", 36.6_f32).ok();
+let mut uart = Uart { enviados: 0 };
+write!(uart, "temp={:.1}", 36.64).unwrap();
+assert_eq!(uart.enviados, "temp=36.6".len());
 ```
 
-### `core::mem` — tamaños y alineación en compile-time
+### Compartir datos con una interrupción
+
+Una interrupción puede cortar el programa principal en cualquier punto. Es el mismo problema que con los hilos, y `static mut` no lo resuelve: es una carrera de datos. Los atómicos sí:
 
 ```rust
-const U32_SIZE: usize = core::mem::size_of::<u32>();   // 4
-const F64_ALIGN: usize = core::mem::align_of::<f64>(); // 8
+use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
-// Intercambiar sin heap
-let (mut a, mut b) = (10_i32, 20_i32);
-core::mem::swap(&mut a, &mut b); // a=20, b=10
-```
+static DATO: AtomicU32 = AtomicU32::new(0);
+static LISTO: AtomicBool = AtomicBool::new(false);
 
-### `core::ptr` — raw pointers seguros
-
-```rust
-// SAFETY: src y dst son válidos, n bytes disponibles, sin solapamiento.
-unsafe {
-    core::ptr::copy_nonoverlapping(src, dst, n);
+/// La llama el hardware.
+fn interrupcion(valor: u32) {
+    DATO.store(valor, Ordering::Relaxed);
+    LISTO.store(true, Ordering::Release); // publica DATO
 }
+
+interrupcion(42);
+if LISTO.load(Ordering::Acquire) {
+    assert_eq!(DATO.load(Ordering::Relaxed), 42);
+}
+```
+
+Los Cortex-M0 solo pueden leer y escribir atómicamente; no tienen `fetch_add` ni `swap`. El crate `portable-atomic` lo resuelve.
+
+### Capacidad fija con `const N`
+
+Sin heap, el tamaño de cada tipo se conoce al compilar. Un parámetro `const` deja que lo elija quien usa el tipo:
+
+```rust
+/// Marca qué canales están activos.
+struct Canales<const N: usize>([bool; N]);
+
+impl<const N: usize> Canales<N> {
+    fn activar(&mut self, canal: usize) -> Result<(), usize> {
+        // get_mut devuelve None si el canal no existe: no hay panic
+        *self.0.get_mut(canal).ok_or(canal)? = true;
+        Ok(())
+    }
+}
+
+let mut canales = Canales([false; 4]);
+assert_eq!(canales.activar(2), Ok(()));
+assert_eq!(canales.activar(9), Err(9));
+assert_eq!(size_of_val(&canales), 4);
 ```
 
 ---
 
-## 4. Panic handlers: `#[panic_handler]` y `panic = "abort"`
+## 4. Panics sin sistema operativo
 
-En `no_std`, Rust no sabe qué hacer al hacer `panic!`. Debes proveer
-un handler manualmente:
+![Flujo de un panic en no_std](../0-assets/03-panic-handler.svg)
 
-```rust
+Con `std`, un `panic!` muestra un mensaje y termina el hilo. Sin `std` nadie sabe qué hacer, así que el programa debe definirlo:
+
+```rust,ignore
+#![no_std]
+#![no_main]
+
 use core::panic::PanicInfo;
 
 #[panic_handler]
-fn mi_panic(_info: &PanicInfo) -> ! {
-    // En hardware real: resetear, encender LED de error, etc.
-    loop {}  // Bucle infinito — detiene la ejecución
+fn panic(_info: &PanicInfo) -> ! {
+    // Reinicia el equipo
+    cortex_m::peripheral::SCB::sys_reset()
 }
 ```
 
-El tipo de retorno `!` indica que la función nunca retorna.
+El tipo `!` indica que la función nunca termina: después de un `panic!` no hay adónde volver.
 
-**Estrategias de panic para embedded:**
+- **Solo puede haber uno** en todo el programa. Lo define el binario, no las librerías.
+- Hay crates que lo traen hecho: `panic-halt` se queda parado; `panic-probe` envía el mensaje al depurador.
+- Quedarse parado en un bucle facilita depurar. En un equipo instalado suele ser mejor reiniciar.
 
-| Estrategia | `Cargo.toml` | Comportamiento |
-|------------|-------------|----------------|
-| `unwind` (defecto) | `panic = "unwind"` | Limpia el stack — requiere unwinding runtime |
-| `abort` | `panic = "abort"` | Llama a `abort()` del OS — más pequeño |
-| Custom handler | `#[panic_handler]` | Control total (loop, reset, LED…) |
+### ¿Y `panic = "abort"`?
 
-En `no_std`, siempre se requiere `panic = "abort"` en `Cargo.toml` o
-un `#[panic_handler]` propio:
+Son dos cosas distintas, y una no sustituye a la otra:
 
-```toml
-[profile.dev]
-panic = "abort"
+| | Qué decide |
+|---|---|
+| `#[panic_handler]` | Qué código se ejecuta. En `no_std` siempre hace falta |
+| `panic = "abort"` | Que no se recorra la pila para liberar los valores |
 
-[profile.release]
-panic = "abort"
+Recorrer la pila (`unwind`) necesita ayuda de `std`. Los targets sin sistema operativo, como `thumbv7em-none-eabihf`, ya usan `abort` sin configurarlo.
+
+### Errores en lugar de panics
+
+En un equipo sin pantalla ni consola, un `panic!` es difícil de investigar. Devuelve `Result` y evita lo que puede entrar en `panic!`: `unwrap`, indexar con `[]` y dividir entre un valor que puede ser 0.
+
+Un `enum` sirve como error y no necesita heap, al contrario que `Box<dyn Error>`:
+
+```rust
+use core::fmt;
+
+#[derive(Debug, PartialEq)]
+enum ErrorBus {
+    SinRespuesta { direccion: u8 },
+}
+
+impl fmt::Display for ErrorBus {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let ErrorBus::SinRespuesta { direccion } = self;
+        write!(f, "nadie responde en {direccion:#04x}")
+    }
+}
+
+impl core::error::Error for ErrorBus {}
+
+assert_eq!(
+    ErrorBus::SinRespuesta { direccion: 8 }.to_string(),
+    "nadie responde en 0x08"
+);
 ```
 
 ---
 
-## 5. `heapless` — colecciones sin allocación
+## 5. `heapless`: colecciones de capacidad fija
 
-`heapless` provee estructuras de datos donde la capacidad máxima es un
-parámetro genérico de tipo `const` resuelto en **tiempo de compilación**:
+![Tipos de heapless](../0-assets/02-heapless-tipos.svg)
+
+La capacidad forma parte del tipo y los elementos se guardan dentro del propio valor. Si no caben más, el método devuelve un error; nunca pide memoria.
 
 ```rust
-use heapless::{Vec, String};
+use heapless::{String, Vec};
+
+let mut pines: Vec<u8, 2> = Vec::new();
+assert_eq!(pines.push(13), Ok(()));
+assert_eq!(pines.push(14), Ok(()));
+assert_eq!(pines.push(15), Err(15)); // devuelve lo que no cabe
+
+let mut nombre: String<8> = String::new();
+assert!(nombre.push_str("sensor").is_ok());
+assert!(nombre.push_str("-norte").is_err());
+assert_eq!(nombre, "sensor"); // o cabe entero, o no se añade nada
+```
+
+Ignorar ese error con `.ok()` equivale a perder datos en silencio. Decide qué hacer: descartar lo más antiguo, contar las pérdidas o avisar.
+
+| Tipo | Parecido a | `N` |
+|------|-----------|-----|
+| `Vec<T, N>` | `Vec<T>` | Elementos |
+| `String<N>` | `String` | Bytes, no caracteres |
+| `Deque<T, N>` | `VecDeque<T>` | Elementos |
+| `index_map::FnvIndexMap<K, V, N>` | `HashMap<K, V>` | Pares; debe ser potencia de 2 |
+| `spsc::Queue<T, N>` | `mpsc::channel` | Caben `N - 1` |
+
+### Una cola entre la interrupción y el programa
+
+`spsc` significa un solo productor y un solo consumidor. `split` separa la cola en dos mitades que se pueden usar a la vez, sin bloqueos:
+
+```rust
 use heapless::spsc::Queue;
 
-// Vec con capacidad máxima 8 — vive en stack
-let mut v: Vec<u8, 8> = Vec::new();
-v.push(1).ok();  // Retorna Err si está lleno
+let mut cola: Queue<char, 4> = Queue::new(); // caben 3
+let (mut productor, mut consumidor) = cola.split();
 
-// String con máximo 32 bytes
-let mut s: String<32> = String::new();
-s.push_str("hola").ok();
+// En la interrupción
+productor.enqueue('a').unwrap();
+productor.enqueue('b').unwrap();
 
-// Cola SPSC (Single-Producer Single-Consumer) — safe entre ISR y main
-static mut COLA: Queue<u32, 16> = Queue::new();
+// En el bucle principal
+assert_eq!(consumidor.dequeue(), Some('a'));
+assert_eq!(consumidor.dequeue(), Some('b'));
+assert_eq!(consumidor.dequeue(), None);
 ```
 
-**Estructuras disponibles en `heapless`:**
-
-| Tipo | Análogo `std` | Parámetro |
-|------|--------------|-----------|
-| `Vec<T, N>` | `Vec<T>` | capacidad máxima |
-| `String<N>` | `String` | bytes máximos |
-| `FnvIndexMap<K,V,N>` | `HashMap<K,V>` | pares máximos |
-| `spsc::Queue<T, N>` | `mpsc::channel` | slots |
-| `Deque<T, N>` | `VecDeque<T>` | elementos máximos |
+Cuidado con la pila: un `heapless::Vec<u8, 10_000>` en una variable local ocupa 10 kB de pila aunque esté vacío. Los buffers grandes van en un `static`.
 
 ---
 
-## 6. `#[global_allocator]` — usar `alloc` sin `std`
+## 6. `alloc`: heap sin sistema operativo
 
-Si el hardware tiene SRAM suficiente, puedes registrar un allocator global
-para tener `Box`, `Vec` y `String` sin OS:
+Si el equipo tiene memoria suficiente, puedes registrar un allocator y usar `Box`, `Vec` y `String`:
 
-```rust
+```rust,ignore
 #![no_std]
 extern crate alloc;
 
 use alloc::vec::Vec;
-use alloc::boxed::Box;
-
-// Registrar un allocator (ej. buddy_system_allocator)
-use buddy_system_allocator::LockedHeap;
+use embedded_alloc::LlffHeap as Heap;
 
 #[global_allocator]
-static HEAP: LockedHeap<32> = LockedHeap::empty();
+static HEAP: Heap = Heap::empty();
 
-// Inicializar en el arranque del firmware
-unsafe {
-    let heap_start = 0x2000_0000 as *mut u8;
-    let heap_size = 32 * 1024; // 32 KiB
-    // SAFETY: dirección y tamaño son válidos para este MCU.
-    HEAP.lock().init(heap_start, heap_size);
+const HEAP_SIZE: usize = 8 * 1024;
+static mut HEAP_MEM: [u8; HEAP_SIZE] = [0; HEAP_SIZE];
+
+fn arrancar() {
+    // SAFETY: se llama una sola vez, antes de reservar memoria, y nadie más
+    // usa HEAP_MEM.
+    unsafe { HEAP.init(&raw mut HEAP_MEM as usize, HEAP_SIZE) }
+    let datos: Vec<u8> = Vec::with_capacity(64);
 }
 ```
 
-Esto separa la librería estándar (`std`) del allocator (`alloc`), permitiendo
-usar colecciones dinámicas incluso en microcontroladores con RTOS mínimo.
+Tiene un coste. Un programa que funciona durante meses puede **fragmentar** el heap: queda memoria libre, pero en trozos demasiado pequeños. Con capacidades fijas, el uso de los buffers se conoce al compilar.
+
+Una librería puede usar `alloc` sin registrar ningún allocator. Igual que el panic handler, lo elige el binario.
 
 ---
 
-## 7. HAL — Hardware Abstraction Layer
+## 7. Del registro al trait
 
-El ecosistema embedded Rust se organiza en tres capas:
+![Arquitectura HAL](../0-assets/04-hal-arquitectura.svg)
 
-```
-┌──────────────────────────────────┐
-│  Código de aplicación (tu crate) │
-├──────────────────────────────────┤
-│  HAL crate (stm32f4xx-hal, etc.) │
-│  Implementa embedded-hal traits  │
-├──────────────────────────────────┤
-│  PAC — Peripheral Access Crate   │
-│  Wrappers seguros sobre registros│
-├──────────────────────────────────┤
-│  svd2rust — generado desde SVD   │
-├──────────────────────────────────┤
-│  Hardware (registros del MCU)    │
-└──────────────────────────────────┘
-```
+El hardware se controla escribiendo en direcciones de memoria llamadas **registros**. Nadie quiere hacerlo a mano, así que se reparte en capas:
 
-**PAC (Peripheral Access Crate):** generado con `svd2rust` desde el SVD
-(System View Description) del fabricante. Provee acceso tipado a registros.
+| Capa | Qué aporta | Ejemplo |
+|------|------------|---------|
+| Tu aplicación o un driver | La lógica | Leer un sensor de temperatura |
+| `embedded-hal` | Traits comunes a todos los equipos | `OutputPin`, `I2c` |
+| HAL | Implementa esos traits para una familia | `stm32f4xx-hal` |
+| PAC | Acceso con tipos a los registros. Lo genera `svd2rust` | `stm32f4` |
 
-**HAL crate:** implementa los traits de `embedded-hal` sobre el PAC,
-convirtiendo operaciones de bajo nivel en APIs idiomáticas de Rust.
+Las escrituras en registros usan `write_volatile`: sin ella, el compilador podría eliminarlas, porque nadie lee después ese valor.
 
 ---
 
-## 8. `embedded-hal` traits
+## 8. `embedded-hal` y drivers portables
 
-`embedded-hal` define traits estándar para abstraer periféricos, permitiendo
-escribir código portable entre diferentes microcontroladores:
+Un driver escrito contra los traits funciona en cualquier placa cuyo HAL los implemente:
+
+```rust,ignore
+use embedded_hal::{delay::DelayNs, digital::OutputPin};
+
+fn parpadear<P: OutputPin>(
+    led: &mut P,
+    delay: &mut impl DelayNs,
+    veces: u32,
+) -> Result<(), P::Error> {
+    for _ in 0..veces {
+        led.set_high()?;
+        delay.delay_ms(200);
+        led.set_low()?;
+        delay.delay_ms(200);
+    }
+    Ok(())
+}
+```
+
+| Trait (versión 1.0) | Para qué | Métodos |
+|---------------------|----------|---------|
+| `digital::OutputPin` | Salida digital | `set_high`, `set_low` |
+| `digital::InputPin` | Entrada digital | `is_high`, `is_low` |
+| `delay::DelayNs` | Esperas | `delay_ns`, `delay_us`, `delay_ms` |
+| `i2c::I2c` | Bus I2C | `read`, `write`, `write_read` |
+| `spi::SpiDevice` | Un dispositivo en un bus SPI | `transaction`, `transfer` |
+| `pwm::SetDutyCycle` | Salida PWM | `set_duty_cycle` |
+
+El puerto serie no está en `embedded-hal` 1.0: sus traits `Read` y `Write` pasaron al crate `embedded-io`. Muchos tutoriales usan la versión 0.2, con otros nombres.
+
+### Probar sin hardware
+
+La otra ventaja es que un test puede pasar una implementación falsa:
 
 ```rust
-use embedded_hal::digital::OutputPin;
-use embedded_hal::serial::{Read, Write};
+// Versión mínima de un trait de lectura
+trait Termometro {
+    fn leer(&mut self) -> Option<i16>;
+}
 
-// Función genérica — funciona con cualquier HAL
-fn parpadear<P: OutputPin>(pin: &mut P, n: u32) {
-    for _ in 0..n {
-        pin.set_high().ok();
-        // delay...
-        pin.set_low().ok();
+/// Media de tres lecturas. Falla si falla alguna.
+fn media(t: &mut impl Termometro) -> Option<i16> {
+    Some((t.leer()? + t.leer()? + t.leer()?) / 3)
+}
+
+/// Devuelve valores preparados en lugar de leer un sensor.
+struct Falso<'a>(core::slice::Iter<'a, i16>);
+
+impl Termometro for Falso<'_> {
+    fn leer(&mut self) -> Option<i16> {
+        self.0.next().copied()
     }
 }
+
+assert_eq!(media(&mut Falso([20, 22, 24].iter())), Some(22));
+assert_eq!(media(&mut Falso([20].iter())), None); // el sensor deja de responder
 ```
 
-**Traits principales:**
-
-| Trait | Periférico | Métodos clave |
-|-------|-----------|---------------|
-| `OutputPin` | GPIO salida | `set_high()`, `set_low()` |
-| `InputPin` | GPIO entrada | `is_high()`, `is_low()` |
-| `serial::Write` | UART TX | `write()`, `flush()` |
-| `serial::Read` | UART RX | `read()` |
-| `spi::Transfer` | SPI | `transfer()` |
-| `i2c::Write` | I2C | `write()` |
-| `DelayMs` | Timer | `delay_ms()` |
+Con esto, casi toda la lógica se prueba con `cargo test`, incluidos los fallos difíciles de provocar en una placa. El crate `embedded-hal-mock` trae imitaciones ya hechas.
 
 ---
 
-## 9. RTIC — Real-Time Interrupt-driven Concurrency
+## 9. Concurrencia: RTIC y Embassy
 
-RTIC es un framework que gestiona la concurrencia mediante interrupciones,
-sin necesitar un RTOS completo:
+Un programa sencillo es un bucle infinito con algunas interrupciones. Cuando crece, dos frameworks ayudan a organizarlo:
 
-```rust
+| | RTIC | Embassy |
+|---|------|---------|
+| Modelo | Tareas activadas por interrupciones, con prioridades | `async` / `await` |
+| Datos compartidos | `lock`, comprobado al compilar | Canales y mutex asíncronos |
+| Encaja en | Tiempo real, con plazos estrictos | Mucha espera: red, radio, sensores |
+
+```rust,ignore
 #[rtic::app(device = stm32f4xx_hal::pac)]
 mod app {
     #[shared]
@@ -290,74 +392,59 @@ mod app {
     struct Local {}
 
     #[init]
-    fn init(cx: init::Context) -> (Shared, Local, init::Monotonics) {
-        (Shared { contador: 0 }, Local {}, init::Monotonics())
+    fn init(_cx: init::Context) -> (Shared, Local) {
+        (Shared { contador: 0 }, Local {})
     }
 
-    // Tarea activada por interrupción EXTI0 (prioridad 1)
     #[task(binds = EXTI0, shared = [contador], priority = 1)]
-    fn boton_presionado(mut cx: boton_presionado::Context) {
+    fn boton(mut cx: boton::Context) {
         cx.shared.contador.lock(|c| *c += 1);
     }
 }
 ```
 
-RTIC garantiza en tiempo de compilación que no hay data races entre tareas
-de diferente prioridad, usando el modelo Stack Resource Policy.
+`lock` no espera a nadie: sube la prioridad durante un momento para que ninguna otra tarea que use `contador` pueda interrumpir. RTIC calcula al compilar qué prioridad necesita, y así evita carreras de datos y bloqueos mutuos.
 
 ---
 
-## 10. Depuración: probe-rs, defmt, RTT
-
-### `probe-rs` — flashear y depurar
+## 10. Grabar y depurar
 
 ```bash
-# Flashear firmware
-cargo embed --chip STM32F411CEUx
-
-# Con probe-rs CLI
-probe-rs download --chip STM32F411 target/thumbv7em-none-eabihf/release/firmware
+# Graba el programa y muestra sus mensajes
+probe-rs run --chip STM32F411CEUx target/thumbv7em-none-eabihf/release/firmware
 ```
 
-### `defmt` — logging eficiente en embedded
+| Herramienta | Qué hace |
+|-------------|----------|
+| `probe-rs` | Graba y depura a través de una sonda. Incluye `cargo flash` y `cargo embed` |
+| RTT | Pasa los mensajes por la memoria del equipo, que lee la sonda. Mucho más rápido que un puerto serie |
+| `defmt` | Envía un número en lugar del texto; el ordenador reconstruye el mensaje |
+| `flip-link` | Convierte un desbordamiento de pila en un fallo visible |
 
-`defmt` (deferred formatting) formatea los mensajes en el host, no en el MCU,
-reduciendo el overhead a enviar solo IDs numéricos por RTT:
-
-```rust
-use defmt::info;
-
-info!("temperatura={}", 36.6_f32);
-// En el MCU: envía solo el ID del string + el float
-// En el host: reconstruye el mensaje completo
+```rust,ignore
+defmt::info!("temperatura={}", 36.6_f32);
+// Viajan un identificador y 4 bytes, no "temperatura=36.6"
 ```
-
-### RTT — Real-Time Transfer
-
-RTT (Real-Time Transfer) usa la memoria de debug del MCU para enviar logs
-sin interrumpir la ejecución del firmware. Es la alternativa más eficiente
-a UART para depuración.
 
 ---
 
-## 11. Errores comunes en `no_std`
+## 11. Errores comunes
 
-| Error | Causa | Solución |
-|-------|-------|----------|
-| `can't find crate for std` | Falta `#![no_std]` en la raíz | Añadir `#![no_std]` al inicio |
-| `language item required... panic_impl` | Sin `#[panic_handler]` | Añadir handler o `panic-halt` crate |
-| `use of `std::...`` | Importar de `std` en lugar de `core` | Reemplazar `std::` por `core::` |
-| `heapless::Vec push failed` | Buffer lleno en runtime | Verificar `is_full()` o manejar `Err` |
-| `alloc` types unavailable | Sin `extern crate alloc` | Añadir el extern y un `#[global_allocator]` |
+| Mensaje | Causa y solución |
+|---------|------------------|
+| `can't find crate for \`std\`` | Algo usa `std`: tu crate sin `#![no_std]`, o una dependencia. Prueba con `default-features = false` |
+| `\`#[panic_handler]\` function required, but not found` | El binario no define ninguno. Añádelo o usa `panic-halt` |
+| `found duplicate lang item \`panic_impl\`` | Hay dos: suele definirlo también una librería, o `std` |
+| `cannot find type \`Vec\` in this scope` | Falta `use heapless::Vec` o `use alloc::vec::Vec` |
+| `no global memory allocator found` | Usas `alloc` sin `#[global_allocator]` |
 
 ---
 
 ## 12. Comparación con otros lenguajes
 
-| Aspecto | Rust `no_std` | C embedded | MicroPython |
-|---------|---------------|-----------|-------------|
-| Seguridad de memoria | ✅ Garantizada | ❌ Manual | ✅ GC |
-| Tamaño binario | ✅ ~2-10 KB | ✅ ~1-5 KB | ❌ ~200 KB |
-| Abstracciones | ✅ Cero costo | ⚠️ Macros C | ❌ Overhead Python |
-| Tipos en compile-time | ✅ Capacidades fijas | ❌ No | ❌ No |
-| Concurrencia segura | ✅ RTIC | ❌ Manual | ❌ GIL |
+| Aspecto | Rust `no_std` | C | MicroPython |
+|---------|---------------|---|-------------|
+| Errores de memoria | Los impide el compilador, salvo en `unsafe` | A cargo de quien programa | Los evita el intérprete |
+| Tamaño y velocidad | Similares a C | La referencia | Necesita un intérprete, de cientos de kB |
+| Datos compartidos con interrupciones | Los comprueba el compilador | A cargo de quien programa | Con restricciones del intérprete |
+| Equipos compatibles | Los principales, y creciendo | Casi todos | Los de más memoria |

@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 500">
+<svg font-family="Arial, sans-serif" font-size="11" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 500">
   <style>
     .title    { font-family: 'Segoe UI', sans-serif; font-size: 22px; font-weight: bold; fill: #d4d4d4; }
     .subtitle { font-family: 'Segoe UI', sans-serif; font-size: 13px; fill: #808080; }
     .label    { font-family: 'Segoe UI', sans-serif; font-size: 13px; fill: #d4d4d4; }
     .small    { font-family: 'Segoe UI', sans-serif; font-size: 11px; fill: #808080; }
     .code     { font-family: 'Fira Code', 'Consolas', monospace; font-size: 11px; fill: #d4d4d4; }
+    .num       { font-family: 'Fira Code', 'Consolas', monospace; font-size: 11px; fill: #b5cea8; }
     .kw       { font-family: 'Fira Code', 'Consolas', monospace; font-size: 11px; fill: #569cd6; }
     .fn       { font-family: 'Fira Code', 'Consolas', monospace; font-size: 11px; fill: #dcdcaa; }
     .ty       { font-family: 'Fira Code', 'Consolas', monospace; font-size: 11px; fill: #4ec9b0; }
@@ -33,7 +34,7 @@
   <line x1="130" y1="93" x2="150" y2="93" stroke="#CE422B" stroke-width="1" marker-end="url(#ar)"/>
 
   <rect x="150" y="84" width="110" height="18" rx="3" fill="#2d2d2d" stroke="#CE422B" stroke-width="1"/>
-  <text x="205" y="96" class="small" text-anchor="middle">runtime llama</text>
+  <text x="205" y="96" class="small" text-anchor="middle">core llama a</text>
   <line x1="260" y1="93" x2="280" y2="93" stroke="#CE422B" stroke-width="1" marker-end="url(#ar)"/>
 
   <rect x="280" y="84" width="140" height="18" rx="3" fill="#2d2d2d" stroke="#CE422B" stroke-width="1"/>
@@ -53,14 +54,13 @@
   <rect x="20" y="130" width="420" height="14" fill="#2d2d2d"/>
   <text x="36" y="137" class="label" font-weight="bold" fill="#CE422B">#[panic_handler] — implementación</text>
 
-  <text x="30" y="162" class="kw">use </text><text x="52" y="162" class="ty">core</text><text x="76" y="162" class="code">::panic::</text><text x="132" y="162" class="ty">PanicInfo</text><text x="180" y="162" class="code">;</text>
+  <text x="30" y="162" xml:space="preserve"><tspan class="kw">use </tspan><tspan class="ty">core</tspan><tspan class="code">::panic::</tspan><tspan class="ty">PanicInfo</tspan><tspan class="code">;</tspan></text>
   <text x="30" y="178" class="attr">#[panic_handler]</text>
-  <text x="30" y="194" class="kw">fn </text><text x="46" y="194" class="fn">mi_panic</text><text x="92" y="194" class="code">(_info: &amp;</text><text x="148" y="194" class="ty">PanicInfo</text><text x="196" y="194" class="code">) -> ! {</text>
-  <text x="30" y="210" class="comment">    // Opción 1: bucle infinito (bare metal)</text>
-  <text x="42" y="226" class="kw">    loop </text><text x="82" y="226" class="code">{}</text>
-  <text x="30" y="242" class="comment">    // Opción 2: resetear el MCU via NVIC</text>
-  <text x="30" y="258" class="comment">    // cortex_m::peripheral::SCB::sys_reset();</text>
-  <text x="30" y="274" class="code">}</text><text x="58" y="274" class="comment"> // → ! nunca retorna</text>
+  <text x="30" y="194" xml:space="preserve"><tspan class="kw">fn </tspan><tspan class="fn">mi_panic</tspan><tspan class="code">(_info: &amp;</tspan><tspan class="ty">PanicInfo</tspan><tspan class="code">) -> ! {</tspan></text>
+  <text x="30" y="210" class="comment">    // Opción 1: quedarse parado</text>
+  <text x="42" y="226" xml:space="preserve"><tspan class="kw">    loop </tspan><tspan class="code">{}</tspan></text>
+  <text x="30" y="242" class="comment">    // Opción 2: reiniciar con SCB::sys_reset()</text>
+  <text x="30" y="258" xml:space="preserve"><tspan class="code">}</tspan><tspan class="comment"> // → ! nunca retorna</tspan></text>
 
   <!-- ===== ESTRATEGIAS ===== -->
   <rect x="456" y="118" width="384" height="146" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>
@@ -70,16 +70,16 @@
 
   <text x="466" y="162" class="kw">// Cargo.toml</text>
   <text x="466" y="178" class="code">[profile.release]</text>
-  <text x="466" y="194" class="attr">panic</text><text x="510" y="194" class="code"> = </text><text x="528" y="194" class="str">"abort"</text>
-  <text x="624" y="194" class="comment">← recomendado</text>
+  <text x="466" y="194" xml:space="preserve"><tspan class="attr">panic</tspan><tspan class="code"> = </tspan><tspan class="str">"abort"</tspan></text>
+  <text x="624" y="194" class="comment">← ya es así en targets sin SO</text>
 
   <line x1="466" y1="202" x2="830" y2="202" stroke="#3c3c3c" stroke-width="1" stroke-dasharray="3"/>
 
-  <text x="466" y="218" class="small" font-weight="bold" fill="#d4d4d4">unwind</text><text x="530" y="218" class="small"> — limpia stack, requiere runtime overhead</text>
-  <text x="466" y="234" class="small" font-weight="bold" fill="#d4d4d4">abort</text><text x="516" y="234" class="small">   — termina inmediatamente, binario más pequeño</text>
-  <text x="466" y="250" class="small" font-weight="bold" fill="#CE422B">custom</text><text x="520" y="250" class="small">  — #[panic_handler], control total del sistema</text>
+  <text x="466" y="218" xml:space="preserve"><tspan class="small" font-weight="bold" fill="#d4d4d4">unwind</tspan><tspan class="small"> — recorre la pila y libera; necesita std</tspan></text>
+  <text x="466" y="234" xml:space="preserve"><tspan class="small" font-weight="bold" fill="#d4d4d4">abort</tspan><tspan class="small">   — termina sin recorrer la pila</tspan></text>
+  <text x="466" y="250" xml:space="preserve"><tspan class="small" font-weight="bold" fill="#CE422B">no_std</tspan><tspan class="small">  — además, siempre hace falta #[panic_handler]</tspan></text>
 
-  <text x="466" y="268" class="small">Crate alternativo: </text><text x="564" y="268" class="ty" font-size="11px" font-family="'Fira Code', monospace">panic-halt</text><text x="634" y="268" class="small"> (loop{} automático)</text>
+  <text x="466" y="268" xml:space="preserve"><tspan class="small">Ya hecho: </tspan><tspan class="ty" font-size="11px" font-family="'Fira Code', monospace">panic-halt</tspan><tspan class="small"> (se queda parado)</tspan></text>
 
   <!-- ===== EMBRESULT ===== -->
   <rect x="20" y="276" width="420" height="132" rx="6" fill="#252526" stroke="#4ec9b0" stroke-width="1"/>
@@ -88,13 +88,12 @@
   <text x="36" y="295" class="label" font-weight="bold" fill="#4ec9b0">Manejo de errores sin heap — ErrorCode</text>
 
   <text x="30" y="320" class="attr">#[repr(u8)]</text>
-  <text x="30" y="336" class="kw">pub enum </text><text x="86" y="336" class="ty">ErrorCode</text><text x="142" y="336" class="code"> { </text><text x="160" y="336" class="ty">Ok</text><text x="176" y="336" class="code"> = </text><text x="192" y="336" class="num">0</text><text x="200" y="336" class="code">, </text><text x="208" y="336" class="ty">BufferFull</text><text x="264" y="336" class="code"> = </text><text x="280" y="336" class="num">1</text><text x="288" y="336" class="code">, </text><text x="296" y="336" class="ty">Timeout</text><text x="340" y="336" class="code"> = </text><text x="356" y="336" class="num">2</text><text x="364" y="336" class="code"> }</text>
-  <text x="30" y="352" class="kw">pub type </text><text x="84" y="352" class="ty">EmbResult</text><text x="140" y="352" class="code">&lt;</text><text x="146" y="352" class="ty">T</text><text x="152" y="352" class="code">&gt; = </text><text x="176" y="352" class="ty">Result</text><text x="210" y="352" class="code">&lt;</text><text x="216" y="352" class="ty">T</text><text x="222" y="352" class="code">, </text><text x="230" y="352" class="ty">ErrorCode</text><text x="286" y="352" class="code">&gt;;</text>
-  <text x="30" y="368" class="kw">fn </text><text x="46" y="368" class="fn">leer_sensor</text><text x="110" y="368" class="code">() -> </text><text x="146" y="368" class="ty">EmbResult</text><text x="202" y="368" class="code">&lt;</text><text x="208" y="368" class="ty">u16</text><text x="224" y="368" class="code">&gt; {</text>
-  <text x="30" y="384" class="kw">    if </text><text x="52" y="384" class="fn">timeout</text><text x="90" y="384" class="code">() { </text><text x="114" y="384" class="kw">return </text><text x="156" y="384" class="ty">Err</text><text x="174" y="384" class="code">(</text><text x="180" y="384" class="ty">ErrorCode</text><text x="236" y="384" class="code">::</text><text x="244" y="384" class="ty">Timeout</text><text x="288" y="384" class="code">); }</text>
-  <text x="30" y="400" class="kw">    </text><text x="42" y="400" class="ty">Ok</text><text x="58" y="400" class="code">(</text><text x="64" y="400" class="fn">read_adc</text><text x="108" y="400" class="code">())</text>
-  <text x="30" y="410" class="code">}</text>
-  <text x="30" y="422" class="comment">// Sin Box&lt;dyn Error&gt; — cero alloc, tamaño conocido en compile-time</text>
+  <text x="30" y="336" xml:space="preserve"><tspan class="kw">pub enum </tspan><tspan class="ty">ErrorCode</tspan><tspan class="code"> { </tspan><tspan class="ty">Ok</tspan><tspan class="code"> = </tspan><tspan class="num">0</tspan><tspan class="code">, </tspan><tspan class="ty">BufferFull</tspan><tspan class="code"> = </tspan><tspan class="num">1</tspan><tspan class="code">, </tspan><tspan class="ty">Timeout</tspan><tspan class="code"> = </tspan><tspan class="num">2</tspan><tspan class="code"> }</tspan></text>
+  <text x="30" y="352" xml:space="preserve"><tspan class="kw">pub type </tspan><tspan class="ty">EmbResult</tspan><tspan class="code">&lt;</tspan><tspan class="ty">T</tspan><tspan class="code">&gt; = </tspan><tspan class="ty">Result</tspan><tspan class="code">&lt;</tspan><tspan class="ty">T</tspan><tspan class="code">, </tspan><tspan class="ty">ErrorCode</tspan><tspan class="code">&gt;;</tspan></text>
+  <text x="30" y="368" xml:space="preserve"><tspan class="kw">fn </tspan><tspan class="fn">leer_sensor</tspan><tspan class="code">() -> </tspan><tspan class="ty">EmbResult</tspan><tspan class="code">&lt;</tspan><tspan class="ty">u16</tspan><tspan class="code">&gt; {</tspan></text>
+  <text x="30" y="384" xml:space="preserve"><tspan class="kw">    if </tspan><tspan class="fn">timeout</tspan><tspan class="code">() { </tspan><tspan class="kw">return </tspan><tspan class="ty">Err</tspan><tspan class="code">(</tspan><tspan class="ty">ErrorCode</tspan><tspan class="code">::</tspan><tspan class="ty">Timeout</tspan><tspan class="code">); }</tspan></text>
+  <text x="30" y="400" xml:space="preserve"><tspan class="kw">    </tspan><tspan class="ty">Ok</tspan><tspan class="code">(</tspan><tspan class="fn">read_adc</tspan><tspan class="code">())</tspan></text>
+  <text x="30" y="407" class="code">}</text>
 
   <!-- ===== TABLA COMPARATIVA ===== -->
   <rect x="456" y="276" width="384" height="134" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>
@@ -107,17 +106,17 @@
   <text x="466" y="340" class="small" font-weight="bold" fill="#CE422B">no_std</text>
   <text x="510" y="340" class="small">enum concreto, #[repr(u8)], sin alloc</text>
   <text x="466" y="360" class="small" font-weight="bold" fill="#4ec9b0">heapless</text>
-  <text x="528" y="360" class="small">Result&lt;T, ErrorCode&gt; con tipos copy</text>
+  <text x="528" y="360" class="small">push devuelve Err(valor) si no cabe</text>
 
   <line x1="466" y1="368" x2="830" y2="368" stroke="#3c3c3c" stroke-width="1" stroke-dasharray="3"/>
-  <text x="466" y="384" class="small">En embedded evitar: </text><text x="574" y="384" class="bad">unwrap()</text><text x="614" y="384" class="small"> sin comprobar</text>
-  <text x="466" y="400" class="small">Preferir: </text><text x="518" y="400" class="good">if let Ok(v)</text><text x="588" y="400" class="small"> o </text><text x="600" y="400" class="good">match result</text>
+  <text x="466" y="384" xml:space="preserve"><tspan class="small">En embedded evitar: </tspan><tspan class="bad">unwrap()</tspan><tspan class="small"> sin comprobar</tspan></text>
+  <text x="466" y="400" xml:space="preserve"><tspan class="small">Preferir: </tspan><tspan class="good">if let Ok(v)</tspan><tspan class="small"> o </tspan><tspan class="good">match result</tspan></text>
 
   <!-- ===== BOTTOM BAR ===== -->
   <rect x="20" y="424" width="820" height="60" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>
   <text x="36" y="444" class="label" font-weight="bold">Errores comunes</text>
-  <text x="36" y="462" class="bad">•</text><text x="48" y="462" class="small"> "language item required: `panic_impl`" → falta #[panic_handler] o panic-halt como dependencia</text>
-  <text x="36" y="478" class="bad">•</text><text x="48" y="478" class="small"> #[panic_handler] defined twice → solo puede haber uno en todo el grafo de crates</text>
+  <text x="36" y="462" xml:space="preserve"><tspan class="bad">•</tspan><tspan class="small"> "`#[panic_handler]` function required, but not found" → el binario no define ninguno</tspan></text>
+  <text x="36" y="478" xml:space="preserve"><tspan class="bad">•</tspan><tspan class="small"> "found duplicate lang item `panic_impl`" → hay dos: solo lo define el binario</tspan></text>
 
   <defs>
     <marker id="ar" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">

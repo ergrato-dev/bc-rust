@@ -1,90 +1,75 @@
-//! Librería `no_std` básica — solo `core::`.
+//! Práctica 01: Una librería sin biblioteca estándar
 //!
-//! No hay acceso a heap, sistema de archivos, threads ni I/O estándar.
+//! Sin `Vec` ni `String`: los resultados son números, partes de la entrada o
+//! texto escrito en un buffer que pone quien llama.
 #![no_std]
 
-use core::cmp::Ordering;
+/// Suma de comprobación: XOR de todos los bytes.
+pub fn checksum(data: &[u8]) -> u8 {
+    data.iter().fold(0, |acc, byte| acc ^ byte)
+}
 
-/// Busca el valor mínimo en un slice.
+/// Valor mínimo y máximo, o `None` si no hay datos.
+pub fn min_max(data: &[i32]) -> Option<(i32, i32)> {
+    todo!("Recorre los datos una sola vez")
+}
+
+/// Escribe `value` en hexadecimal, con 4 cifras, y devuelve el texto.
+pub fn to_hex(value: u16, buffer: &mut [u8; 4]) -> &str {
+    todo!("Escribe cada cifra en su byte y usa core::str::from_utf8")
+}
+
+/// Primer byte de una trama.
+pub const START: u8 = 0x7E;
+
+/// Extrae el contenido de una trama, sin copiarlo.
 ///
-/// Retorna `None` si el slice está vacío.
-pub fn min(data: &[i32]) -> Option<i32> {
-    data.iter().copied().reduce(|a, b| if a <= b { a } else { b })
+/// Formato: [`START`], longitud, contenido y [`checksum`] del contenido.
+/// Devuelve `None` si la trama está incompleta o es incorrecta.
+pub fn parse_frame(frame: &[u8]) -> Option<&[u8]> {
+    todo!("Usa get y split_at_checked: indexar puede entrar en panic")
 }
 
-/// Busca el valor máximo en un slice.
-pub fn max(data: &[i32]) -> Option<i32> {
-    data.iter().copied().reduce(|a, b| if a >= b { a } else { b })
-}
-
-/// Ordena un slice in-place usando insertion sort (O(n²), sin allocación).
-pub fn insertion_sort(data: &mut [i32]) {
-    for i in 1..data.len() {
-        let key = data[i];
-        let mut j = i;
-        while j > 0 && data[j - 1] > key {
-            data[j] = data[j - 1];
-            j -= 1;
-        }
-        data[j] = key;
-    }
-}
-
-/// Busca binaria en un slice ordenado. Retorna el índice si se encuentra.
-pub fn binary_search(data: &[i32], target: i32) -> Option<usize> {
-    let mut lo = 0;
-    let mut hi = data.len();
-    while lo < hi {
-        let mid = lo + (hi - lo) / 2;
-        match data[mid].cmp(&target) {
-            Ordering::Equal => return Some(mid),
-            Ordering::Less => lo = mid + 1,
-            Ordering::Greater => hi = mid,
-        }
-    }
-    None
-}
-
-/// Calcula el número de Fibonacci usando aritmética saturante.
-pub fn fibonacci(n: u32) -> u64 {
-    if n == 0 {
-        return 0;
-    }
-    let (mut a, mut b) = (0u64, 1u64);
-    for _ in 1..n {
-        (a, b) = (b, a.saturating_add(b));
-    }
-    b
-}
-
-// Tests habilitados solo cuando std está disponible (test runner)
+// Los tests se ejecutan en tu máquina, que sí tiene `std`.
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn min_correct() {
-        assert_eq!(min(&[5, 3, 8, 1, 9]), Some(1));
-        assert_eq!(min(&[]), None);
+    fn min_max_in_one_pass() {
+        assert_eq!(min_max(&[5, -3, 8, 1]), Some((-3, 8)));
+        assert_eq!(min_max(&[7]), Some((7, 7)));
+        assert_eq!(min_max(&[]), None);
     }
 
     #[test]
-    fn insertion_sort_correct() {
-        let mut data = [5i32, 3, 8, 1, 9, 2];
-        insertion_sort(&mut data);
-        assert_eq!(data, [1, 2, 3, 5, 8, 9]);
+    fn hex_keeps_leading_zeros() {
+        let mut buffer = [0; 4];
+        assert_eq!(to_hex(0x0A3F, &mut buffer), "0A3F");
+        assert_eq!(to_hex(0, &mut buffer), "0000");
     }
 
     #[test]
-    fn binary_search_correct() {
-        let data = [1i32, 2, 3, 5, 8, 9];
-        assert_eq!(binary_search(&data, 5), Some(3));
-        assert_eq!(binary_search(&data, 7), None);
+    fn frame_returns_its_content() {
+        assert_eq!(
+            parse_frame(&[START, 2, 0x10, 0x01, 0x11]),
+            Some(&[0x10, 0x01][..])
+        );
+        assert_eq!(parse_frame(&[START, 0, 0]), Some(&[][..]));
     }
 
     #[test]
-    fn fibonacci_correct() {
-        assert_eq!(fibonacci(0), 0);
-        assert_eq!(fibonacci(10), 55);
+    fn broken_frames_are_rejected() {
+        let broken: [&[u8]; 6] = [
+            &[],
+            &[START],
+            &[0x00, 1, 5, 5],    // no empieza por START
+            &[START, 1, 5, 4],   // checksum incorrecto
+            &[START, 200, 5, 5], // promete más datos de los que hay
+            &[START, 1, 5],      // falta el checksum
+        ];
+        for frame in broken {
+            assert_eq!(parse_frame(frame), None, "{frame:?}");
+        }
     }
 }

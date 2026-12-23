@@ -1,107 +1,133 @@
-//! Demostración de `#[panic_handler]` en contexto `no_std`.
+//! Práctica 04: Guardar el mensaje de un panic
 //!
-//! En un sistema bare metal real, el panic handler controla qué sucede
-//! cuando ocurre un panic: resetear el sistema, encender un LED de error,
-//! escribir en UART, entrar en bucle infinito, etc.
+//! Sin sistema operativo nadie muestra el mensaje de un panic. Los equipos
+//! reales lo guardan en memoria y lo envían al volver a arrancar.
 #![no_std]
 
-/// Códigos de error para el sistema embebido.
+use core::fmt;
+
+/// Errores de un sensor. El número es el código que se envía por radio.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
-pub enum ErrorCode {
-    /// Sin error.
-    Ok = 0,
-    /// Buffer lleno.
-    BufferFull = 1,
-    /// Argumento inválido.
-    InvalidArg = 2,
-    /// Timeout.
-    Timeout = 3,
-    /// Error de hardware.
-    HardwareFault = 4,
+pub enum SensorError {
+    /// El sensor no respondió a tiempo.
+    Timeout = 1,
+    /// Llegó un valor imposible.
+    OutOfRange = 2,
 }
 
-/// Resultado embebido — sin heap, usa `ErrorCode` en lugar de `Box<dyn Error>`.
-pub type EmbResult<T> = Result<T, ErrorCode>;
-
-/// Registrador de eventos sin heap (capacidad máxima 8 eventos).
-pub struct EventLog {
-    events: [Option<ErrorCode>; 8],
-    count: usize,
+impl SensorError {
+    /// Código numérico del error.
+    pub const fn code(self) -> u8 {
+        self as u8
+    }
 }
 
-impl EventLog {
-    /// Crea un registro vacío.
+impl fmt::Display for SensorError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        todo!("Escribe un mensaje para cada variante")
+    }
+}
+
+// TODO: implementa core::error::Error para SensorError. No necesita métodos.
+
+/// Texto de hasta `N` bytes. Lo que no cabe se descarta.
+pub struct CrashBuffer<const N: usize> {
+    bytes: [u8; N],
+    len: usize,
+}
+
+impl<const N: usize> CrashBuffer<N> {
+    /// Crea un buffer vacío.
     pub const fn new() -> Self {
-        EventLog {
-            events: [None; 8],
-            count: 0,
+        CrashBuffer {
+            bytes: [0; N],
+            len: 0,
         }
     }
 
-    /// Registra un evento. Retorna `Err(BufferFull)` si está lleno.
-    pub fn record(&mut self, code: ErrorCode) -> EmbResult<()> {
-        if self.count >= 8 {
-            return Err(ErrorCode::BufferFull);
-        }
-        self.events[self.count] = Some(code);
-        self.count += 1;
-        Ok(())
-    }
-
-    /// Retorna el número de eventos registrados.
-    pub fn len(&self) -> usize {
-        self.count
-    }
-
-    /// Retorna `true` si no hay eventos.
-    pub fn is_empty(&self) -> bool {
-        self.count == 0
-    }
-
-    /// Retorna el último evento registrado.
-    pub fn last(&self) -> Option<ErrorCode> {
-        if self.count == 0 {
-            return None;
-        }
-        self.events[self.count - 1]
+    /// Texto guardado.
+    pub fn as_str(&self) -> &str {
+        core::str::from_utf8(&self.bytes[..self.len]).unwrap_or("mensaje dañado")
     }
 }
 
-impl Default for EventLog {
+impl<const N: usize> Default for CrashBuffer<N> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-// El `#[panic_handler]` real solo se define cuando compilamos para
-// un target que lo requiere (sin std). En tests usa el de std.
-#[cfg(not(test))]
-#[panic_handler]
-fn panic(_info: &core::panic::PanicInfo) -> ! {
-    // En un sistema real: resetear, encender LED de error, etc.
-    loop {}
+impl<const N: usize> fmt::Write for CrashBuffer<N> {
+    /// Guarda lo que quepa de `s`, sin partir ningún carácter.
+    ///
+    /// Nunca falla: medio mensaje es mejor que ninguno.
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        todo!("Copia los bytes que quepan; str::floor_char_boundary evita partir")
+    }
+}
+
+/// Solo existe al compilar para un target sin sistema operativo. En tu máquina,
+/// `std` ya tiene el suyo.
+#[cfg(target_os = "none")]
+mod handler {
+    use super::CrashBuffer;
+    use core::panic::PanicInfo;
+
+    static mut CRASH: CrashBuffer<256> = CrashBuffer::new();
+
+    #[panic_handler]
+    fn panic(_info: &PanicInfo) -> ! {
+        // TODO: escribe info en CRASH. Usa &raw mut: una referencia a un
+        // static mut es un error en la edición 2024.
+        let _ = &raw mut CRASH;
+        loop {
+            core::hint::spin_loop();
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::fmt::Write;
 
     #[test]
-    fn event_log_records() {
-        let mut log = EventLog::new();
-        assert!(log.record(ErrorCode::Ok).is_ok());
-        assert!(log.record(ErrorCode::Timeout).is_ok());
-        assert_eq!(log.len(), 2);
-        assert_eq!(log.last(), Some(ErrorCode::Timeout));
+    fn errors_have_code_and_message() {
+        assert_eq!(SensorError::Timeout.code(), 1);
+        assert!(!SensorError::Timeout.to_string().is_empty());
+        assert_ne!(
+            SensorError::Timeout.to_string(),
+            SensorError::OutOfRange.to_string()
+        );
     }
 
     #[test]
-    fn event_log_full() {
-        let mut log = EventLog::new();
-        for _ in 0..8 {
-            log.record(ErrorCode::Ok).unwrap();
-        }
-        assert_eq!(log.record(ErrorCode::HardwareFault), Err(ErrorCode::BufferFull));
+    fn buffer_joins_writes() {
+        let mut buffer = CrashBuffer::<32>::new();
+        write!(buffer, "línea {}", 42).unwrap();
+        buffer.write_str(": fallo").unwrap();
+        assert_eq!(buffer.as_str(), "línea 42: fallo");
     }
+
+    #[test]
+    fn buffer_cuts_long_text() {
+        let mut buffer = CrashBuffer::<4>::new();
+        assert!(buffer.write_str("abc").is_ok());
+        assert!(buffer.write_str("defg").is_ok());
+        assert!(buffer.write_str("h").is_ok());
+        assert_eq!(buffer.as_str(), "abcd");
+    }
+
+    #[test]
+    fn buffer_never_splits_a_char() {
+        // La ñ ocupa 2 bytes y solo queda 1
+        let mut buffer = CrashBuffer::<3>::new();
+        buffer.write_str("añ").unwrap();
+        buffer.write_str("ñ").unwrap();
+        assert_eq!(buffer.as_str(), "añ");
+    }
+
+    extern crate std;
+    use std::string::ToString;
 }
