@@ -1,61 +1,76 @@
-/// Suma escalar de dos slices elemento a elemento.
-pub fn scalar_sum(a: &[f32], b: &[f32], out: &mut [f32]) {
-    assert_eq!(a.len(), b.len());
-    assert_eq!(a.len(), out.len());
-    for i in 0..a.len() {
-        out[i] = a[i] + b[i];
+//! Práctica 04: Escribir código que el compilador pueda vectorizar
+//!
+//! `add_slices` y `sum_simple` están resueltas.
+
+/// Número de sumas que se hacen a la vez.
+pub const LANES: usize = 8;
+
+/// Suma dos slices elemento a elemento. El compilador la vectoriza: ningún
+/// resultado depende de otro.
+pub fn add_slices(a: &[f32], b: &[f32], out: &mut [f32]) {
+    assert!(a.len() == b.len() && a.len() == out.len());
+    for ((o, x), y) in out.iter_mut().zip(a).zip(b) {
+        *o = x + y;
     }
 }
 
-/// Suma usando iteradores (el compilador puede autovectorizar).
-pub fn iterator_sum(a: &[f32], b: &[f32], out: &mut [f32]) {
-    assert_eq!(a.len(), b.len());
-    assert_eq!(a.len(), out.len());
-    out.iter_mut()
-        .zip(a.iter().zip(b.iter()))
-        .for_each(|(o, (x, y))| *o = x + y);
+/// Suma todos los valores en orden. El compilador NO la vectoriza: con
+/// decimales, cambiar el orden de las sumas cambia el resultado.
+pub fn sum_simple(values: &[f32]) -> f32 {
+    values.iter().sum()
 }
 
-/// Producto punto (dot product) escalar.
-pub fn dot_product(a: &[f32], b: &[f32]) -> f32 {
-    assert_eq!(a.len(), b.len());
-    a.iter().zip(b.iter()).map(|(x, y)| x * y).sum()
+/// Suma los valores con `LANES` acumuladores independientes.
+///
+/// Aquí el nuevo orden lo decides tú, y el compilador ya puede vectorizar.
+pub fn sum_lanes(values: &[f32]) -> f32 {
+    todo!("Recorre bloques de LANES valores y suma aparte los que sobran")
 }
 
-/// Normaliza un vector (divide cada elemento por la norma).
-pub fn normalize(v: &[f32]) -> Vec<f32> {
-    let norm: f32 = v.iter().map(|x| x * x).sum::<f32>().sqrt();
-    if norm == 0.0 {
-        return v.to_vec();
-    }
-    v.iter().map(|x| x / norm).collect()
+/// Producto escalar: `a[0]*b[0] + a[1]*b[1] + ...`, con `LANES` acumuladores.
+///
+/// # Panics
+///
+/// Si los slices tienen longitudes distintas.
+pub fn dot_lanes(a: &[f32], b: &[f32]) -> f32 {
+    todo!("Comprueba que midan lo mismo y usa el esquema de sum_lanes")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn sum_is_correct() {
-        let a = vec![1.0f32, 2.0, 3.0, 4.0];
-        let b = vec![10.0f32, 20.0, 30.0, 40.0];
-        let mut out = vec![0.0f32; 4];
-        scalar_sum(&a, &b, &mut out);
-        assert_eq!(out, vec![11.0, 22.0, 33.0, 44.0]);
+    fn numbers(len: usize) -> Vec<f32> {
+        (0..len).map(|i| (i % 10) as f32).collect()
     }
 
     #[test]
-    fn dot_product_correct() {
-        let a = vec![1.0f32, 2.0, 3.0];
-        let b = vec![4.0f32, 5.0, 6.0];
-        assert!((dot_product(&a, &b) - 32.0).abs() < 1e-6);
+    fn add_slices_works() {
+        let mut out = [0.0; 3];
+        add_slices(&[1.0, 2.0, 3.0], &[10.0, 20.0, 30.0], &mut out);
+        assert_eq!(out, [11.0, 22.0, 33.0]);
     }
 
     #[test]
-    fn normalize_produces_unit_vector() {
-        let v = vec![3.0f32, 4.0];
-        let n = normalize(&v);
-        let norm: f32 = n.iter().map(|x| x * x).sum::<f32>().sqrt();
-        assert!((norm - 1.0).abs() < 1e-6);
+    fn sum_lanes_matches_simple() {
+        // Enteros pequeños: aquí el orden no cambia el resultado
+        for len in [0, 1, 7, 8, 9, 100, 1001] {
+            let values = numbers(len);
+            assert_eq!(sum_lanes(&values), sum_simple(&values), "len = {len}");
+        }
+    }
+
+    #[test]
+    fn dot_lanes_works() {
+        assert_eq!(dot_lanes(&[1.0, 2.0, 3.0], &[4.0, 5.0, 6.0]), 32.0);
+        let values = numbers(1001);
+        let expected: f32 = values.iter().map(|x| x * x).sum();
+        assert_eq!(dot_lanes(&values, &values), expected);
+    }
+
+    #[test]
+    #[should_panic(expected = "longitud")]
+    fn dot_lanes_rejects_different_lengths() {
+        dot_lanes(&[1.0; 9], &[1.0; 8]);
     }
 }

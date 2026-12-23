@@ -9,7 +9,8 @@ FROM rust:1.99.1-slim-bookworm
 LABEL maintainer="ergrato-dev"
 LABEL description="Bootcamp Rust Zero to Hero - Entorno de desarrollo"
 
-# python3-dev: tests de PyO3 (sem. 20 y 25). libclang-dev: bindgen (sem. 20)
+# python3-dev: tests de PyO3 (sem. 20 y 25). libclang-dev: bindgen (sem. 20).
+# linux-perf: flamegraph (sem. 23)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
@@ -17,6 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     less \
     libclang-dev \
     libssl-dev \
+    linux-perf \
     pkg-config \
     python3-dev \
     tree \
@@ -41,6 +43,7 @@ RUN cargo install --locked cargo-audit@0.22.2 \
     && cargo install --locked bacon@3.26.0 \
     && cargo install --locked cbindgen@0.29.3 \
     && cargo install --locked wasm-pack@0.15.1 \
+    && cargo install --locked flamegraph@0.6.14 \
     && rm -rf /usr/local/cargo/registry /usr/local/cargo/git
 
 # Usuario sin privilegios. Los volúmenes heredan el dueño de estas carpetas.

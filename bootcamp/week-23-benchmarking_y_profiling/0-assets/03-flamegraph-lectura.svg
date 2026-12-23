@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520">
+<svg font-family="Arial, sans-serif" font-size="11" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520">
   <style>
     .title    { font-family: 'Segoe UI', sans-serif; font-size: 22px; font-weight: bold; fill: #d4d4d4; }
     .subtitle { font-family: 'Segoe UI', sans-serif; font-size: 13px; fill: #808080; }
@@ -27,8 +27,8 @@
   <rect x="20" y="80" width="400" height="14" fill="#2d2d2d"/>
   <text x="36" y="87" class="label" font-weight="bold">Comandos</text>
 
-  <text x="30" y="112" class="small">Instalar</text>
-  <text x="110" y="112" class="cmd">cargo install flamegraph@0.6.14</text>
+  <text x="30" y="112" class="small">Entrar</text>
+  <text x="110" y="112" class="cmd">docker compose run --cap-add PERFMON rust-dev</text>
   <text x="30" y="130" class="small">Generar</text>
   <text x="110" y="130" class="cmd">cargo flamegraph --bin mi-binario</text>
   <text x="30" y="148" class="small">Abrir</text>
@@ -114,11 +114,11 @@
   <text x="48" y="474" class="small">Rectángulo ancho en la CIMA = función que consume CPU, candidata a optimizar</text>
 
   <text x="36" y="490" class="good">•</text>
-  <text x="48" y="490" class="small">Rectángulo ancho en la BASE pero estrecho arriba = función de setup, generalmente no es el problema</text>
+  <text x="48" y="490" class="small">Rectángulo ancho en la BASE pero estrecho arriba = solo llama a otras</text>
 
   <text x="440" y="474" class="warn">•</text>
-  <text x="452" y="474" class="small">Muchos frames pequeños = overhead de función; considerar inline (#[inline])</text>
+  <text x="452" y="474" class="small">El orden de izquierda a derecha es alfabético: no es el paso del tiempo</text>
 
   <text x="440" y="490" class="warn">•</text>
-  <text x="452" y="490" class="small">Compilar siempre con --release antes de generar flamegraph (debug es 10-100x más lento)</text>
+  <text x="452" y="490" class="small">Perfilar en release con símbolos: CARGO_PROFILE_RELEASE_DEBUG=true</text>
 </svg>

@@ -1,20 +1,16 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use practice_01_criterion_basic::{fib_iterative, fib_recursive};
+use criterion::{Criterion, criterion_group, criterion_main};
+use practice_01_criterion_basic::fib_recursive;
+use std::hint::black_box;
 
 fn bench_fibonacci(c: &mut Criterion) {
     let mut group = c.benchmark_group("fibonacci");
 
-    group.bench_function("recursivo_n20", |b| {
+    group.bench_function("recursive_20", |b| {
         b.iter(|| fib_recursive(black_box(20)));
     });
 
-    group.bench_function("iterativo_n20", |b| {
-        b.iter(|| fib_iterative(black_box(20)));
-    });
-
-    group.bench_function("iterativo_n1000", |b| {
-        b.iter(|| fib_iterative(black_box(1000)));
-    });
+    // TODO: mide fib_iterative con 20 y con 90. Después quita black_box de una
+    // de ellas y compara: ¿qué ha pasado con el tiempo?
 
     group.finish();
 }

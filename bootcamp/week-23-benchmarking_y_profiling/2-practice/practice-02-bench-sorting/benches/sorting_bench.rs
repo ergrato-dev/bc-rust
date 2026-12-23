@@ -1,58 +1,27 @@
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
-use practice_02_bench_sorting::{bubble_sort, insertion_sort, mergesort, stdlib_sort};
+use criterion::{BatchSize, BenchmarkId, Criterion, criterion_group, criterion_main};
+use practice_02_bench_sorting::*;
 
-fn generate_data(n: usize) -> Vec<i64> {
-    // Datos pseudoaleatorios reproducibles (lcg simple)
-    let mut v = Vec::with_capacity(n);
-    let mut x = 12345u64;
-    for _ in 0..n {
-        x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-        v.push((x >> 33) as i64);
-    }
-    v
-}
+fn bench_random(c: &mut Criterion) {
+    let mut group = c.benchmark_group("random");
+    // Menos muestras: la burbuja con 5000 elementos es lenta
+    group.sample_size(20);
 
-fn bench_sorting(c: &mut Criterion) {
-    let mut group = c.benchmark_group("sorting");
+    for size in [100, 1_000, 5_000] {
+        let data = random_data(size);
 
-    for size in [100usize, 1_000, 5_000] {
-        let data = generate_data(size);
-
-        group.bench_with_input(BenchmarkId::new("bubble_sort", size), &data, |b, d| {
-            b.iter(|| {
-                let mut v = black_box(d.clone());
-                bubble_sort(&mut v);
-                v
-            });
+        // iter_batched_ref prepara una copia para cada iteración y no mide
+        // ese tiempo. Sin la copia, solo la primera ordenaría algo.
+        group.bench_with_input(BenchmarkId::new("bubble", size), &data, |b, data| {
+            b.iter_batched_ref(|| data.clone(), |v| bubble_sort(v), BatchSize::SmallInput);
         });
 
-        group.bench_with_input(BenchmarkId::new("insertion_sort", size), &data, |b, d| {
-            b.iter(|| {
-                let mut v = black_box(d.clone());
-                insertion_sort(&mut v);
-                v
-            });
-        });
-
-        group.bench_with_input(BenchmarkId::new("mergesort", size), &data, |b, d| {
-            b.iter(|| {
-                let mut v = black_box(d.clone());
-                mergesort(&mut v);
-                v
-            });
-        });
-
-        group.bench_with_input(BenchmarkId::new("stdlib", size), &data, |b, d| {
-            b.iter(|| {
-                let mut v = black_box(d.clone());
-                stdlib_sort(&mut v);
-                v
-            });
-        });
+        // TODO: mide también insertion_sort, merge_sort y std_sort
     }
 
     group.finish();
 }
 
-criterion_group!(benches, bench_sorting);
+// TODO: escribe bench_almost_sorted, con los datos de almost_sorted(5_000), y
+// añádela a criterion_group!. ¿Cambia el orden de los algoritmos?
+criterion_group!(benches, bench_random);
 criterion_main!(benches);

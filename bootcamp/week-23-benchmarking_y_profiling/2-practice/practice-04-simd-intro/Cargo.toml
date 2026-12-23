@@ -3,6 +3,10 @@ name    = "practice-04-simd-intro"
 version = "0.1.0"
 edition = "2024"
 
+# Sin esto, `cargo bench -- <opciones>` falla: el arnés estándar no las conoce
+[lib]
+bench = false
+
 [dev-dependencies]
 criterion.workspace = true
 

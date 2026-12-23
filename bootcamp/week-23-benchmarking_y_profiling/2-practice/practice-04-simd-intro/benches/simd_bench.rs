@@ -1,35 +1,21 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use practice_04_simd_intro::{dot_product, scalar_sum, iterator_sum};
+use criterion::{Criterion, Throughput, criterion_group, criterion_main};
+use practice_04_simd_intro::*;
+use std::hint::black_box;
 
-fn generate_f32(n: usize) -> Vec<f32> {
-    (0..n).map(|i| (i as f32) * 0.001).collect()
-}
+const LEN: usize = 10_000;
 
 fn bench_sum(c: &mut Criterion) {
-    let n = 10_000;
-    let a = generate_f32(n);
-    let b = generate_f32(n);
+    let values: Vec<f32> = (0..LEN).map(|i| i as f32 * 0.001).collect();
 
-    let mut group = c.benchmark_group("suma_vectores");
-
-    group.bench_function("escalar", |bench| {
-        let mut out = vec![0.0f32; n];
-        bench.iter(|| scalar_sum(black_box(&a), black_box(&b), &mut out));
-    });
-
-    group.bench_function("iteradores", |bench| {
-        let mut out = vec![0.0f32; n];
-        bench.iter(|| iterator_sum(black_box(&a), black_box(&b), &mut out));
-    });
-
+    let mut group = c.benchmark_group("sum");
+    // Con Throughput, Criterion muestra también elementos por segundo
+    group.throughput(Throughput::Elements(LEN as u64));
+    group.bench_function("simple", |b| b.iter(|| sum_simple(black_box(&values))));
+    // TODO: mide sum_lanes
     group.finish();
-
-    let mut dot_group = c.benchmark_group("dot_product");
-    dot_group.bench_function("n10000", |bench| {
-        bench.iter(|| dot_product(black_box(&a), black_box(&b)));
-    });
-    dot_group.finish();
 }
 
+// TODO: escribe bench_dot, que compare dot_lanes con la versión de una línea:
+// a.iter().zip(b).map(|(x, y)| x * y).sum::<f32>()
 criterion_group!(benches, bench_sum);
 criterion_main!(benches);

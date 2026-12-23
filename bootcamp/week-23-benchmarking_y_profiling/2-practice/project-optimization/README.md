@@ -1,27 +1,38 @@
 # Proyecto — Optimización Guiada por Benchmarks
 
 ## 🎯 Objetivo
-Demostrar técnicas de optimización en Rust midiendo el impacto real con Criterion.
+Optimizar tres funciones y demostrar con medidas cuánto se gana y cuándo.
 
-## 📋 Optimizaciones demostradas
+## 📋 Instrucciones
 
-| Benchmark | v1 (lento) | v2 (optimizado) | Técnica |
-|-----------|-----------|----------------|---------|
-| `maximo` | loop manual | `reduce` iterator | Autovectorización |
-| `suma_cuadrados` | `collect` intermedio | iterator directo | Evitar allocación |
-| `concatenar` | operador `+` | `with_capacity` + `push_str` | Pre-allocar |
+| Función | Qué hace lenta a `v1` | Técnica |
+|---------|----------------------|---------|
+| `sum_squares` | Un `Vec` que se usa una vez | No reservar memoria |
+| `join` | Copia todo el texto en cada vuelta | Reservar una vez |
+| `has_duplicates` | Compara cada par | Otro algoritmo |
+
+1. Escribe las tres versiones `_v2`, sin tocar las `_v1`
+2. Escribe los benchmarks que faltan
+3. Mide `has_duplicates` con 10, 100, 1000 y 10 000 elementos
+4. Crea `RESULTADOS.md` con una tabla de tiempos y tus conclusiones
 
 ## 🛠️ Cómo ejecutar
 
 ```bash
 cargo test
 cargo bench
-open target/criterion/report/index.html
 ```
 
 ## ✅ Criterios de Aceptación
 
-- [ ] 3 pares de benchmarks (v1 vs v2) para 3 patrones distintos
-- [ ] `cargo test` — todas las versiones producen el mismo resultado
-- [ ] `cargo bench` sin errores
-- [ ] Al menos una optimización muestra mejora medible
+- [ ] `cargo test` pasa (4 tests)
+- [ ] `cargo bench` compara `v1` y `v2` en las tres funciones
+- [ ] `RESULTADOS.md` dice qué mejora es la mayor, y cuál apenas se nota
+- [ ] `RESULTADOS.md` dice a partir de qué tamaño compensa `has_duplicates_v2`
+- [ ] `cargo clippy --all-targets -- -D warnings` pasa limpio
+
+## 💡 Pistas
+
+- `HashSet::insert` devuelve `false` si el valor ya estaba
+- Con pocos datos, un algoritmo peor puede ganar: calcular un hash también cuesta
+- El tamaño exacto en que se cruzan depende de tu máquina

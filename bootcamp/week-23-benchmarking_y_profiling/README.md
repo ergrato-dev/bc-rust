@@ -15,26 +15,24 @@
 ## 🎯 Objetivos de Aprendizaje
 
 1. **Escribir** benchmarks estadísticamente rigurosos con `criterion`
-2. **Generar** reportes HTML de benchmarks
+2. **Interpretar** sus resultados: intervalos, ruido y regresiones
 3. **Usar** flamegraph y `perf` para profiling
 4. **Identificar** cuellos de botella en código Rust
 5. **Aplicar** optimizaciones guiadas por datos
-6. **Introducción** a SIMD con `std::simd` (nightly) o manualmente
+6. **Escribir** código que el compilador pueda vectorizar (SIMD)
 
 ---
 
 ## 🛠️ Setup
 
 ```bash
-# Instalar herramientas de profiling
-cargo install flamegraph
+# El contenedor trae perf y cargo-flamegraph.
+# PERFMON da permiso para leer los contadores de la CPU (práctica 03).
+docker compose run --rm --cap-add PERFMON rust-dev
 
-# Ejecutar benchmarks
+# Dentro, en la carpeta de cada práctica
 cargo bench
-
-# Generar flamegraph
-cargo flamegraph --bin mi-binario
-
-# Ver reportes HTML de criterion
-open target/criterion/report/index.html
+CARGO_PROFILE_RELEASE_DEBUG=true cargo flamegraph --bin cpu-load
 ```
+
+Los tiempos cambian de una máquina a otra: compara proporciones, no valores.

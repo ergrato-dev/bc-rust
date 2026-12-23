@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520">
+<svg font-family="Arial, sans-serif" font-size="11" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520">
   <style>
     .title    { font-family: 'Segoe UI', sans-serif; font-size: 22px; font-weight: bold; fill: #d4d4d4; }
     .subtitle { font-family: 'Segoe UI', sans-serif; font-size: 13px; fill: #808080; }
@@ -32,12 +32,12 @@
   <text x="36" y="87" class="label" font-weight="bold">Cargo.toml</text>
 
   <text x="30" y="112" class="code">[dev-dependencies]</text>
-  <text x="30" y="128" class="attr">criterion</text><text x="92" y="128" class="code"> = { </text><text x="124" y="128" class="attr">version</text><text x="172" y="128" class="code"> = </text><text x="188" y="128" class="str">"0.5.1"</text><text x="232" y="128" class="code">,</text>
-  <text x="42" y="144" class="attr">features</text><text x="96" y="144" class="code"> = [</text><text x="120" y="144" class="str">"html_reports"</text><text x="214" y="144" class="code">] }</text>
+  <text x="30" y="128" xml:space="preserve"><tspan class="attr">criterion</tspan><tspan class="code"> = { </tspan><tspan class="attr">version</tspan><tspan class="code"> = </tspan><tspan class="str">"0.8.1"</tspan><tspan class="code">,</tspan></text>
+  <text x="42" y="144" xml:space="preserve"><tspan class="attr">features</tspan><tspan class="code"> = [</tspan><tspan class="str">"html_reports"</tspan><tspan class="code">] }</tspan></text>
 
   <text x="30" y="164" class="code">[[bench]]</text>
-  <text x="30" y="180" class="attr">name</text><text x="60" y="180" class="code">    = </text><text x="90" y="180" class="str">"mi_bench"</text>
-  <text x="30" y="196" class="attr">harness</text><text x="78" y="196" class="code"> = </text><text x="96" y="196" class="kw">false</text>
+  <text x="30" y="180" xml:space="preserve"><tspan class="attr">name</tspan><tspan class="code">    = </tspan><tspan class="str">"mi_bench"</tspan></text>
+  <text x="30" y="196" xml:space="preserve"><tspan class="attr">harness</tspan><tspan class="code"> = </tspan><tspan class="kw">false</tspan></text>
   <text x="130" y="196" class="comment">← obligatorio</text>
 
   <!-- ===== COLUMNA IZQUIERDA: Estructura dirs ===== -->
@@ -46,9 +46,9 @@
   <rect x="20" y="236" width="260" height="14" fill="#2d2d2d"/>
   <text x="36" y="243" class="label" font-weight="bold">Estructura de archivos</text>
   <text x="30" y="268" class="code">mi-crate/</text>
-  <text x="30" y="284" class="code">├── src/</text><text x="84" y="284" class="ty">lib.rs</text><text x="130" y="284" class="comment">   ← código</text>
+  <text x="30" y="284" xml:space="preserve"><tspan class="code">├── src/</tspan><tspan class="ty">lib.rs</tspan><tspan class="comment">   ← código</tspan></text>
   <text x="30" y="300" class="code">└── benches/</text>
-  <text x="30" y="316" class="code">    └── </text><text x="72" y="316" class="ty">mi_bench.rs</text><text x="148" y="316" class="comment"> ← bench</text>
+  <text x="30" y="316" xml:space="preserve"><tspan class="code">    └── </tspan><tspan class="ty">mi_bench.rs</tspan><tspan class="comment"> ← bench</tspan></text>
 
   <!-- ===== COLUMNA DERECHA: Código del bench ===== -->
   <rect x="296" y="68" width="544" height="356" rx="6" fill="#252526" stroke="#CE422B" stroke-width="2"/>
@@ -56,31 +56,31 @@
   <rect x="296" y="80" width="544" height="14" fill="#2d2d2d"/>
   <text x="312" y="87" class="label" font-weight="bold" fill="#CE422B">benches/mi_bench.rs</text>
 
-  <text x="306" y="112" class="kw">use </text><text x="328" y="112" class="ty">criterion</text><text x="376" y="112" class="code">::{</text><text x="400" y="112" class="fn">black_box</text><text x="452" y="112" class="code">, </text><text x="460" y="112" class="fn">criterion_group</text><text x="556" y="112" class="code">, </text><text x="564" y="112" class="fn">criterion_main</text><text x="656" y="112" class="code">, </text><text x="664" y="112" class="ty">Criterion</text><text x="712" y="112" class="code">};</text>
+  <text x="306" y="112" xml:space="preserve"><tspan class="kw">use </tspan><tspan class="ty">criterion</tspan><tspan class="code">::{</tspan><tspan class="fn">criterion_group</tspan><tspan class="code">, </tspan><tspan class="fn">criterion_main</tspan><tspan class="code">, </tspan><tspan class="ty">Criterion</tspan><tspan class="code">};</tspan></text>
 
-  <text x="306" y="134" class="kw">use </text><text x="328" y="134" class="ty">mi_crate</text><text x="374" y="134" class="code">::</text><text x="380" y="134" class="fn">mi_funcion</text><text x="436" y="134" class="code">;</text>
+  <text x="306" y="134" xml:space="preserve"><tspan class="kw">use </tspan><tspan class="ty">mi_crate</tspan><tspan class="code">::</tspan><tspan class="fn">mi_funcion</tspan><tspan class="code">;</tspan></text>
 
   <!-- función de benchmark -->
-  <text x="306" y="158" class="kw">fn </text><text x="322" y="158" class="fn">bench_mi_funcion</text><text x="420" y="158" class="code">(c: &amp;</text><text x="452" y="158" class="kw">mut </text><text x="474" y="158" class="ty">Criterion</text><text x="522" y="158" class="code">) {</text>
+  <text x="306" y="158" xml:space="preserve"><tspan class="kw">fn </tspan><tspan class="fn">bench_mi_funcion</tspan><tspan class="code">(c: &amp;</tspan><tspan class="kw">mut </tspan><tspan class="ty">Criterion</tspan><tspan class="code">) {</tspan></text>
 
   <!-- bench_function simple -->
   <text x="322" y="176" class="comment">// Benchmark simple con nombre</text>
-  <text x="322" y="192" class="code">c.</text><text x="334" y="192" class="fn">bench_function</text><text x="418" y="192" class="code">(</text><text x="424" y="192" class="str">"mi_funcion_100"</text><text x="516" y="192" class="code">, |b| {</text>
-  <text x="336" y="208" class="code">b.</text><text x="348" y="208" class="fn">iter</text><text x="368" y="208" class="code">(|| </text><text x="386" y="208" class="fn">mi_funcion</text><text x="440" y="208" class="code">(</text><text x="446" y="208" class="fn">black_box</text><text x="494" y="208" class="code">(</text><text x="500" y="208" class="num">100</text><text x="518" y="208" class="code">)))</text>
+  <text x="322" y="192" xml:space="preserve"><tspan class="code">c.</tspan><tspan class="fn">bench_function</tspan><tspan class="code">(</tspan><tspan class="str">"mi_funcion_100"</tspan><tspan class="code">, |b| {</tspan></text>
+  <text x="336" y="208" xml:space="preserve"><tspan class="code">b.</tspan><tspan class="fn">iter</tspan><tspan class="code">(|| </tspan><tspan class="fn">mi_funcion</tspan><tspan class="code">(</tspan><tspan class="fn">black_box</tspan><tspan class="code">(</tspan><tspan class="num">100</tspan><tspan class="code">)))</tspan></text>
   <text x="322" y="224" class="code">});</text>
 
   <!-- BenchmarkGroup -->
   <text x="322" y="248" class="comment">// Grupo para comparar variantes</text>
-  <text x="322" y="264" class="kw">let mut </text><text x="364" y="264" class="code">group = c.</text><text x="424" y="264" class="fn">benchmark_group</text><text x="520" y="264" class="code">(</text><text x="526" y="264" class="str">"fibonacci"</text><text x="584" y="264" class="code">);</text>
-  <text x="322" y="280" class="code">group.</text><text x="358" y="280" class="fn">bench_function</text><text x="442" y="280" class="code">(</text><text x="448" y="280" class="str">"recursivo"</text><text x="510" y="280" class="code">, |b| b.</text><text x="558" y="280" class="fn">iter</text><text x="578" y="280" class="code">(|| </text><text x="596" y="280" class="fn">fib_rec</text><text x="634" y="280" class="code">(</text><text x="640" y="280" class="fn">black_box</text><text x="688" y="280" class="code">(</text><text x="694" y="280" class="num">20</text><text x="706" y="280" class="code">))));</text>
-  <text x="322" y="296" class="code">group.</text><text x="358" y="296" class="fn">bench_function</text><text x="442" y="296" class="code">(</text><text x="448" y="296" class="str">"iterativo"</text><text x="510" y="296" class="code">, |b| b.</text><text x="558" y="296" class="fn">iter</text><text x="578" y="296" class="code">(|| </text><text x="596" y="296" class="fn">fib_iter</text><text x="636" y="296" class="code">(</text><text x="642" y="296" class="fn">black_box</text><text x="690" y="296" class="code">(</text><text x="696" y="296" class="num">20</text><text x="708" y="296" class="code">))));</text>
-  <text x="322" y="312" class="code">group.</text><text x="358" y="312" class="fn">finish</text><text x="394" y="312" class="code">();</text><text x="416" y="312" class="comment">  // ← importante, volcar resultados</text>
+  <text x="322" y="264" xml:space="preserve"><tspan class="kw">let mut </tspan><tspan class="code">group = c.</tspan><tspan class="fn">benchmark_group</tspan><tspan class="code">(</tspan><tspan class="str">"fibonacci"</tspan><tspan class="code">);</tspan></text>
+  <text x="322" y="280" xml:space="preserve"><tspan class="code">group.</tspan><tspan class="fn">bench_function</tspan><tspan class="code">(</tspan><tspan class="str">"recursivo"</tspan><tspan class="code">, |b| b.</tspan><tspan class="fn">iter</tspan><tspan class="code">(|| </tspan><tspan class="fn">fib_rec</tspan><tspan class="code">(</tspan><tspan class="fn">black_box</tspan><tspan class="code">(</tspan><tspan class="num">20</tspan><tspan class="code">))));</tspan></text>
+  <text x="322" y="296" xml:space="preserve"><tspan class="code">group.</tspan><tspan class="fn">bench_function</tspan><tspan class="code">(</tspan><tspan class="str">"iterativo"</tspan><tspan class="code">, |b| b.</tspan><tspan class="fn">iter</tspan><tspan class="code">(|| </tspan><tspan class="fn">fib_iter</tspan><tspan class="code">(</tspan><tspan class="fn">black_box</tspan><tspan class="code">(</tspan><tspan class="num">20</tspan><tspan class="code">))));</tspan></text>
+  <text x="322" y="312" xml:space="preserve"><tspan class="code">group.</tspan><tspan class="fn">finish</tspan><tspan class="code">();</tspan><tspan class="comment">  // ← importante, volcar resultados</tspan></text>
 
   <text x="306" y="330" class="code">}</text>
 
   <!-- macros -->
-  <text x="306" y="354" class="fn">criterion_group!</text><text x="408" y="354" class="code">(benches, bench_mi_funcion);</text>
-  <text x="306" y="370" class="fn">criterion_main!</text><text x="404" y="370" class="code">(benches);</text><text x="480" y="370" class="comment">  // genera el fn main()</text>
+  <text x="306" y="354" xml:space="preserve"><tspan class="fn">criterion_group!</tspan><tspan class="code">(benches, bench_mi_funcion);</tspan></text>
+  <text x="306" y="370" xml:space="preserve"><tspan class="fn">criterion_main!</tspan><tspan class="code">(benches);</tspan><tspan class="comment">  // genera el fn main()</tspan></text>
 
   <text x="306" y="392" class="comment">// Ejecutar con:</text>
   <text x="306" y="408" class="code">// cargo bench</text>
@@ -89,10 +89,10 @@
   <!-- ===== NOTAS black_box ===== -->
   <rect x="20" y="336" width="260" height="88" rx="6" fill="#2d2d2d" stroke="#CE422B" stroke-width="1"/>
   <text x="36" y="356" class="label" font-weight="bold" fill="#CE422B">black_box</text>
-  <text x="30" y="374" class="small">Impide que el compilador elimine</text>
-  <text x="30" y="390" class="small">el cómputo como "dead code".</text>
-  <text x="30" y="410" class="code" fill="#f44747">❌ </text><text x="48" y="410" class="code">b.iter(|| </text><text x="106" y="410" class="fn">fib</text><text x="124" y="410" class="code">(20))</text>
-  <text x="30" y="426" class="code" fill="#4ec9b0">✓ </text><text x="48" y="426" class="code">b.iter(|| </text><text x="106" y="426" class="fn">fib</text><text x="124" y="426" class="code">(</text><text x="130" y="426" class="fn">black_box</text><text x="178" y="426" class="code">(20)))</text>
+  <text x="30" y="374" class="small">Oculta el valor al compilador, que</text>
+  <text x="30" y="390" class="small">no puede calcularlo antes.</text>
+  <text x="30" y="410" xml:space="preserve"><tspan class="code" fill="#f44747">❌ </tspan><tspan class="code">b.iter(|| </tspan><tspan class="fn">fib</tspan><tspan class="code">(20))</tspan></text>
+  <text x="30" y="426" xml:space="preserve"><tspan class="code" fill="#4ec9b0">✓ </tspan><tspan class="code">b.iter(|| </tspan><tspan class="fn">fib</tspan><tspan class="code">(</tspan><tspan class="fn">black_box</tspan><tspan class="code">(20)))</tspan></text>
 
   <!-- ===== CICLO DE EJECUCIÓN ===== -->
   <rect x="20" y="436" width="820" height="68" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>

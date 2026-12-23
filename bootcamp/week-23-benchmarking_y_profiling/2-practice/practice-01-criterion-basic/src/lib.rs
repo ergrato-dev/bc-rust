@@ -1,5 +1,7 @@
-/// Fibonacci recursivo (lento — para benchmarking de comparación).
-pub fn fib_recursive(n: u64) -> u64 {
+//! Práctica 01: Dos implementaciones de Fibonacci para comparar
+
+/// Fibonacci recursivo: repite muchísimo trabajo.
+pub fn fib_recursive(n: u32) -> u64 {
     match n {
         0 => 0,
         1 => 1,
@@ -7,16 +9,9 @@ pub fn fib_recursive(n: u64) -> u64 {
     }
 }
 
-/// Fibonacci iterativo (rápido).
-pub fn fib_iterative(n: u64) -> u64 {
-    if n == 0 {
-        return 0;
-    }
-    let (mut a, mut b) = (0u64, 1u64);
-    for _ in 1..n {
-        (a, b) = (b, a + b);
-    }
-    b
+/// Fibonacci iterativo, válido hasta `n = 90`.
+pub fn fib_iterative(n: u32) -> u64 {
+    todo!("Avanza con un bucle, guardando solo los dos últimos valores")
 }
 
 #[cfg(test)]
@@ -25,12 +20,13 @@ mod tests {
 
     #[test]
     fn both_implementations_match() {
-        for i in 0..=15 {
-            assert_eq!(
-                fib_recursive(i),
-                fib_iterative(i),
-                "Fibonacci({i}) debe coincidir"
-            );
+        for n in 0..=15 {
+            assert_eq!(fib_recursive(n), fib_iterative(n), "n = {n}");
         }
+    }
+
+    #[test]
+    fn iterative_reaches_90() {
+        assert_eq!(fib_iterative(90), 2_880_067_194_370_816_120);
     }
 }

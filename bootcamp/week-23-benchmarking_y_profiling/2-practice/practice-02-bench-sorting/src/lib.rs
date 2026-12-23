@@ -1,84 +1,95 @@
-/// Ordenamiento burbuja O(n²).
-pub fn bubble_sort(data: &mut Vec<i64>) {
-    let n = data.len();
-    for i in 0..n {
-        for j in 0..n - 1 - i {
-            if data[j] > data[j + 1] {
-                data.swap(j, j + 1);
+//! Práctica 02: Algoritmos de ordenación para comparar
+//!
+//! `bubble_sort` está resuelto.
+
+/// Burbuja: O(n²). Se detiene si una pasada no cambia nada.
+pub fn bubble_sort(data: &mut [i64]) {
+    for end in (1..data.len()).rev() {
+        let mut swapped = false;
+        for i in 0..end {
+            if data[i] > data[i + 1] {
+                data.swap(i, i + 1);
+                swapped = true;
             }
         }
-    }
-}
-
-/// Ordenamiento por inserción O(n²) pero eficiente para datos casi ordenados.
-pub fn insertion_sort(data: &mut Vec<i64>) {
-    for i in 1..data.len() {
-        let key = data[i];
-        let mut j = i;
-        while j > 0 && data[j - 1] > key {
-            data[j] = data[j - 1];
-            j -= 1;
+        if !swapped {
+            return;
         }
-        data[j] = key;
     }
 }
 
-/// Mergesort O(n log n).
-pub fn mergesort(data: &mut Vec<i64>) {
-    let len = data.len();
-    if len <= 1 {
-        return;
-    }
-    let mid = len / 2;
-    let mut left = data[..mid].to_vec();
-    let mut der = data[mid..].to_vec();
-    mergesort(&mut left);
-    mergesort(&mut der);
-    let (mut i, mut j, mut k) = (0, 0, 0);
-    while i < left.len() && j < der.len() {
-        if left[i] <= der[j] {
-            data[k] = left[i];
-            i += 1;
-        } else {
-            data[k] = der[j];
-            j += 1;
-        }
-        k += 1;
-    }
-    while i < left.len() {
-        data[k] = left[i];
-        i += 1;
-        k += 1;
-    }
-    while j < der.len() {
-        data[k] = der[j];
-        j += 1;
-        k += 1;
-    }
+/// Inserción: O(n²), pero casi lineal si los datos están casi ordenados.
+pub fn insertion_sort(data: &mut [i64]) {
+    todo!("Inserta cada elemento en su sitio entre los anteriores")
 }
 
-/// Ordena usando la implementación de la biblioteca estándar (pdqsort).
-pub fn stdlib_sort(data: &mut Vec<i64>) {
-    data.sort();
+/// Mezcla: O(n log n), con memoria auxiliar.
+pub fn merge_sort(data: &mut [i64]) {
+    todo!("Ordena cada mitad y mézclalas")
+}
+
+/// La ordenación de la biblioteca estándar.
+pub fn std_sort(data: &mut [i64]) {
+    data.sort_unstable();
+}
+
+/// Números pseudoaleatorios, siempre los mismos: así los benchmarks se repiten.
+pub fn random_data(len: usize) -> Vec<i64> {
+    let mut x = 12345_u64;
+    (0..len)
+        .map(|_| {
+            x = x.wrapping_mul(6364136223846793005).wrapping_add(1);
+            (x >> 33) as i64
+        })
+        .collect()
+}
+
+/// Datos ordenados, salvo un elemento de cada cien.
+pub fn almost_sorted(len: usize) -> Vec<i64> {
+    let mut data: Vec<i64> = (0..len as i64).collect();
+    for i in (1..len).step_by(100) {
+        data.swap(i - 1, i);
+    }
+    data
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn check(mut data: Vec<i64>, f: fn(&mut Vec<i64>)) {
-        let mut expected = data.clone();
-        expected.sort();
-        f(&mut data);
-        assert_eq!(data, expected);
+    fn check(sort: fn(&mut [i64])) {
+        for data in [
+            vec![],
+            vec![1],
+            vec![3, 1, 3, -2],
+            random_data(257),
+            almost_sorted(300),
+        ] {
+            let mut expected = data.clone();
+            expected.sort();
+            let mut actual = data;
+            sort(&mut actual);
+            assert_eq!(actual, expected);
+        }
     }
 
     #[test]
-    fn all_algorithms_correct() {
-        let data = vec![5, 3, 8, 1, 9, 2, 7, 4, 6, 0];
-        check(data.clone(), bubble_sort);
-        check(data.clone(), insertion_sort);
-        check(data.clone(), mergesort);
-        check(data.clone(), stdlib_sort);
+    fn bubble_sort_works() {
+        check(bubble_sort);
+    }
+
+    #[test]
+    fn insertion_sort_works() {
+        check(insertion_sort);
+    }
+
+    #[test]
+    fn merge_sort_works() {
+        check(merge_sort);
+    }
+
+    #[test]
+    fn std_sort_works() {
+        check(std_sort);
     }
 }

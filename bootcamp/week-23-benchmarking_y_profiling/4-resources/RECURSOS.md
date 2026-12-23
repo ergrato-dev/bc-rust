@@ -9,4 +9,4 @@
 ## 📚 Artículos
 
 - [How to write fast Rust code](https://likebike.com/posts/How_To_Write_Fast_Rust_Code.html)
-- [Measuring performance in Rust](https://doc.rust-lang.org/book/ch14-00-more-about-cargo.html)
+- [Iteradores y bucles: rendimiento (The Book)](https://doc.rust-lang.org/book/ch13-04-performance.html)

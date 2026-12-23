@@ -1,17 +1,33 @@
 # Práctica 02 — Benchmarking de Algoritmos de Ordenamiento
 
 ## 🎯 Objetivo
-Comparar 4 algoritmos de ordenamiento con Criterion y `BenchmarkId` para múltiples tamaños de entrada.
+Comparar cuatro algoritmos con varios tamaños y varios tipos de datos.
+
+## 📋 Instrucciones
+
+`bubble_sort` y su benchmark están resueltos y sirven de modelo. Completa:
+
+1. `insertion_sort` y `merge_sort`
+2. En `bench_random`, las medidas de los otros tres algoritmos
+3. `bench_almost_sorted`: los cuatro, con datos casi ordenados
 
 ## 🛠️ Cómo ejecutar
 
 ```bash
-cargo bench
-# Reportes HTML en target/criterion/sorting/report/index.html
+cargo test
+cargo bench                    # todo
+cargo bench -- random/std      # solo las medidas cuyo nombre lo contiene
 ```
 
 ## ✅ Criterios de Aceptación
 
-- [ ] 4 algoritmos implementados y correctos (`cargo test`)
-- [ ] Benchmark con 3 tamaños: 100, 1_000, 5_000
-- [ ] `stdlib_sort` más rápido que `bubble_sort` en tamaños grandes
+- [ ] `cargo test` pasa (4 tests)
+- [ ] 12 medidas con datos aleatorios y 4 con datos casi ordenados
+- [ ] Con los tiempos de 1000 y 5000 elementos, sabes reconocer qué algoritmos son O(n²)
+- [ ] Sabes explicar por qué un algoritmo O(n²) gana con datos casi ordenados
+
+## 💡 Pistas
+
+- Al multiplicar los datos por 5, un algoritmo O(n²) tarda unas 25 veces más
+- `merge_sort` recibe un slice: `split_at_mut` lo divide en dos mitades
+- Copia las mitades ordenadas antes de mezclar, o las sobrescribirás

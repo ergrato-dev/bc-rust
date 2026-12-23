@@ -34,7 +34,7 @@ externo() {
 BASE=(-L "dependency=${CARGO_TARGET_DIR:-target}/debug/deps")
 
 shopt -s nullglob
-for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22; do
+for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23; do
   case $semana in
     # shellcheck disable=SC2207
     17) EXTERNOS=("${BASE[@]}" $(externos_de project-task-api))
@@ -84,6 +84,9 @@ excluir() { printf -- '--exclude %s ' "$@"; }
 
 # shellcheck disable=SC2046
 cargo check --locked --workspace $(excluir "${NO_COMPILAN[@]}")
+# cargo test no compila los benchmarks (sem. 23)
+# shellcheck disable=SC2046
+cargo check --locked --workspace --benches $(excluir "${NO_COMPILAN[@]}" "${TESTS_NO_COMPILAN[@]}")
 # shellcheck disable=SC2046
 cargo test --locked --workspace --no-run \
   $(excluir "${NO_COMPILAN[@]}" "${TESTS_NO_COMPILAN[@]}")

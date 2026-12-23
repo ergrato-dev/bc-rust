@@ -1,55 +1,45 @@
-/// Busca el máximo de un slice — versión v1 (simple).
-pub fn max_v1(data: &[i64]) -> Option<i64> {
-    if data.is_empty() {
-        return None;
-    }
-    let mut max = data[0];
-    for &x in &data[1..] {
-        if x > max {
-            max = x;
-        }
-    }
-    Some(max)
-}
+//! Proyecto: Optimizar midiendo
+//!
+//! Las versiones `_v1` son correctas y lentas: no las cambies, son la referencia.
 
-/// Busca el máximo — versión v2 (usando iterator fold).
-pub fn max_v2(data: &[i64]) -> Option<i64> {
-    data.iter().copied().reduce(i64::max)
-}
+use std::collections::HashSet;
 
-/// Cuenta ocurrencias — v1 (con HashMap allocation).
-pub fn count_v1(data: &[i64], target: i64) -> usize {
-    data.iter().filter(|&&x| x == target).count()
-}
-
-/// Suma de cuadrados — v1 (collect intermedio).
+/// Suma de cuadrados. Guarda los cuadrados en un `Vec` que solo usa una vez.
 pub fn sum_squares_v1(data: &[i64]) -> i64 {
     let squares: Vec<i64> = data.iter().map(|x| x * x).collect();
     squares.iter().sum()
 }
 
-/// Suma de cuadrados — v2 (sin allocación intermedia).
+/// Suma de cuadrados sin reservar memoria.
 pub fn sum_squares_v2(data: &[i64]) -> i64 {
-    data.iter().map(|x| x * x).sum()
+    todo!("Suma sin guardar los cuadrados")
 }
 
-/// Concatena strings — v1 (+ operator, cuadrático).
-pub fn concatenate_v1(words: &[&str]) -> String {
+/// Une las palabras. Cada vuelta copia todo lo anterior en un `String` nuevo.
+pub fn join_v1(words: &[&str]) -> String {
     let mut result = String::new();
-    for &p in words {
-        result = result + p;
+    for word in words {
+        result = format!("{result}{word}");
     }
     result
 }
 
-/// Concatena strings — v2 (pre-alloca con capacity).
-pub fn concatenate_v2(words: &[&str]) -> String {
-    let capacity: usize = words.iter().map(|s| s.len()).sum();
-    let mut result = String::with_capacity(capacity);
-    for &p in words {
-        result.push_str(p);
-    }
-    result
+/// Une las palabras con una sola reserva de memoria.
+pub fn join_v2(words: &[&str]) -> String {
+    todo!("Calcula antes cuánta memoria hace falta")
+}
+
+/// Indica si hay valores repetidos. Compara cada par: O(n²).
+pub fn has_duplicates_v1(data: &[i64]) -> bool {
+    data.iter()
+        .enumerate()
+        .any(|(i, x)| data[i + 1..].contains(x))
+}
+
+/// Indica si hay valores repetidos, en una sola pasada.
+pub fn has_duplicates_v2(data: &[i64]) -> bool {
+    let _seen: HashSet<i64> = HashSet::new();
+    todo!("Recuerda los valores vistos")
 }
 
 #[cfg(test)]
@@ -57,22 +47,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn max_matches() {
-        let d = vec![3i64, 1, 4, 1, 5, 9, 2, 6];
-        assert_eq!(max_v1(&d), max_v2(&d));
-        assert_eq!(max_v1(&d), Some(9));
-    }
-
-    #[test]
     fn sum_squares_match() {
-        let d: Vec<i64> = (1..=10).collect();
-        assert_eq!(sum_squares_v1(&d), sum_squares_v2(&d));
-        assert_eq!(sum_squares_v1(&d), 385);
+        for data in [&[][..], &[-3], &[1, 2, 3, 4]] {
+            assert_eq!(sum_squares_v1(data), sum_squares_v2(data));
+        }
     }
 
     #[test]
-    fn concatenate_matches() {
-        let words = ["hola", " ", "mundo"];
-        assert_eq!(concatenate_v1(&words), concatenate_v2(&words));
+    fn join_matches() {
+        for words in [&[][..], &["hola"], &["año", " ", "nuevo"]] {
+            assert_eq!(join_v1(words), join_v2(words));
+        }
+    }
+
+    #[test]
+    fn join_v2_reserves_once() {
+        // Una capacidad sin margen indica que no hubo que ampliar la memoria
+        let joined = join_v2(&["abc"; 100]);
+        assert_eq!(joined.capacity(), joined.len());
+    }
+
+    #[test]
+    fn has_duplicates_matches() {
+        for data in [&[][..], &[1], &[1, 2, 3], &[1, 2, 1], &[5, 5]] {
+            assert_eq!(has_duplicates_v1(data), has_duplicates_v2(data));
+        }
     }
 }

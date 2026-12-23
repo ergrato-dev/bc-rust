@@ -4,7 +4,7 @@ services:
   #   docker compose run --rm rust-dev cargo run -p <paquete>
   rust-dev:
     build: .
-    image: bc-rust:2.1
+    image: bc-rust:2.2
     volumes:
       - .:/workspace
       - cargo-cache:/usr/local/cargo/registry
@@ -19,7 +19,7 @@ services:
   # Misma verificación que ejecuta el CI
   rust-check:
     build: .
-    image: bc-rust:2.1
+    image: bc-rust:2.2
     volumes:
       - .:/workspace
       - cargo-cache:/usr/local/cargo/registry

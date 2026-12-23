@@ -12,12 +12,12 @@
 
 ## 🧠 Conocimiento (30 pts)
 
-1. ¿Qué problema resuelve Criterion vs el bench estándar de Rust? (5 pts)
+1. ¿Qué aporta Criterion frente a medir con `Instant::now()`? (5 pts)
 2. ¿Qué es la varianza estadística en benchmarks y cómo afecta los resultados? (5 pts)
 3. ¿Qué es un flamegraph y qué información proporciona? (5 pts)
-4. ¿Cuándo es apropiado usar SIMD? (5 pts)
-5. ¿Qué es "microbenchmark fallacy" y cómo evitarla? (5 pts)
-6. ¿Qué hace `black_box` en Criterion? (5 pts)
+4. ¿Por qué el compilador vectoriza la suma de enteros y no la de `f32`? (5 pts)
+5. ¿Por qué un microbenchmark puede mejorar sin que el programa mejore? (5 pts)
+6. ¿Qué hace `std::hint::black_box`? (5 pts)
 
 ---
 
@@ -34,4 +34,4 @@
 |----------|--------|
 | Al menos 3 benchmarks comparando implementaciones | 15 pts |
 | Optimización demostrable entre v1 y v2 | 10 pts |
-| `cargo bench` sin errores | 5 pts |
+| `RESULTADOS.md` con tabla y conclusiones | 5 pts |
