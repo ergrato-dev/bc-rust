@@ -220,7 +220,6 @@ napi-derive = "3.7.2"
 napi-build = "2.6.0"
 wasm-bindgen = "0.2.129"
 wasm-bindgen-test = "0.3.79"
-js-sys = "0.3.106"
 wasmtime = "48.0.11"
 criterion = { version = "0.8.1", features = ["html_reports"] }
 heapless = "0.9.4"

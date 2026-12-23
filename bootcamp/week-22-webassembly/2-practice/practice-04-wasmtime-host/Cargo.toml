@@ -9,4 +9,3 @@ path = "src/main.rs"
 
 [dependencies]
 wasmtime.workspace = true
-anyhow.workspace = true

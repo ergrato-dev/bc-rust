@@ -101,15 +101,15 @@
 
   <text x="36" y="445" class="bad">✗</text>
   <text x="52" y="445" class="code">std::thread</text>
-  <text x="160" y="445" class="small">Single-threaded (salvo SharedArrayBuffer experimental)</text>
+  <text x="160" y="445" class="small">Compila, pero entra en panic: no hay hilos</text>
 
   <text x="36" y="462" class="bad">✗</text>
   <text x="52" y="462" class="code">std::fs</text>
-  <text x="160" y="462" class="small">Sin filesystem — usar APIs del host o wasm32-wasip1</text>
+  <text x="160" y="462" class="small">Devuelve un error: usar el host o wasm32-wasip1</text>
 
   <text x="36" y="479" class="bad">✗</text>
   <text x="52" y="479" class="code">println!</text>
-  <text x="160" y="479" class="small">Sin stdout — usar web_sys::console::log_1</text>
+  <text x="160" y="479" class="small">No imprime nada: usar web_sys::console::log_1</text>
 
   <text x="430" y="445" class="good">✓</text>
   <text x="446" y="445" class="code">wasm-bindgen-futures</text>

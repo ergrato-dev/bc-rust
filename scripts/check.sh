@@ -34,7 +34,7 @@ externo() {
 BASE=(-L "dependency=${CARGO_TARGET_DIR:-target}/debug/deps")
 
 shopt -s nullglob
-for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21; do
+for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22; do
   case $semana in
     # shellcheck disable=SC2207
     17) EXTERNOS=("${BASE[@]}" $(externos_de project-task-api))
@@ -52,6 +52,11 @@ for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21; do
           $(externo practice-04-napi-basic napi_derive so)) ;;
     # shellcheck disable=SC2207
     21) EXTERNOS=("${BASE[@]}" $(externo practice-01-api-ergonomics thiserror rlib)) ;;
+    # shellcheck disable=SC2046,SC2207
+    22) CARGO_MANIFEST_DIR=$(echo "$PWD"/bootcamp/week-22-*/2-practice/practice-01-wasm-bindgen)
+        export CARGO_MANIFEST_DIR # la lee la macro wasm_bindgen
+        EXTERNOS=("${BASE[@]}" $(externos_de practice-01-wasm-bindgen)
+          $(externo practice-04-wasmtime-host wasmtime rlib)) ;;
   esac
   # Desde la semana 13 el glosario está en 4-resources
   for md in bootcamp/week-"$semana"-*/{README.md,1-theory/*.md,5-glossary/*.md,4-resources/GLOSARIO.md}; do

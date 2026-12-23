@@ -1,40 +1,32 @@
 # Práctica 01 — `wasm-bindgen` Básico
 
 ## 🎯 Objetivo
-Exponer funciones Rust a JavaScript usando `#[wasm_bindgen]` y compilar a WASM.
+Compilar funciones de Rust a WASM y llamarlas desde JavaScript.
 
 ## 📋 Instrucciones
 
-1. Implementar `greet(name: &str) -> String` con `#[wasm_bindgen]`
-2. Implementar `sum(a: i32, b: i32) -> i32`
-3. Implementar `reverse(s: &str) -> String`
-4. Compilar con `wasm-pack build --target nodejs`
-5. Probar desde Node.js
+`greet` está resuelta y sirve de modelo. Completa:
 
-## 🛠️ Cómo compilar y probar
+1. `sum` y `reverse`: su código
+2. El atributo que las exporta a JavaScript
+
+## 🛠️ Cómo probar
+
+Desde el contenedor del bootcamp, que ya trae `wasm-pack` y Node.js, y en la carpeta de la práctica:
 
 ```bash
-# Compilar para Node.js
-wasm-pack build --target nodejs
-
-# Probar desde Node.js
-node -e "
-const wasm = require('./pkg/practice_01_wasm_bindgen.js');
-console.log(wasm.greet('Mundo'));     // ¡Hola, Mundo!
-console.log(wasm.suma(2, 3));         // 5
-console.log(wasm.invertir('Rust'));   // tsuR
-"
-
-# Ejecutar tests nativos (no WASM)
-cargo test
-
-# Ejecutar tests WASM
-wasm-pack test --node
+cargo test                                          # la lógica, en nativo
+wasm-pack build --target nodejs && node check.cjs   # el paquete, desde JavaScript
 ```
 
 ## ✅ Criterios de Aceptación
 
-- [ ] `wasm-pack build --target nodejs` sin errores
-- [ ] Las 3 funciones accesibles desde Node.js
-- [ ] `cargo test` pasa
+- [ ] `cargo test` pasa (3 tests)
+- [ ] `node check.cjs` imprime `Correcto`
 - [ ] `cargo clippy -- -D warnings` pasa limpio
+- [ ] Has abierto `pkg/practice_01_wasm_bindgen.d.ts` y sabes de dónde sale cada tipo
+
+## 💡 Pistas
+
+- `cargo test` pasa aunque no exportes nada: compila para tu máquina, no para WASM. Lo que comprueba la exportación es `check.cjs`
+- Si Node.js dice que `sum is not a function`, falta el atributo

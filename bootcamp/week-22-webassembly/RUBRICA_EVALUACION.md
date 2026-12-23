@@ -27,7 +27,7 @@
 ## 🧠 Evaluación de Conocimiento (30 pts)
 
 1. ¿Qué es WebAssembly y cuáles son sus ventajas sobre JavaScript puro? (5 pts)
-2. ¿Por qué no se puede usar `std::thread` en WASM? (5 pts)
+2. ¿Qué pasa si llamas a `std::thread::spawn` o a `println!` en `wasm32-unknown-unknown`? (5 pts)
 3. ¿Qué diferencia hay entre `wasm32-unknown-unknown` y `wasm32-wasip1`? (5 pts)
 4. ¿Qué hace `wasm-bindgen` a nivel de código? (5 pts)
 5. ¿Cómo se transfieren strings entre WASM y JavaScript? (5 pts)
@@ -56,7 +56,7 @@
 | Criterio | Puntos |
 |----------|--------|
 | Funciones aritméticas básicas accesibles desde JS/Node | 10 pts |
-| Struct `Calculadora` con `#[wasm_bindgen]` y estado | 10 pts |
+| Struct `Calculator` con `#[wasm_bindgen]` y estado | 10 pts |
 | Tests con `wasm-bindgen-test` | 5 pts |
 | `wasm-pack build` sin warnings | 5 pts |
 

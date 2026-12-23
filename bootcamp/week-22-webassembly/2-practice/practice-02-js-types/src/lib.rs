@@ -1,29 +1,33 @@
+//! Práctica 02: Tipos en la frontera entre JavaScript y Rust
+//!
+//! `squares` está resuelta y sirve de modelo.
+
 use wasm_bindgen::prelude::*;
 
-/// Retorna el cuadrado de cada número en el arreglo.
-///
-/// Demuestra cómo pasar y retornar `Vec<f64>` a través de la frontera WASM/JS.
+/// Cuadrado de cada número. `Float64Array` en los dos sentidos.
 #[wasm_bindgen]
 pub fn squares(values: &[f64]) -> Vec<f64> {
     values.iter().map(|x| x * x).collect()
 }
 
-/// Filtra solo los valores positivos del arreglo.
-#[wasm_bindgen]
-pub fn only_positives(values: &[f64]) -> Vec<f64> {
-    values.iter().copied().filter(|x| *x > 0.0).collect()
-}
-
-/// Retorna `true` si todos los elementos son pares.
+/// Indica si todos los números son pares. Recibe un `Int32Array`.
 #[wasm_bindgen]
 pub fn all_even(values: &[i32]) -> bool {
-    values.iter().all(|x| x % 2 == 0)
+    todo!("Comprueba todos los valores")
 }
 
-/// Convierte un slice de strings en sus longitudes.
+/// Media de los valores, o `undefined` en JavaScript si no hay ninguno.
 #[wasm_bindgen]
-pub fn longitudes(words: Vec<String>) -> Vec<u32> {
-    words.iter().map(|s| s.len() as u32).collect()
+pub fn mean(values: &[f64]) -> Option<f64> {
+    todo!("Trata aparte el caso sin valores")
+}
+
+/// Longitud de cada palabra, igual que `palabra.length` en JavaScript.
+///
+/// JavaScript no cuenta bytes ni caracteres, sino unidades UTF-16.
+#[wasm_bindgen]
+pub fn lengths(words: Vec<String>) -> Vec<u32> {
+    todo!("Cuenta unidades UTF-16")
 }
 
 #[cfg(test)]
@@ -31,18 +35,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn squares_correct() {
-        assert_eq!(squares(&[1.0, 2.0, 3.0]), vec![1.0, 4.0, 9.0]);
+    fn squares_each_value() {
+        assert_eq!(squares(&[1.0, -2.0, 3.0]), [1.0, 4.0, 9.0]);
     }
 
     #[test]
-    fn only_positives_filters() {
-        assert_eq!(only_positives(&[-1.0, 2.0, -3.0, 4.0]), vec![2.0, 4.0]);
-    }
-
-    #[test]
-    fn all_even_correct() {
-        assert!(all_even(&[2, 4, 6]));
+    fn all_even_checks_every_value() {
+        assert!(all_even(&[2, 0, -6]));
         assert!(!all_even(&[2, 3, 6]));
+        assert!(all_even(&[]));
+    }
+
+    #[test]
+    fn mean_of_nothing_is_none() {
+        assert_eq!(mean(&[1.0, 2.0, 6.0]), Some(3.0));
+        assert_eq!(mean(&[]), None);
+    }
+
+    #[test]
+    fn lengths_match_javascript() {
+        let words = ["año", "🦀", ""].map(String::from).to_vec();
+        assert_eq!(lengths(words), [3, 2, 0]);
     }
 }

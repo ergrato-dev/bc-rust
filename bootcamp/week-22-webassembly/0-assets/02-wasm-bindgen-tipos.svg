@@ -116,12 +116,12 @@
 
   <!-- Rust struct -->
   <text x="456" y="330" class="attr">#[wasm_bindgen]</text>
-  <text x="456" y="346" class="kw">pub </text><text x="478" y="346" class="kw">struct </text><text x="518" y="346" class="ty">Contador </text><text x="568" y="346" class="code">{ valor: </text><text x="630" y="346" class="ty">i32 </text><text x="654" y="346" class="code">}</text>
+  <text x="456" y="346" xml:space="preserve"><tspan class="kw">pub </tspan><tspan class="kw">struct </tspan><tspan class="ty">Cesta </tspan><tspan class="code">{ precios: </tspan><tspan class="ty">Vec&lt;f64&gt; </tspan><tspan class="code">}</tspan></text>
 
   <text x="456" y="364" class="attr">#[wasm_bindgen]</text>
-  <text x="456" y="380" class="kw">impl </text><text x="487" y="380" class="ty">Contador </text><text x="537" y="380" class="code">{</text>
+  <text x="456" y="380" xml:space="preserve"><tspan class="kw">impl </tspan><tspan class="ty">Cesta </tspan><tspan class="code">{</tspan></text>
   <text x="470" y="396" class="attr">#[wasm_bindgen(constructor)]</text>
-  <text x="470" y="412" class="kw">pub fn </text><text x="508" y="412" class="fn">new</text><text x="526" y="412" class="code">(inicial: </text><text x="590" y="412" class="ty">i32</text><text x="606" y="412" class="code">) → ...</text>
+  <text x="470" y="412" xml:space="preserve"><tspan class="kw">pub fn </tspan><tspan class="fn">new</tspan><tspan class="code">() → ...</tspan><tspan class="ty"></tspan><tspan class="code"></tspan></text>
   <text x="456" y="428" class="code">}</text>
 
   <!-- Arrow to JS class -->
@@ -130,15 +130,15 @@
   <!-- JS usage -->
   <rect x="700" y="330" width="130" height="80" rx="4" fill="#2d2d2d" stroke="#569cd6" stroke-width="1"/>
   <text x="765" y="348" class="small" text-anchor="middle" fill="#569cd6">JavaScript</text>
-  <text x="710" y="366" class="kw">const </text><text x="746" y="366" class="code">c = </text><text x="774" y="366" class="fn">new </text><text x="797" y="366" class="ty">Contador</text><text x="843" y="366" class="code">(0);</text>
-  <text x="710" y="382" class="code">c.</text><text x="722" y="382" class="fn">incrementar</text><text x="788" y="382" class="code">();</text>
-  <text x="710" y="398" class="fn">console</text><text x="754" y="398" class="code">.</text><text x="758" y="398" class="fn">log</text><text x="775" y="398" class="code">(c.</text><text x="793" y="398" class="fn">valor</text><text x="818" y="398" class="code">());</text>
-  <text x="710" y="414" class="code">c.</text><text x="722" y="414" class="fn">free</text><text x="746" y="414" class="code">();</text>
+  <text x="710" y="366" xml:space="preserve"><tspan class="kw">const </tspan><tspan class="code">c = </tspan><tspan class="fn">new </tspan><tspan class="ty">Cesta</tspan><tspan class="code">();</tspan></text>
+  <text x="710" y="382" xml:space="preserve"><tspan class="code">c.</tspan><tspan class="fn">agregar</tspan><tspan class="code">(12.5);</tspan></text>
+  <text x="710" y="398" xml:space="preserve"><tspan class="fn">console</tspan><tspan class="code">.</tspan><tspan class="fn">log</tspan><tspan class="code">(c.</tspan><tspan class="fn">total</tspan><tspan class="code">);</tspan></text>
+  <text x="710" y="414" xml:space="preserve"><tspan class="code">c.</tspan><tspan class="fn">free</tspan><tspan class="code">();</tspan></text>
 
   <!-- ===== NOTA FREE() ===== -->
   <rect x="20" y="418" width="400" height="46" rx="6" fill="#2d2d2d" stroke="#dcdcaa" stroke-width="1"/>
-  <text x="36" y="436" class="warn" font-size="12px" font-weight="bold">⚠ Importante: llamar .free()</text>
-  <text x="36" y="455" class="small">Los objetos WASM no son GC por JS. Llamar c.free() para evitar memory leaks.</text>
+  <text x="36" y="436" class="warn" font-size="12px" font-weight="bold" fill="#dcdcaa">⚠ Importante: llamar .free()</text>
+  <text x="36" y="455" class="small">El GC los libera, pero sin fecha. Con muchos objetos, llama a free().</text>
 
   <!-- Arrow marker small -->
   <defs>

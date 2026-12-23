@@ -8,6 +8,3 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 wasm-bindgen.workspace = true
-
-[dev-dependencies]
-wasm-bindgen-test.workspace = true

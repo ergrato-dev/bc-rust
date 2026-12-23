@@ -1,24 +1,34 @@
 # Práctica 02 — Tipos JS en WASM
 
 ## 🎯 Objetivo
-Pasar arrays, strings y tipos complejos entre JavaScript y Rust/WASM.
+Saber en qué se convierte cada tipo al cruzar la frontera entre JavaScript y Rust.
 
 ## 📋 Instrucciones
 
-1. Implementar funciones que operen sobre `&[f64]` y `Vec<f64>`
-2. Retornar `bool` desde WASM
-3. Trabajar con `Vec<String>` en la frontera WASM/JS
-4. Probar cómo JS ve los tipos retornados
+`squares` está resuelta y sirve de modelo. Completa:
+
+1. `all_even`: recibe un `Int32Array` y devuelve un `boolean`
+2. `mean`: devuelve `undefined` si no hay valores
+3. `lengths`: mide cada palabra como lo hace JavaScript
 
 ## 🛠️ Cómo probar
 
+Desde el contenedor del bootcamp, que ya trae `wasm-pack` y Node.js, y en la carpeta de la práctica:
+
 ```bash
-wasm-pack build --target nodejs
-cargo test
+cargo test                                          # la lógica, en nativo
+wasm-pack build --target nodejs && node check.cjs   # el paquete, desde JavaScript
 ```
 
 ## ✅ Criterios de Aceptación
 
-- [ ] Arrays JS (`Float64Array`) se pasan a Rust correctamente
-- [ ] Rust retorna arrays a JS
-- [ ] `cargo test` pasa
+- [ ] `cargo test` pasa (4 tests)
+- [ ] `node check.cjs` imprime `Correcto`
+- [ ] `cargo clippy -- -D warnings` pasa limpio
+- [ ] Sabes explicar por qué `"🦀".length` es 2 en JavaScript y `"🦀".len()` es 4 en Rust
+
+## 💡 Pistas
+
+- `None` llega a JavaScript como `undefined`
+- La media de cero valores sería `0.0 / 0.0`, que es `NaN`: compruébalo antes de dividir
+- `str::encode_utf16` recorre las unidades UTF-16

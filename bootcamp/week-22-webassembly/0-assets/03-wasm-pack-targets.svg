@@ -118,7 +118,7 @@
   <text x="36" y="346" class="cmd">wasm-pack build --dev --target nodejs</text>
 
   <text x="36" y="374" class="small">Build release (binario optimizado)</text>
-  <text x="36" y="390" class="cmd">wasm-pack build --release --target web</text>
+  <text x="36" y="390" class="cmd">wasm-pack build --target web</text>
 
   <text x="36" y="418" class="small">Tests en Node.js</text>
   <text x="36" y="434" class="cmd">wasm-pack test --node</text>

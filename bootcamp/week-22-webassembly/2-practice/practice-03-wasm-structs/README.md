@@ -1,24 +1,34 @@
 # Práctica 03 — Structs con `#[wasm_bindgen]`
 
 ## 🎯 Objetivo
-Exponer structs Rust con estado a JavaScript usando `#[wasm_bindgen]`.
+Convertir un struct de Rust en una clase de JavaScript.
 
 ## 📋 Instrucciones
 
-1. Implementar `struct Counter` con `#[wasm_bindgen]`
-2. Agregar `#[wasm_bindgen(constructor)]` para `new`
-3. Métodos `value`, `increment`, `decrement`, `reset`, `add`
-4. Compilar y verificar que desde JS se crea con `new Counter(0)`
+El código inicial es Rust normal: JavaScript no lo ve.
+
+1. Importa `wasm_bindgen::prelude::*` y exporta el struct y su bloque `impl`
+2. Haz que `new` sea el constructor de la clase
+3. Haz que `value` se lea como propiedad: `counter.value`, sin paréntesis
+4. Completa `increment`, `add` y `reset`
 
 ## 🛠️ Cómo probar
 
+Desde el contenedor del bootcamp, que ya trae `wasm-pack` y Node.js, y en la carpeta de la práctica:
+
 ```bash
-wasm-pack build --target nodejs
-cargo test
+cargo test                                          # la lógica, en nativo
+wasm-pack build --target nodejs && node check.cjs   # el paquete, desde JavaScript
 ```
 
 ## ✅ Criterios de Aceptación
 
-- [ ] Struct accesible desde JS con `new`
-- [ ] Estado persiste entre llamadas a métodos
-- [ ] `cargo test` pasa
+- [ ] `cargo test` pasa (3 tests)
+- [ ] `node check.cjs` imprime `Correcto`
+- [ ] `cargo clippy -- -D warnings` pasa limpio
+
+## 💡 Pistas
+
+- El atributo admite opciones: `#[wasm_bindgen(constructor)]`, `#[wasm_bindgen(getter)]`
+- Los campos privados no se exportan: JavaScript solo ve los métodos
+- `check.cjs` usa `free()`, que nadie ha escrito: lo genera `wasm-bindgen`. Búscalo en `pkg/`

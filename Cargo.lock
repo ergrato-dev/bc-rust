@@ -2401,7 +2401,6 @@ name = "practice-01-wasm-bindgen"
 version = "0.1.0"
 dependencies = [
  "wasm-bindgen",
- "wasm-bindgen-test",
 ]
 
 [[package]]
@@ -2454,9 +2453,7 @@ version = "0.1.0"
 name = "practice-02-js-types"
 version = "0.1.0"
 dependencies = [
- "js-sys",
  "wasm-bindgen",
- "wasm-bindgen-test",
 ]
 
 [[package]]
@@ -2636,7 +2633,6 @@ name = "practice-03-wasm-structs"
 version = "0.1.0"
 dependencies = [
  "wasm-bindgen",
- "wasm-bindgen-test",
 ]
 
 [[package]]
@@ -2769,7 +2765,6 @@ version = "0.1.0"
 name = "practice-04-wasmtime-host"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "wasmtime",
 ]
 

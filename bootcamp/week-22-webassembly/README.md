@@ -16,14 +16,16 @@
 
 1. **Compilar** código Rust a WebAssembly (`.wasm`)
 2. **Usar** `wasm-bindgen` para interoperar con JavaScript
-3. **Empaquetar** con `wasm-pack` para npm
+3. **Empaquetar** con `wasm-pack` para usarlo desde Node.js o el navegador
 4. **Ejecutar** WASM desde el lado del host con Wasmtime
-5. **Evitar** `std::thread` en WASM (usar `wasm-bindgen-futures` para async)
-6. **Publicar** un paquete npm con `wasm-pack publish`
+5. **Conocer** lo que no funciona en WASM: hilos, archivos, reloj
+6. **Convertir** errores de Rust en excepciones de JavaScript
 
 ---
 
 ## 🛠️ Setup del entorno WASM
+
+El contenedor del bootcamp (`docker compose run --rm rust-dev`) ya trae todo. Fuera de él:
 
 ```bash
 # Instalar target WASM
@@ -43,7 +45,9 @@ wasm-pack build --target nodejs
 
 ## ⚠️ Restricciones en WASM
 
-- **`std::thread`** — no disponible en WASM; usar `wasm-bindgen-futures`
-- **`println!`** — redirigir con `web_sys::console::log_1`
-- **`std::time::Instant`** — usar `web_sys::Performance` en browser
-- **`std::fs`** — no hay filesystem; usar APIs del host
+Todo esto **compila**, pero falla al ejecutarse:
+
+- **`std::thread`** — entra en panic; para esperar sin bloquear, `wasm-bindgen-futures`
+- **`println!`** — no imprime nada; usar `web_sys::console::log_1`
+- **`std::time::Instant`** — entra en panic; usar `web_sys::Performance` en browser
+- **`std::fs`** — devuelve un error; usar APIs del host

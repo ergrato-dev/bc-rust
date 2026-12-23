@@ -1,23 +1,25 @@
+//! Práctica 01: Funciones de Rust llamadas desde JavaScript
+//!
+//! `greet` está resuelta y sirve de modelo.
+
 use wasm_bindgen::prelude::*;
 
-/// Saluda al usuario por su nombre.
-///
-/// Accesible desde JavaScript como: `greet("Mundo")` → `"¡Hola, Mundo!"`
+/// Saluda por su nombre. En JavaScript: `greet("Mundo")`.
 #[wasm_bindgen]
 pub fn greet(name: &str) -> String {
     format!("¡Hola, {name}!")
 }
 
-/// Suma dos números enteros.
-#[wasm_bindgen]
+/// Suma dos enteros.
+// TODO: expórtala a JavaScript
 pub fn sum(a: i32, b: i32) -> i32 {
-    a + b
+    todo!("Suma los dos números")
 }
 
-/// Invierte una cadena de texto.
-#[wasm_bindgen]
+/// Invierte el orden de los caracteres.
+// TODO: expórtala a JavaScript
 pub fn reverse(s: &str) -> String {
-    s.chars().rev().collect()
+    todo!("Invierte por caracteres, no por bytes")
 }
 
 #[cfg(test)]
@@ -25,28 +27,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn greet_basic() {
+    fn greets_by_name() {
         assert_eq!(greet("Rust"), "¡Hola, Rust!");
     }
 
     #[test]
-    fn sum_is_correct() {
+    fn sum_accepts_negatives() {
         assert_eq!(sum(2, 3), 5);
+        assert_eq!(sum(2, -3), -1);
     }
 
     #[test]
-    fn reverse_string() {
-        assert_eq!(reverse("abc"), "cba");
-    }
-}
-
-// Tests de wasm-bindgen (se ejecutan en el navegador o con wasm-pack test)
-#[cfg(test)]
-mod wasm_tests {
-    use wasm_bindgen_test::*;
-
-    #[wasm_bindgen_test]
-    fn greet_in_wasm() {
-        assert_eq!(super::greet("WASM"), "¡Hola, WASM!");
+    fn reverse_works_on_chars() {
+        assert_eq!(reverse("Rust"), "tsuR");
+        assert_eq!(reverse("año"), "oña");
     }
 }

@@ -1,43 +1,37 @@
 # Proyecto — Calculadora WASM
 
 ## 🎯 Objetivo
-Construir una calculadora completa compilada a WASM, con estado persistente y accesible desde JavaScript/Node.js.
+Construir una calculadora con estado en Rust y usarla desde JavaScript, errores incluidos.
 
-## 📋 Descripción
+## 📋 Instrucciones
 
-La `Calculator` mantiene un acumulador y un historial de operaciones. Funciones adicionales de utilidad matemática (`square_root`, `power`) se exponen como funciones libres.
+1. Escribe los mensajes de `CalcError`
+2. Completa `apply`: anota cada operación con el valor que había antes
+3. Completa `try_divide` y `try_undo`
+4. Exporta el segundo bloque `impl`, con su constructor y su getter
+5. Completa `subtract`, `multiply`, `undo` e `history`
+6. Escribe en `tests/wasm.rs` el test de los errores
 
-## 🛠️ Cómo compilar y probar
+## 🛠️ Cómo probar
+
+Desde el contenedor del bootcamp, que ya trae `wasm-pack` y Node.js, y en la carpeta de la práctica:
 
 ```bash
-# Compilar para Node.js
-wasm-pack build --target nodejs
-
-# Probar desde Node.js
-node -e "
-const { Calculadora, square_root, potencia } = require('./pkg/project_wasm_calculator.js');
-const calc = new Calculadora();
-calc.sumar(10);
-calc.multiplicar(2);
-calc.restar(5);
-console.log(calc.valor());          // 15
-console.log(calc.operation_count()); // 3
-console.log(square_root(16));     // 4
-console.log(potencia(2, 8));        // 256
-"
-
-# Tests nativos
-cargo test
-
-# Tests WASM
-wasm-pack test --node
+cargo test                                          # la lógica, en nativo
+wasm-pack build --target nodejs && node check.cjs   # el paquete, desde JavaScript
+wasm-pack test --node                               # los tests de tests/wasm.rs
 ```
 
 ## ✅ Criterios de Aceptación
 
-- [ ] `Calculator` con `add`, `subtract`, `multiply`, `divide`, `reset`
-- [ ] División por cero retorna `NaN`
-- [ ] Historial de operaciones con `operation_count()`
-- [ ] Funciones libres `square_root` y `power`
-- [ ] `cargo test` pasa
-- [ ] `wasm-pack build --target nodejs` sin errores
+- [ ] `cargo test` pasa (5 tests)
+- [ ] `wasm-pack test --node` pasa (2 tests)
+- [ ] `node check.cjs` imprime `Correcto`
+- [ ] Una operación que falla no cambia el valor ni el historial
+- [ ] `cargo clippy -- -D warnings` pasa limpio
+
+## 💡 Pistas
+
+- `JsError` solo funciona dentro de WASM. Por eso la lógica está en `try_divide`, con un error propio que `cargo test` puede comprobar, y `divide` solo lo convierte
+- `?` convierte en `JsError` cualquier tipo que implemente `std::error::Error`
+- `Vec::pop` devuelve `Option`; `ok_or` lo convierte en `Result`

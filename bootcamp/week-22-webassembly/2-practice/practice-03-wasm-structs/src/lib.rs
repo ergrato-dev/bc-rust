@@ -1,49 +1,50 @@
-use wasm_bindgen::prelude::*;
+//! Práctica 03: Un struct de Rust como clase de JavaScript
+//!
+//! El código inicial solo se puede usar desde Rust.
 
-/// Contador con estado expuesto a JavaScript.
+/// Contador con estado. Desde JavaScript:
 ///
-/// Accesible desde JS como:
 /// ```javascript
-/// const c = new Counter(0);
-/// c.increment();
-/// console.log(c.value()); // 1
+/// const counter = new Counter(5);
+/// counter.increment();
+/// console.log(counter.value); // 6: es una propiedad, no un método
 /// ```
-#[wasm_bindgen]
+// TODO: exporta el struct
 pub struct Counter {
+    initial: i32,
     value: i32,
 }
 
-#[wasm_bindgen]
+// TODO: exporta los métodos
 impl Counter {
-    /// Crea un contador con valor inicial.
-    #[wasm_bindgen(constructor)]
+    /// Crea un contador que empieza en `initial`.
+    // TODO: que JavaScript lo use con `new Counter(5)`
     pub fn new(initial: i32) -> Counter {
-        Counter { value: initial }
+        Counter {
+            initial,
+            value: initial,
+        }
     }
 
-    /// Retorna el valor actual.
+    /// Valor actual.
+    // TODO: que JavaScript lo lea como propiedad
     pub fn value(&self) -> i32 {
         self.value
     }
 
-    /// Incrementa el contador en 1.
+    /// Suma 1.
     pub fn increment(&mut self) {
-        self.value += 1;
+        todo!("Suma 1")
     }
 
-    /// Decrementa el contador en 1.
-    pub fn decrement(&mut self) {
-        self.value -= 1;
-    }
-
-    /// Resetea el contador a 0.
-    pub fn reset(&mut self) {
-        self.value = 0;
-    }
-
-    /// Suma un valor al contador.
+    /// Suma `n`, que puede ser negativo.
     pub fn add(&mut self, n: i32) {
-        self.value += n;
+        todo!("Suma n")
+    }
+
+    /// Vuelve al valor inicial.
+    pub fn reset(&mut self) {
+        todo!("Recupera el valor inicial")
     }
 }
 
@@ -52,24 +53,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn counter_increments() {
-        let mut c = Counter::new(0);
-        c.increment();
-        c.increment();
-        assert_eq!(c.value(), 2);
+    fn increments_from_the_initial_value() {
+        let mut counter = Counter::new(5);
+        counter.increment();
+        counter.increment();
+        assert_eq!(counter.value(), 7);
     }
 
     #[test]
-    fn counter_resets() {
-        let mut c = Counter::new(10);
-        c.reset();
-        assert_eq!(c.value(), 0);
+    fn adds_negative_numbers() {
+        let mut counter = Counter::new(5);
+        counter.add(-8);
+        assert_eq!(counter.value(), -3);
     }
 
     #[test]
-    fn counter_adds() {
-        let mut c = Counter::new(5);
-        c.add(3);
-        assert_eq!(c.value(), 8);
+    fn resets_to_the_initial_value() {
+        let mut counter = Counter::new(5);
+        counter.add(10);
+        counter.reset();
+        assert_eq!(counter.value(), 5);
     }
 }
