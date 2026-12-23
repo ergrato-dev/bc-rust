@@ -4,7 +4,7 @@
 
 Las **macros procedurales** (proc-macros) son funciones Rust que reciben código como entrada (`TokenStream`) y producen código como salida (`TokenStream`). Son más potentes que `macro_rules!` porque pueden ejecutar lógica arbitraria de Rust durante la compilación.
 
-```
+```text
   Código fuente                  Código generado
   ┌──────────────┐   TokenStream  ┌──────────────────┐
   │ #[derive(    │ ─────────────▶ │  fn (función      │
@@ -24,7 +24,7 @@ Las **macros procedurales** (proc-macros) son funciones Rust que reciben código
 
 Añade implementaciones de traits a structs/enums:
 
-```rust
+```rust,ignore
 #[derive(Debug, Clone, MiDerive)]  // ← Custom Derive
 struct Punto {
     x: f64,
@@ -36,7 +36,7 @@ struct Punto {
 
 Transforman cualquier item de Rust (funciones, structs, módulos):
 
-```rust
+```rust,ignore
 #[tokio::main]        // ← Attribute macro
 #[route(GET, "/")]    // ← Attribute macro con argumentos
 async fn index() -> &'static str {
@@ -48,7 +48,7 @@ async fn index() -> &'static str {
 
 Se invocan como funciones pero procesan tokens arbitrarios:
 
-```rust
+```rust,ignore
 let query = sql!(SELECT * FROM users WHERE id = ?);
 let html = html! { <div>{ content }</div> };
 ```
@@ -59,7 +59,7 @@ let html = html! { <div>{ content }</div> };
 
 Las proc-macros **deben** estar en su propio crate con `proc-macro = true`. Esta es una restricción del compilador, no una convención:
 
-```
+```text
 workspace/
 ├── Cargo.toml               ← workspace root
 ├── mi-crate/                ← crate consumidor
@@ -77,15 +77,15 @@ workspace/
 [package]
 name    = "mi-crate-derive"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [lib]
 proc-macro = true          # ← OBLIGATORIO
 
 [dependencies]
-syn         = { version = "2.0.101", features = ["full"] }
-quote       = "1.0.40"
-proc-macro2 = "1.0.95"
+syn         = { version = "2.0.119", features = ["full"] }
+quote       = "1.0.46"
+proc-macro2 = "1.0.106"
 ```
 
 ---
@@ -127,7 +127,7 @@ struct Punto { x: f64 }
 
 `syn` parsea un `TokenStream` en un árbol de sintaxis estructurado (AST):
 
-```rust
+```rust,ignore
 use syn::{parse_macro_input, DeriveInput};
 
 #[proc_macro_derive(MiDerive)]
@@ -149,9 +149,9 @@ pub fn mi_derive(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
 `quote!` construye un `TokenStream` a partir de código Rust interpolado:
 
 ```rust
-use quote::quote;
+use quote::{format_ident, quote};
 
-let nombre = &ast.ident;  // el Ident "Punto"
+let nombre = format_ident!("Punto");  // en una macro sería &ast.ident
 
 // quote! genera tokens de Rust con interpolación con #variable
 let codigo_generado = quote! {
@@ -165,7 +165,7 @@ let codigo_generado = quote! {
 
 ### `proc-macro2` — Compatibilidad y testing
 
-```rust
+```rust,ignore
 use proc_macro2::TokenStream as TokenStream2;
 
 // Usar proc_macro2::TokenStream internamente
@@ -197,7 +197,7 @@ members = [
     "hello-derive",
     "hello-app",
 ]
-resolver = "2"
+resolver = "3"
 ```
 
 ### Paso 2: Crear el crate proc-macro
@@ -207,17 +207,17 @@ resolver = "2"
 [package]
 name    = "hello-derive"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [lib]
 proc-macro = true
 
 [dependencies]
-syn   = { version = "2.0.101", features = ["full"] }
-quote = "1.0.40"
+syn   = { version = "2.0.119", features = ["full"] }
+quote = "1.0.46"
 ```
 
-```rust
+```rust,ignore
 // hello-derive/src/lib.rs
 use proc_macro::TokenStream;
 use quote::quote;
@@ -247,13 +247,13 @@ pub fn hello_derive(input: TokenStream) -> TokenStream {
 [package]
 name    = "hello-app"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [dependencies]
 hello-derive = { path = "../hello-derive" }
 ```
 
-```rust
+```rust,ignore
 // hello-app/src/main.rs
 use hello_derive::Hello;
 
@@ -276,7 +276,7 @@ fn main() {
 
 Las proc-macros pueden emitir errores con ubicación precisa:
 
-```rust
+```rust,ignore
 use proc_macro::TokenStream;
 use syn::{parse_macro_input, DeriveInput, Error};
 

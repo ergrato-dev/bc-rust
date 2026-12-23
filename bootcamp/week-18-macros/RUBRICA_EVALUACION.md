@@ -52,8 +52,6 @@ macro_rules! mi_vec {
 }
 ```
 
-**Respuesta esperada**: Falta el punto y coma en la repetición: `$(v.push($x);)*` — el `+` requiere al menos 1 elemento y falta `;` para separar los statements.
-
 #### Pregunta 2 (5 pts): Completar la firma
 
 ```rust
@@ -62,8 +60,6 @@ pub fn mi_derive(/* ??? */) -> /* ??? */ {
     // ...
 }
 ```
-
-**Respuesta esperada**: `pub fn mi_derive(input: TokenStream) -> TokenStream` con `#[proc_macro_derive(MiDerive)]` sobre la función.
 
 #### Pregunta 3 (5 pts): Describir la expansión
 
@@ -74,8 +70,6 @@ struct Punto {
     y: f64,
 }
 ```
-
-**Respuesta esperada**: El compilador invoca la proc-macro de `Debug` que genera un bloque `impl Debug for Punto { fn fmt(...) }` y otro `impl Clone for Punto { fn clone(...) }`. El código fuente no es modificado, solo se añaden implementaciones.
 
 ---
 

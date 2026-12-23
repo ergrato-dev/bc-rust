@@ -8,9 +8,9 @@
 //! |--------|------|-------------|
 //! | GET | /tasks | List all tasks |
 //! | POST | /tasks | Create new task |
-//! | GET | /tasks/:id | Get task by ID |
-//! | PUT | /tasks/:id | Update task |
-//! | DELETE | /tasks/:id | Delete task |
+//! | GET | /tasks/{id} | Get task by ID |
+//! | PUT | /tasks/{id} | Update task |
+//! | DELETE | /tasks/{id} | Delete task |
 //! | GET | /tasks/stats | Statistics |
 //!
 //! ## Documentation
@@ -127,9 +127,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing::info!("📝 Available endpoints:");
     tracing::info!("   GET    /tasks         - List tasks");
     tracing::info!("   POST   /tasks         - Create task");
-    tracing::info!("   GET    /tasks/:id     - Get task");
-    tracing::info!("   PUT    /tasks/:id     - Update task");
-    tracing::info!("   DELETE /tasks/:id     - Delete task");
+    tracing::info!("   GET    /tasks/{{id}}     - Get task");
+    tracing::info!("   PUT    /tasks/{{id}}     - Update task");
+    tracing::info!("   DELETE /tasks/{{id}}     - Delete task");
     tracing::info!("   GET    /tasks/stats   - Statistics");
     tracing::info!("");
     tracing::info!("🔍 Filters: ?completed=true|false&limit=N&offset=N");

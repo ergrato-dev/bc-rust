@@ -26,25 +26,8 @@ pub enum ApiError {
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        let (status, message) = match &self {
-            ApiError::NotFound(msg) => (StatusCode::NOT_FOUND, msg.clone()),
-            ApiError::Validation(msg) => (StatusCode::BAD_REQUEST, msg.clone()),
-            ApiError::Database(e) => {
-                tracing::error!("Database error: {:?}", e);
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "Database error".to_string(),
-                )
-            }
-            ApiError::Internal(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg.clone()),
-        };
-
-        let body = json!({
-            "error": message,
-            "code": status.as_u16()
-        });
-
-        (status, Json(body)).into_response()
+        // Log the detail of Database errors, but never send it to the client
+        todo!("404, 400 or 500 with the JSON body {{ \"error\": message, \"code\": status }}")
     }
 }
 

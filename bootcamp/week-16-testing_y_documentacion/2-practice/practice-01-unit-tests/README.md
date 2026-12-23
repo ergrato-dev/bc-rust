@@ -2,35 +2,35 @@
 
 ## Objetivo
 
-Escribir tests unitarios para una calculadora simple.
+Escribir tests unitarios para una calculadora que ya funciona.
 
 ## Instrucciones
 
-1. Implementa las funciones de la calculadora
-2. Escribe tests para cada operacion
+1. Lee las funciones de `src/main.rs`: no hay que cambiarlas
+2. Reemplaza cada `todo!()` del modulo `tests`
 3. Usa las macros `assert!`, `assert_eq!`, `assert_ne!`
-4. Implementa tests con `#[should_panic]`
+4. Al terminar cada test, rompe la funcion a proposito (por ejemplo, cambia `+` por `-`) y comprueba que el test falla. Despues, deshaz el cambio
 
 ## Ejercicios
 
 ### Ejercicio 1: Tests basicos
-Implementa tests para `suma`, `resta`, `multiplica`.
+Completa los tests de `add` y `multiply`. El de `subtract` sirve de ejemplo.
 
 ### Ejercicio 2: Tests con panic
-Implementa `dividir` que hace panic si el divisor es 0.
-Escribe un test con `#[should_panic]`.
+`divide` hace panic si el divisor es 0.
+Completa el test con `#[should_panic]`.
 
 ### Ejercicio 3: Tests con Result
-Implementa `dividir_safe` que retorna `Result`.
-Escribe tests que usen `?`.
+`divide_safe` retorna `Result`.
+Completa los tests, uno de ellos con `?`.
 
 ### Ejercicio 4: Organizacion
-Agrupa los tests en submodulos por operacion.
+Crea el submodulo `subtract_tests` y mueve ahi el test de ejemplo.
 
 ## Ejecutar
 
 ```bash
 cargo test
-cargo test suma
+cargo test add_tests
 cargo test -- --show-output
 ```

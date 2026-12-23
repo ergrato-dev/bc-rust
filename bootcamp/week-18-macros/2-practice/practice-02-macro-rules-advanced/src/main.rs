@@ -7,8 +7,8 @@
 // EJERCICIO 1: macro recursiva `max!`
 //
 // Calcula el máximo de 2 o más valores comparables.
-//   maximo!(3, 1)         → 3
-//   maximo!(3, 1, 4, 1, 5, 9) → 9
+//   max!(3, 1)         → 3
+//   max!(3, 1, 4, 1, 5, 9) → 9
 //
 // Pista: caso base (1 arg) y caso recursivo (primer + resto).
 // ─────────────────────────────────────────────────────────────
@@ -63,8 +63,6 @@ macro_rules! max {
 macro_rules! newtype {
     ($name:ident, $ty:ty) => {
         // TODO: generar el struct y los tres impls
-        // Recuerda: en quote! no tienes quote, pero en macro_rules!
-        // usas stringify!($nombre) para obtener el nombre como &str
         todo!("implementar newtype!")
     };
 }
@@ -95,9 +93,9 @@ macro_rules! newtype {
 #[macro_export]
 macro_rules! impl_ops {
     ($name:ident, $ty:ty) => {
-        // TODO: implementar Add<$nombre> for $nombre
-        //       implementar Sub<$nombre> for $nombre
-        //       implementar Mul<$tipo>   for $nombre
+        // TODO: implementar Add<$name> for $name
+        //       implementar Sub<$name> for $name
+        //       implementar Mul<$ty>   for $name
         todo!("implementar impl_ops!")
     };
 }
@@ -121,9 +119,7 @@ fn main() {
 // ─────────────────────────────────────────────────────────────
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    // ── maximo! ─────────────────────────────────────────────────
+    // ── max! ─────────────────────────────────────────────────
     #[test]
     fn test_max_two() {
         assert_eq!(max!(3, 7), 7);
@@ -145,6 +141,17 @@ mod tests {
         assert_eq!(max!(7, 7), 7);
     }
 
+    #[test]
+    fn test_max_evaluates_once() {
+        let mut calls = 0;
+        let mut next = || {
+            calls += 1;
+            calls
+        };
+        assert_eq!(max!(next(), 0), 1);
+        assert_eq!(calls, 1);
+    }
+
     // ── newtype! ─────────────────────────────────────────────────
     #[test]
     fn test_newtype_from() {
@@ -158,7 +165,7 @@ mod tests {
     fn test_newtype_display() {
         newtype!(Liters, f64);
         let l = Liters::from(2.5);
-        assert_eq!(format!("{}", l), "2.5 Litros");
+        assert_eq!(format!("{}", l), "2.5 Liters");
     }
 
     // ── impl_ops! ────────────────────────────────────────────────

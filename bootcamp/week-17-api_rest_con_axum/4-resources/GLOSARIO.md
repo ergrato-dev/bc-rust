@@ -16,7 +16,7 @@ Framework web para Rust creado por los desarrolladores de Tokio. Diseñado para 
 ### CORS (Cross-Origin Resource Sharing)
 Mecanismo de seguridad que permite o restringe solicitudes HTTP desde dominios diferentes al del servidor.
 
-```rust
+```rust,ignore
 use tower_http::cors::CorsLayer;
 app.layer(CorsLayer::new().allow_origin(origen));
 ```
@@ -53,11 +53,11 @@ pub struct Tarea {
 ### Endpoint
 URL específica de una API que responde a requests HTTP. Cada endpoint representa un recurso o acción.
 
-```
+```text
 GET  /tareas      → Listar
 POST /tareas      → Crear
-GET  /tareas/:id  → Obtener
-PUT  /tareas/:id  → Actualizar
+GET  /tareas/{id}  → Obtener
+PUT  /tareas/{id}  → Actualizar
 ```
 
 ### Extractor
@@ -65,7 +65,7 @@ En Axum, componente que extrae datos de un request HTTP y los convierte a tipos 
 
 | Extractor | Fuente | Ejemplo |
 |-----------|--------|---------|
-| `Path<T>` | URL | `/users/:id` |
+| `Path<T>` | URL | `/users/{id}` |
 | `Query<T>` | Query string | `?page=1` |
 | `Json<T>` | Body JSON | `{"name": "..."}` |
 | `State<T>` | Estado compartido | Pool DB |
@@ -75,7 +75,7 @@ En Axum, componente que extrae datos de un request HTTP y los convierte a tipos 
 ### Handler
 Función async que procesa un request HTTP y retorna una respuesta.
 
-```rust
+```rust,ignore
 async fn obtener_usuario(
     Path(id): Path<i64>,
     State(pool): State<PgPool>,
@@ -103,7 +103,7 @@ Operación que produce el mismo resultado sin importar cuántas veces se ejecute
 ### IntoResponse
 Trait de Axum que convierte un tipo en una respuesta HTTP.
 
-```rust
+```rust,ignore
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         // Convertir error a JSON + status code
@@ -129,7 +129,7 @@ Formato de intercambio de datos ligero y legible. Estándar de facto para APIs R
 ### Layer
 En Tower/Axum, middleware que envuelve un servicio para agregar funcionalidad.
 
-```rust
+```rust,ignore
 app.layer(TraceLayer::new_for_http())
    .layer(CorsLayer::new().allow_origin(origen))
 ```
@@ -139,7 +139,7 @@ app.layer(TraceLayer::new_for_http())
 ### Middleware
 Código que se ejecuta antes/después de un handler. Útil para logging, autenticación, CORS, etc.
 
-```rust
+```rust,ignore
 // Middleware de logging
 async fn logging_middleware(
     req: Request<Body>,
@@ -155,15 +155,17 @@ async fn logging_middleware(
 ### Path Parameter
 Variable en la URL que identifica un recurso específico.
 
-```rust
-// Ruta: /tareas/:id
-async fn obtener(Path(id): Path<i64>) -> ...
+```rust,ignore
+// Ruta: /tareas/{id}
+async fn obtener(Path(id): Path<i64>) -> String {
+    format!("Tarea {id}")
+}
 ```
 
 ### Pool (Connection Pool)
 Grupo de conexiones a base de datos reutilizables. Evita el costo de crear conexiones repetidamente.
 
-```rust
+```rust,ignore
 let pool = PgPool::connect(&database_url).await?;
 ```
 
@@ -172,7 +174,7 @@ let pool = PgPool::connect(&database_url).await?;
 ### Query Parameter
 Parámetros adicionales en la URL después de `?`.
 
-```rust
+```rust,ignore
 // URL: /tareas?completada=true&limite=10
 #[derive(Deserialize)]
 struct Filtros {
@@ -180,7 +182,9 @@ struct Filtros {
     limite: Option<i32>,
 }
 
-async fn listar(Query(filtros): Query<Filtros>) -> ...
+async fn listar(Query(filtros): Query<Filtros>) -> String {
+    format!("Límite: {:?}", filtros.limite)
+}
 ```
 
 ## R
@@ -195,10 +199,10 @@ Estilo arquitectónico para APIs web basado en:
 ### Router
 En Axum, estructura que mapea rutas a handlers.
 
-```rust
+```rust,ignore
 Router::new()
     .route("/tareas", get(listar).post(crear))
-    .route("/tareas/:id", get(obtener).put(actualizar).delete(eliminar))
+    .route("/tareas/{id}", get(obtener).put(actualizar).delete(eliminar))
 ```
 
 ## S
@@ -206,7 +210,7 @@ Router::new()
 ### Serde
 Framework de serialización/deserialización en Rust. Convierte entre tipos Rust y formatos como JSON.
 
-```rust
+```rust,ignore
 #[derive(Serialize, Deserialize)]
 struct Tarea {
     titulo: String,
@@ -220,7 +224,7 @@ Base de datos relacional cliente-servidor. En el bootcamp corre como servicio de
 ### SQLx
 Biblioteca Rust para interactuar con bases de datos SQL. Soporta queries verificadas en tiempo de compilación.
 
-```rust
+```rust,ignore
 let tarea = sqlx::query_as::<_, Tarea>(
     "SELECT * FROM tareas WHERE id = $1"
 )
@@ -232,7 +236,7 @@ let tarea = sqlx::query_as::<_, Tarea>(
 ### State
 En Axum, datos compartidos entre todos los handlers. Típicamente contiene el pool de conexiones.
 
-```rust
+```rust,ignore
 Router::new()
     .route("/tareas", get(listar))
     .with_state(pool)
@@ -268,7 +272,7 @@ Biblioteca de abstracciones para servicios de red. Axum está construido sobre T
 ### Tracing
 Framework de instrumentación para Rust. Permite logging estructurado con contexto.
 
-```rust
+```rust,ignore
 tracing::info!("Creando tarea: {}", titulo);
 ```
 
@@ -277,7 +281,7 @@ tracing::info!("Creando tarea: {}", titulo);
 ### Validación
 Proceso de verificar que los datos de entrada cumplen con reglas de negocio.
 
-```rust
+```rust,ignore
 if titulo.trim().is_empty() {
     return Err(ApiError::Validacion("Título vacío".into()));
 }

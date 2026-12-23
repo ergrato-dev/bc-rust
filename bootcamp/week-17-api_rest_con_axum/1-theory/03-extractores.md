@@ -4,7 +4,7 @@
 
 Los **extractores** son tipos que implementan `FromRequest` o `FromRequestParts` y permiten extraer datos del request HTTP de forma type-safe.
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    HTTP REQUEST                             │
 ├─────────────────────────────────────────────────────────────┤
@@ -43,7 +43,7 @@ Los **extractores** son tipos que implementan `FromRequest` o `FromRequestParts`
 ### Extracción Simple
 
 ```rust
-use axum::extract::Path;
+use axum::{extract::Path, routing::get, Router};
 
 // /users/42 -> id = 42
 async fn obtener_usuario(Path(id): Path<u64>) -> String {
@@ -51,12 +51,17 @@ async fn obtener_usuario(Path(id): Path<u64>) -> String {
 }
 
 // Registrar ruta
-.route("/users/:id", get(obtener_usuario))
+fn rutas() -> Router {
+    Router::new().route("/users/{id}", get(obtener_usuario))
+}
 ```
 
 ### Múltiples Parámetros
 
 ```rust
+use axum::extract::Path;
+use serde::Deserialize;
+
 // Como tupla
 async fn obtener_post(
     Path((user_id, post_id)): Path<(u64, u64)>
@@ -64,7 +69,7 @@ async fn obtener_post(
     format!("Usuario {} - Post {}", user_id, post_id)
 }
 
-// Ruta: /users/:user_id/posts/:post_id
+// Ruta: /users/{user_id}/posts/{post_id}
 
 // Como struct (más legible)
 #[derive(Deserialize)]
@@ -105,6 +110,9 @@ async fn listar_items(Query(pag): Query<Paginacion>) -> String {
 ### Query con Valores por Defecto
 
 ```rust
+use axum::extract::Query;
+use serde::Deserialize;
+
 #[derive(Deserialize)]
 struct Filtros {
     #[serde(default)]
@@ -138,7 +146,7 @@ async fn filtrar_productos(Query(filtros): Query<Filtros>) -> String {
 ### Recibir JSON
 
 ```rust
-use axum::Json;
+use axum::{http::StatusCode, Json};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -169,8 +177,18 @@ async fn crear_usuario(
 ### Validación Manual
 
 ```rust
+use axum::{http::StatusCode, Json};
+use serde::{Deserialize, Serialize};
+
 #[derive(Deserialize)]
 struct NuevoProducto {
+    nombre: String,
+    precio: f64,
+}
+
+#[derive(Serialize)]
+struct Producto {
+    id: u64,
     nombre: String,
     precio: f64,
 }
@@ -208,6 +226,7 @@ async fn crear_producto(
 
 ```rust
 use axum::Form;
+use serde::Deserialize;
 
 #[derive(Deserialize)]
 struct LoginForm {
@@ -247,21 +266,25 @@ async fn ver_headers(headers: HeaderMap) -> String {
 
 ### Header Específico con TypedHeader
 
-```rust
-use axum_extra::TypedHeader;
-use headers::{Authorization, authorization::Bearer};
+```rust,ignore
+// axum-extra = { version = "0.12", features = ["typed-header"] }
+use axum_extra::{
+    headers::{authorization::Bearer, Authorization},
+    TypedHeader,
+};
 
 async fn protegido(
     TypedHeader(auth): TypedHeader<Authorization<Bearer>>
 ) -> String {
-    format!("Token: {}", auth.token())
+    // Nunca devuelvas ni registres el token completo
+    format!("Token de {} caracteres", auth.token().len())
 }
 ```
 
 ### Header Manual
 
 ```rust
-use axum::http::HeaderMap;
+use axum::http::{HeaderMap, StatusCode};
 
 async fn obtener_auth(headers: HeaderMap) -> Result<String, StatusCode> {
     headers
@@ -279,8 +302,21 @@ async fn obtener_auth(headers: HeaderMap) -> Result<String, StatusCode> {
 ```rust
 use axum::{
     extract::{Path, Query, State},
+    http::StatusCode,
     Json,
 };
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone)]
+struct AppState {
+    nombre_app: String,
+}
+
+#[derive(Serialize)]
+struct Usuario {
+    id: u64,
+    nombre: String,
+}
 
 #[derive(Deserialize)]
 struct FiltroQuery {
@@ -301,13 +337,13 @@ async fn actualizar_usuario(
     Json(datos): Json<ActualizarUsuario> // Body JSON
 ) -> Result<Json<Usuario>, StatusCode> {
     // Usar todos los datos extraídos
-    println!("Estado: {:?}", state);
-    println!("ID: {}", id);
+    println!("App: {}", state.nombre_app);
     println!("Filtro activo: {:?}", filtro.activo);
-    println!("Datos: {:?}", datos);
-    
+    println!("Email nuevo: {}", datos.email.is_some());
+
     // Lógica de actualización...
-    Ok(Json(Usuario { /* ... */ }))
+    let nombre = datos.nombre.ok_or(StatusCode::BAD_REQUEST)?;
+    Ok(Json(Usuario { id, nombre }))
 }
 ```
 
@@ -315,7 +351,7 @@ async fn actualizar_usuario(
 
 ⚠️ **Importante**: Los extractores que consumen el body (`Json`, `Form`, `Bytes`) deben ir **al final**:
 
-```rust
+```rust,ignore
 // ✅ Correcto - Json al final
 async fn handler(
     State(state): State<AppState>,
@@ -335,9 +371,9 @@ async fn handler(
 ## Extractores Opcionales
 
 ```rust
-use axum::extract::OptionalPath;
+use axum::{extract::Path, routing::get, Router};
 
-// El parámetro es opcional
+// El parámetro es opcional: el mismo handler atiende dos rutas
 async fn buscar(
     path: Option<Path<String>>
 ) -> String {
@@ -345,6 +381,12 @@ async fn buscar(
         Some(Path(termino)) => format!("Buscando: {}", termino),
         None => "Sin término de búsqueda".to_string(),
     }
+}
+
+fn rutas() -> Router {
+    Router::new()
+        .route("/buscar", get(buscar))
+        .route("/buscar/{termino}", get(buscar))
 }
 ```
 
@@ -354,7 +396,6 @@ async fn buscar(
 
 ```rust
 use axum::{
-    async_trait,
     extract::FromRequestParts,
     http::{request::Parts, StatusCode},
 };
@@ -365,7 +406,6 @@ struct UsuarioAutenticado {
     rol: String,
 }
 
-#[async_trait]
 impl<S> FromRequestParts<S> for UsuarioAutenticado
 where
     S: Send + Sync,
@@ -383,7 +423,7 @@ where
             .and_then(|v| v.to_str().ok())
             .ok_or(StatusCode::UNAUTHORIZED)?;
         
-        // Validar token (simplificado)
+        // ⚠️ Solo mira el formato: falta comprobar el token (ver 06-autenticacion.md)
         if auth_header.starts_with("Bearer ") {
             Ok(UsuarioAutenticado {
                 id: 1,
@@ -407,7 +447,7 @@ async fn area_privada(user: UsuarioAutenticado) -> String {
 
 | Extractor | Consume Body | Fuente | Ejemplo |
 |-----------|--------------|--------|---------|
-| `Path<T>` | No | URL | `/users/:id` |
+| `Path<T>` | No | URL | `/users/{id}` |
 | `Query<T>` | No | Query string | `?page=1` |
 | `Json<T>` | Sí | Body JSON | `{"name": "Ana"}` |
 | `Form<T>` | Sí | Body form | `name=Ana` |

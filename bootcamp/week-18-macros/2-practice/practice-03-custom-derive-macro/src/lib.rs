@@ -8,13 +8,13 @@
 //       }
 //   }
 //
-// Para structs con campos nombrados, posicionales y unit.
-// Solo debes implementar `impl_describe`. La función pública ya está dada.
+// Para structs con campos nombrados, posicionales y unit, y para enums.
+// Completa los todo!(). La función pública ya está dada.
 
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
-use syn::{parse_macro_input, Data, DeriveInput, Fields};
+use syn::{parse_macro_input, Data, DataEnum, DeriveInput, Fields, Ident};
 
 /// Punto de entrada del custom derive `#[derive(Describe)]`.
 ///
@@ -29,35 +29,22 @@ pub fn describe_derive(input: TokenStream) -> TokenStream {
 ///
 /// # Pasos a implementar:
 ///
-/// 1. Extraer `ast.ident` (nombre del tipo).
-/// 2. Con `match &ast.data`:
-///    - `Data::Struct` con `Fields::Named`: iterar campos con nombre,
-///      generar `format!("campo: {:?}", self.campo)` para cada uno.
-///    - `Data::Struct` con `Fields::Unnamed`: iterar por índice (0, 1, ...),
-///      generar `format!("0: {:?}", self.0)` etc.
-///    - `Data::Struct` con `Fields::Unit`: retornar solo el nombre.
-///    - Cualquier otro caso: emitir error con `syn::Error::new_spanned`.
-/// 3. Generar con `quote!` el bloque `impl Describe for #name { ... }`.
+/// 1. `Fields::Named`: una expresión `format!("campo: {:?}", ...)` por campo.
+/// 2. `Fields::Unnamed`: igual, con el índice (0, 1, ...) como nombre.
+/// 3. Enums: `describe_enum`.
 fn impl_describe(ast: &DeriveInput) -> TokenStream2 {
     let name = &ast.ident;
 
     let fields_expr: TokenStream2 = match &ast.data {
         Data::Struct(data_struct) => match &data_struct.fields {
             Fields::Named(fields) => {
-                // TODO: iterar fields.named y generar expresiones de formato
-                // Pista: para cada campo f:
-                //   let campo_ident = f.ident.as_ref().unwrap();
-                //   let campo_str   = campo_ident.to_string();
-                //   quote! { format!("{}: {:?}", #campo_str, self.#campo_ident) }
-                // Luego: quote! { vec![#(#partes),*].join(", ") }
+                // TODO: genera una expresión que una las partes con ", "
                 let _ = fields;
                 todo!("implementar Fields::Named")
             }
 
             Fields::Unnamed(fields) => {
-                // TODO: iterar fields.unnamed con enumerate()
-                // Pista: let idx = syn::Index::from(i);
-                //   quote! { format!("{}: {:?}", #i, self.#idx) }
+                // TODO: self.0 necesita un syn::Index, no un usize
                 let _ = fields;
                 todo!("implementar Fields::Unnamed")
             }
@@ -68,10 +55,12 @@ fn impl_describe(ast: &DeriveInput) -> TokenStream2 {
             }
         },
 
-        _ => {
+        Data::Enum(data_enum) => return describe_enum(name, data_enum),
+
+        Data::Union(_) => {
             return syn::Error::new_spanned(
                 name,
-                "#[derive(Describe)] solo puede aplicarse a structs",
+                "#[derive(Describe)] no admite unions",
             )
             .to_compile_error();
         }
@@ -79,9 +68,7 @@ fn impl_describe(ast: &DeriveInput) -> TokenStream2 {
 
     let name_str = name.to_string();
 
-    // TODO: completar el quote! con la lógica de formato condicional
-    // Si fields_expr produce cadena vacía → solo "#name_str"
-    // Si no → "#name_str { <campos> }"
+    // Sin campos se muestra solo el nombre
     quote! {
         impl Describe for #name {
             fn describe(&self) -> String {
@@ -94,4 +81,12 @@ fn impl_describe(ast: &DeriveInput) -> TokenStream2 {
             }
         }
     }
+}
+
+/// Genera la implementación de `Describe` para un enum: un `match self`
+/// con una rama por variante.
+fn describe_enum(name: &Ident, data: &DataEnum) -> TokenStream2 {
+    // TODO: recorre data.variants; cada variante tiene ident y fields
+    let _ = (name, data);
+    todo!("implementar enums")
 }

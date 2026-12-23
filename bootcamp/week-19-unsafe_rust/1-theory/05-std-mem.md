@@ -5,7 +5,7 @@
 El módulo `std::mem` contiene funciones para inspeccionar y manipular la representación en
 memoria de los tipos de Rust. Algunas son completamente seguras; otras requieren `unsafe`.
 
-```
+```text
 ┌────────────────────────────────────────────────────────────────────┐
 │                    FUNCIONES DE std::mem                           │
 ├────────────────────────────────────────────────────────────────────┤
@@ -137,16 +137,17 @@ intencional y es seguro desde el punto de vista de Rust:
 ```rust
 use std::mem;
 
-// Caso de uso: pasar ownership a código C que libera la memoria
-let v = vec![1, 2, 3];
-let ptr = v.as_ptr();
-let len = v.len();
+// Caso de uso: prestar la memoria a código C durante un tiempo
+let mut v = vec![1, 2, 3];
+let (ptr, len, cap) = (v.as_mut_ptr(), v.len(), v.capacity());
 
-// Transferimos la memoria a C: Rust no debe liberar el buffer
-mem::forget(v);  // el Vec no llama a dealloc al salir del scope
+mem::forget(v);  // el Vec no libera el buffer al salir del scope
 
-// Ahora `ptr` sigue siendo válido; C liberará la memoria
-// unsafe { libc::free(ptr as *mut _); }  // (hipotético)
+// `ptr` sigue siendo válido. C puede leerlo, pero no liberarlo con free():
+// la memoria la reservó el allocator de Rust y debe volver a Rust
+// SAFETY: ptr, len y cap vienen del mismo Vec, olvidado una sola vez.
+let v = unsafe { Vec::from_raw_parts(ptr, len, cap) };
+assert_eq!(v, [1, 2, 3]);
 ```
 
 ### ⚠️ Cuándo es Útil vs Cuándo es Peligroso
@@ -158,14 +159,14 @@ use std::alloc::{self, Layout};
 
 // ÚTIL: Box::into_raw — se usa forget internamente
 let boxed = Box::new(42_i32);
-let raw = Box::into_raw(boxed);    // Box::into_raw usa forget internamente
+let raw = Box::into_raw(boxed);    // entrega el puntero sin ejecutar Drop
 // ahora somos responsables de liberar `raw`
 // SAFETY: `raw` proviene de Box::into_raw, size y align correctos para i32.
 let _ = unsafe { Box::from_raw(raw) };  // restaura el Drop
 
 // PELIGROSO: olvidar un tipo que contiene recursos del SO (file handles, etc.)
 // mem::forget(File::open("importante.log").unwrap());
-// ← El archivo podría no cerrarse correctamente en todos los OS
+// ← El archivo queda abierto hasta que termina el proceso
 ```
 
 ---
@@ -223,11 +224,7 @@ de `transmute` de memoria basura):
 use std::mem::MaybeUninit;
 
 // Inicializar un array de i32 de forma diferida
-let mut arr: [MaybeUninit<i32>; 5] = unsafe {
-    // SAFETY: MaybeUninit no requiere inicialización;
-    // assume_uninit_array crea un array de MaybeUninit no inicializados.
-    MaybeUninit::uninit().assume_init()
-};
+let mut arr = [const { MaybeUninit::<i32>::uninit() }; 5];
 
 // Inicializar elemento a elemento
 for (i, elem) in arr.iter_mut().enumerate() {

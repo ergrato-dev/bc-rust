@@ -7,8 +7,8 @@
 // EJERCICIO 1: macro `greet!`
 //
 // Crea una macro que acepte:
-//   - saludar!("Mundo")              → imprime "¡Hola, Mundo!"
-//   - saludar!("Rust", "desde W18") → imprime "¡Hola, Rust! — desde W18"
+//   - greet!("Mundo")              → imprime "¡Hola, Mundo!"
+//   - greet!("Rust", "desde W18") → imprime "¡Hola, Rust! — desde W18"
 // ─────────────────────────────────────────────────────────────
 macro_rules! greet {
     // TODO: rama con un argumento (solo nombre)
@@ -52,8 +52,7 @@ macro_rules! map {
 macro_rules! assert_matches {
     // Rama básica: solo expresión y patrón
     ($expression:expr, $patron:pat) => {
-        // TODO: verificar que $expresion coincide con $patron
-        // Pista: usa un bloque match con _ => panic!(...)
+        // TODO: verificar que $expression coincide con $patron
         todo!("implementar rama básica de assert_matches!")
     };
 
@@ -86,8 +85,6 @@ fn main() {
 // ─────────────────────────────────────────────────────────────
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     // ── map! ────────────────────────────────────────────────────
     #[test]
     fn test_map_empty() {

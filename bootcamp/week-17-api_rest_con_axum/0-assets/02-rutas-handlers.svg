@@ -59,11 +59,11 @@
     
     <rect x="15" y="175" width="155" height="30" rx="3" fill="#2d2d2d" stroke="#4ec9b0"/>
     <text x="25" y="195" class="method-get">GET</text>
-    <text x="55" y="195" class="string">/users/:id</text>
+    <text x="55" y="195" class="string">/users/{id}</text>
     
     <rect x="180" y="175" width="155" height="30" rx="3" fill="#2d2d2d" stroke="#CE422B"/>
     <text x="190" y="195" class="method-delete">DEL</text>
-    <text x="220" y="195" class="string">/users/:id</text>
+    <text x="220" y="195" class="string">/users/{id}</text>
   </g>
   
   <!-- HTTP Methods -->

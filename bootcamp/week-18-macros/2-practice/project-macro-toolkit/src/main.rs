@@ -51,7 +51,10 @@ fn main() {
         .timeout_ms(3000)
         .build()
         .expect("Config válida");
-    println!("Conectando a {}:{}", config.host, config.port);
+    println!(
+        "Conectando a {}:{} (límite: {} ms)",
+        config.host, config.port, config.timeout_ms
+    );
 
     // 4. Macros declarativas
     let prices = map![

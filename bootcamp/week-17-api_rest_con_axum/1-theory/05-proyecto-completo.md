@@ -2,28 +2,29 @@
 
 ## Arquitectura del Proyecto
 
+Esta sección construye una API de **notas** de principio a fin. En el proyecto de la semana aplicarás la misma estructura a una API de **tareas**, con reglas distintas: úsala como referencia, no para copiarla.
+
 Un proyecto API REST profesional tiene una estructura modular:
 
-```
-project-task-api/
+```text
+api-notas/
 ├── Cargo.toml
 ├── src/
 │   ├── main.rs              # Punto de entrada
 │   ├── lib.rs               # Exportaciones públicas
-│   ├── config.rs            # Configuración
 │   ├── db.rs                # Conexión a PostgreSQL
 │   ├── error.rs             # Manejo de errores
 │   ├── routes/
 │   │   ├── mod.rs
-│   │   └── tareas.rs        # Rutas de tareas
+│   │   └── notas.rs        # Rutas de notas
 │   ├── handlers/
 │   │   ├── mod.rs
-│   │   └── tareas.rs        # Lógica de handlers
+│   │   └── notas.rs        # Lógica de handlers
 │   └── models/
 │       ├── mod.rs
-│       └── tarea.rs         # Modelo Tarea
+│       └── nota.rs         # Modelo Nota
 ├── migrations/
-│   └── 001_create_tareas.sql
+│   └── 001_create_notas.sql
 ├── tests/
 │   └── api_tests.rs
 └── README.md
@@ -41,7 +42,7 @@ project-task-api/
 
 ```toml
 [package]
-name = "project-task-api"
+name = "api-notas"
 version = "0.1.0"
 edition = "2024"
 
@@ -64,6 +65,12 @@ tracing-subscriber = "0.3"
 
 # Manejo de errores
 thiserror = "2"
+
+# Fechas: TIMESTAMPTZ se lee como OffsetDateTime
+time = { version = "0.3", features = ["serde", "formatting", "parsing"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
 ```
 
 ---
@@ -99,69 +106,72 @@ pub async fn crear_pool() -> Result<DbPool, Box<dyn std::error::Error>> {
 ### Migración SQL
 
 ```sql
--- migrations/001_create_tareas.sql
-CREATE TABLE tareas (
+-- migrations/001_create_notas.sql
+CREATE TABLE notas (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     titulo TEXT NOT NULL,
     descripcion TEXT,
-    completada BOOLEAN NOT NULL DEFAULT FALSE,
+    archivada BOOLEAN NOT NULL DEFAULT FALSE,
     creada_en TIMESTAMPTZ NOT NULL DEFAULT now(),
     actualizada_en TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- La descripción vive en la propia base de datos
-COMMENT ON TABLE  tareas                IS 'Tareas gestionadas por la API';
-COMMENT ON COLUMN tareas.id             IS 'Identificador único, generado por la base de datos';
-COMMENT ON COLUMN tareas.titulo         IS 'Título obligatorio de la tarea';
-COMMENT ON COLUMN tareas.descripcion    IS 'Descripción libre; NULL si no se indicó';
-COMMENT ON COLUMN tareas.completada     IS 'true si está completada, false si está pendiente';
-COMMENT ON COLUMN tareas.creada_en      IS 'Fecha y hora de creación, con zona horaria';
-COMMENT ON COLUMN tareas.actualizada_en IS 'Fecha y hora de la última modificación';
+COMMENT ON TABLE  notas                IS 'Notas gestionadas por la API';
+COMMENT ON COLUMN notas.id             IS 'Identificador único, generado por la base de datos';
+COMMENT ON COLUMN notas.titulo         IS 'Título obligatorio de la nota';
+COMMENT ON COLUMN notas.descripcion    IS 'Descripción libre; NULL si no se indicó';
+COMMENT ON COLUMN notas.archivada     IS 'true si está archivada, false si está activa';
+COMMENT ON COLUMN notas.creada_en      IS 'Fecha y hora de creación, con zona horaria';
+COMMENT ON COLUMN notas.actualizada_en IS 'Fecha y hora de la última modificación';
 
 -- Índice para búsquedas por estado
-CREATE INDEX IF NOT EXISTS idx_tareas_completada ON tareas(completada);
+CREATE INDEX IF NOT EXISTS idx_notas_archivada ON notas(archivada);
 ```
 
 ---
 
 ## Modelo con SQLx
 
-### models/tarea.rs
+### models/nota.rs
 
 ```rust
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
+use time::OffsetDateTime;
 
-/// Tarea almacenada en la base de datos
+/// Nota almacenada en la base de datos
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
-pub struct Tarea {
+pub struct Nota {
     pub id: i64,
     pub titulo: String,
     pub descripcion: Option<String>,
-    pub completada: bool,
-    pub creada_en: String,
-    pub actualizada_en: String,
+    pub archivada: bool,
+    #[serde(with = "time::serde::rfc3339")]
+    pub creada_en: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339")]
+    pub actualizada_en: OffsetDateTime,
 }
 
-/// DTO para crear una tarea
+/// DTO para crear una nota
 #[derive(Debug, Deserialize)]
-pub struct CrearTarea {
+pub struct CrearNota {
     pub titulo: String,
     pub descripcion: Option<String>,
 }
 
-/// DTO para actualizar una tarea
+/// DTO para actualizar una nota
 #[derive(Debug, Deserialize)]
-pub struct ActualizarTarea {
+pub struct ActualizarNota {
     pub titulo: Option<String>,
     pub descripcion: Option<String>,
-    pub completada: Option<bool>,
+    pub archivada: Option<bool>,
 }
 
 /// Filtros de consulta
 #[derive(Debug, Deserialize)]
-pub struct FiltroTareas {
-    pub completada: Option<bool>,
+pub struct FiltroNotas {
+    pub archivada: Option<bool>,
     pub limite: Option<i64>,
     pub offset: Option<i64>,
 }
@@ -171,9 +181,9 @@ pub struct FiltroTareas {
 
 ## Repositorio de Datos
 
-### handlers/tareas.rs - Operaciones CRUD
+### handlers/notas.rs - Operaciones CRUD
 
-```rust
+```rust,ignore
 use axum::{
     extract::{Path, Query, State},
     http::StatusCode,
@@ -181,33 +191,33 @@ use axum::{
 };
 use sqlx::PgPool;
 
-use crate::models::tarea::{ActualizarTarea, CrearTarea, FiltroTareas, Tarea};
+use crate::models::nota::{ActualizarNota, CrearNota, FiltroNotas, Nota};
 use crate::error::ApiError;
 
 type Result<T> = std::result::Result<T, ApiError>;
 
-/// GET /tareas - Listar todas las tareas
+/// GET /notas - Listar todas las notas
 pub async fn listar(
     State(pool): State<PgPool>,
-    Query(filtro): Query<FiltroTareas>,
-) -> Result<Json<Vec<Tarea>>> {
+    Query(filtro): Query<FiltroNotas>,
+) -> Result<Json<Vec<Nota>>> {
     let limite = filtro.limite.unwrap_or(100).clamp(1, 100);
-    let offset = filtro.offset.unwrap_or(0);
+    let offset = filtro.offset.unwrap_or(0).max(0);
     
-    let tareas = match filtro.completada {
-        Some(completada) => {
-            sqlx::query_as::<_, Tarea>(
-                "SELECT * FROM tareas WHERE completada = $1 ORDER BY id DESC LIMIT $2 OFFSET $3"
+    let notas = match filtro.archivada {
+        Some(archivada) => {
+            sqlx::query_as::<_, Nota>(
+                "SELECT * FROM notas WHERE archivada = $1 ORDER BY id DESC LIMIT $2 OFFSET $3"
             )
-            .bind(completada)
+            .bind(archivada)
             .bind(limite)
             .bind(offset)
             .fetch_all(&pool)
             .await?
         }
         None => {
-            sqlx::query_as::<_, Tarea>(
-                "SELECT * FROM tareas ORDER BY id DESC LIMIT $1 OFFSET $2"
+            sqlx::query_as::<_, Nota>(
+                "SELECT * FROM notas ORDER BY id DESC LIMIT $1 OFFSET $2"
             )
             .bind(limite)
             .bind(offset)
@@ -216,80 +226,80 @@ pub async fn listar(
         }
     };
     
-    Ok(Json(tareas))
+    Ok(Json(notas))
 }
 
-/// GET /tareas/:id - Obtener una tarea
+/// GET /notas/{id} - Obtener una nota
 pub async fn obtener(
     State(pool): State<PgPool>,
     Path(id): Path<i64>,
-) -> Result<Json<Tarea>> {
-    let tarea = sqlx::query_as::<_, Tarea>(
-        "SELECT * FROM tareas WHERE id = $1"
+) -> Result<Json<Nota>> {
+    let nota = sqlx::query_as::<_, Nota>(
+        "SELECT * FROM notas WHERE id = $1"
     )
     .bind(id)
     .fetch_optional(&pool)
     .await?
-    .ok_or(ApiError::NotFound(format!("Tarea {} no encontrada", id)))?;
+    .ok_or(ApiError::NotFound(format!("Nota {} no encontrada", id)))?;
     
-    Ok(Json(tarea))
+    Ok(Json(nota))
 }
 
-/// POST /tareas - Crear nueva tarea
+/// POST /notas - Crear nueva nota
 pub async fn crear(
     State(pool): State<PgPool>,
-    Json(datos): Json<CrearTarea>,
-) -> Result<(StatusCode, Json<Tarea>)> {
+    Json(datos): Json<CrearNota>,
+) -> Result<(StatusCode, Json<Nota>)> {
     // Validación
     if datos.titulo.trim().is_empty() {
         return Err(ApiError::Validacion("Título es requerido".into()));
     }
     
     // RETURNING devuelve la fila creada sin una segunda consulta
-    let tarea = sqlx::query_as::<_, Tarea>(
-        "INSERT INTO tareas (titulo, descripcion) VALUES ($1, $2) RETURNING *"
+    let nota = sqlx::query_as::<_, Nota>(
+        "INSERT INTO notas (titulo, descripcion) VALUES ($1, $2) RETURNING *"
     )
     .bind(&datos.titulo)
     .bind(&datos.descripcion)
     .fetch_one(&pool)
     .await?;
 
-    Ok((StatusCode::CREATED, Json(tarea)))
+    Ok((StatusCode::CREATED, Json(nota)))
 }
 
-/// PUT /tareas/:id - Actualizar tarea
+/// PUT /notas/{id} - Actualizar nota
 pub async fn actualizar(
     State(pool): State<PgPool>,
     Path(id): Path<i64>,
-    Json(datos): Json<ActualizarTarea>,
-) -> Result<Json<Tarea>> {
+    Json(datos): Json<ActualizarNota>,
+) -> Result<Json<Nota>> {
     // COALESCE conserva el valor actual de los campos no enviados
-    let tarea = sqlx::query_as::<_, Tarea>(
-        "UPDATE tareas SET titulo = COALESCE($1, titulo), descripcion = COALESCE($2, descripcion), completada = COALESCE($3, completada), actualizada_en = now() WHERE id = $4 RETURNING *"
+    let nota = sqlx::query_as::<_, Nota>(
+        "UPDATE notas SET titulo = COALESCE($1, titulo), descripcion = COALESCE($2, descripcion), archivada = COALESCE($3, archivada), actualizada_en = now() WHERE id = $4 RETURNING *"
     )
     .bind(&datos.titulo)
     .bind(&datos.descripcion)
-    .bind(datos.completada)
+    .bind(datos.archivada)
     .bind(id)
     .fetch_optional(&pool)
     .await?
-    .ok_or_else(|| ApiError::NotFound(format!("Tarea {} no encontrada", id)))?;
+    .ok_or_else(|| ApiError::NotFound(format!("Nota {} no encontrada", id)))?;
 
-    Ok(Json(tarea))
+    Ok(Json(nota))
 }
 
-/// DELETE /tareas/:id - Eliminar tarea
+/// DELETE /notas/{id} - Eliminar nota
 pub async fn eliminar(
     State(pool): State<PgPool>,
     Path(id): Path<i64>,
 ) -> Result<StatusCode> {
-    let resultado = sqlx::query("DELETE FROM tareas WHERE id = $1")
+    let resultado = sqlx::query("DELETE FROM notas WHERE id = $1")
         .bind(id)
         .execute(&pool)
         .await?;
     
     if resultado.rows_affected() == 0 {
-        return Err(ApiError::NotFound(format!("Tarea {} no encontrada", id)));
+        return Err(ApiError::NotFound(format!("Nota {} no encontrada", id)));
     }
     
     Ok(StatusCode::NO_CONTENT)
@@ -352,39 +362,39 @@ impl IntoResponse for ApiError {
 
 ## Rutas
 
-### routes/tareas.rs
+### routes/notas.rs
 
-```rust
+```rust,ignore
 use axum::{
-    routing::{get, post, put, delete},
+    routing::get,
     Router,
 };
 use sqlx::PgPool;
 
-use crate::handlers::tareas;
+use crate::handlers::notas;
 
 pub fn rutas() -> Router<PgPool> {
     Router::new()
-        .route("/", get(tareas::listar).post(tareas::crear))
-        .route("/:id", 
-            get(tareas::obtener)
-                .put(tareas::actualizar)
-                .delete(tareas::eliminar)
+        .route("/", get(notas::listar).post(notas::crear))
+        .route("/{id}", 
+            get(notas::obtener)
+                .put(notas::actualizar)
+                .delete(notas::eliminar)
         )
 }
 ```
 
 ### routes/mod.rs
 
-```rust
+```rust,ignore
 use axum::Router;
 use sqlx::PgPool;
 
-mod tareas;
+mod notas;
 
 pub fn crear_rutas() -> Router<PgPool> {
     Router::new()
-        .nest("/tareas", tareas::rutas())
+        .nest("/notas", notas::rutas())
 }
 ```
 
@@ -394,20 +404,18 @@ pub fn crear_rutas() -> Router<PgPool> {
 
 ### main.rs
 
-```rust
-use axum::Router;
+```rust,ignore
+use axum::{
+    http::{header, HeaderValue, Method},
+    Router,
+};
 use tower_http::{
     cors::CorsLayer,
     trace::TraceLayer,
 };
-use tracing_subscriber;
 
-mod config;
-mod db;
-mod error;
-mod handlers;
-mod models;
-mod routes;
+// Los módulos están en lib.rs para que tests/ también los use
+use api_notas::{db, routes};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -417,7 +425,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .compact()
         .init();
     
-    tracing::info!("🚀 Iniciando API de Tareas...");
+    tracing::info!("🚀 Iniciando API de Notas...");
     
     // Crear pool de conexiones PostgreSQL
     let pool = db::crear_pool().await?;
@@ -440,11 +448,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
     tracing::info!("🌐 Servidor escuchando en http://localhost:3000");
     tracing::info!("📝 Endpoints:");
-    tracing::info!("   GET    /tareas");
-    tracing::info!("   POST   /tareas");
-    tracing::info!("   GET    /tareas/:id");
-    tracing::info!("   PUT    /tareas/:id");
-    tracing::info!("   DELETE /tareas/:id");
+    tracing::info!("   GET    /notas");
+    tracing::info!("   POST   /notas");
+    tracing::info!("   GET    /notas/{{id}}");
+    tracing::info!("   PUT    /notas/{{id}}");
+    tracing::info!("   DELETE /notas/{{id}}");
     
     axum::serve(listener, app).await?;
     
@@ -458,35 +466,35 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### tests/api_tests.rs
 
-```rust
+```rust,ignore
 use axum::{
     body::Body,
     http::{Request, StatusCode},
 };
-use serde_json::{json, Value};
+use serde_json::json;
 use sqlx::PgPool;
 use tower::ServiceExt;
 
 fn crear_app_test(pool: PgPool) -> axum::Router {
     axum::Router::new()
-        .merge(proyecto_api_tareas::routes::crear_rutas())
+        .merge(api_notas::routes::crear_rutas())
         .with_state(pool)
 }
 
 // sqlx::test crea una base de datos temporal por test y aplica las migraciones
 #[sqlx::test]
-async fn test_crear_tarea(pool: PgPool) {
+async fn test_crear_nota(pool: PgPool) {
     let app = crear_app_test(pool);
     
     let response = app
         .oneshot(
             Request::builder()
                 .method("POST")
-                .uri("/tareas")
+                .uri("/notas")
                 .header("Content-Type", "application/json")
                 .body(Body::from(
                     json!({
-                        "titulo": "Test tarea",
+                        "titulo": "Test nota",
                         "descripcion": "Descripción de prueba"
                     }).to_string()
                 ))
@@ -499,13 +507,13 @@ async fn test_crear_tarea(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn test_listar_tareas(pool: PgPool) {
+async fn test_listar_notas(pool: PgPool) {
     let app = crear_app_test(pool);
     
     let response = app
         .oneshot(
             Request::builder()
-                .uri("/tareas")
+                .uri("/notas")
                 .body(Body::empty())
                 .unwrap()
         )
@@ -516,13 +524,13 @@ async fn test_listar_tareas(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn test_tarea_no_encontrada(pool: PgPool) {
+async fn test_nota_no_encontrada(pool: PgPool) {
     let app = crear_app_test(pool);
     
     let response = app
         .oneshot(
             Request::builder()
-                .uri("/tareas/999")
+                .uri("/notas/999")
                 .body(Body::empty())
                 .unwrap()
         )
@@ -540,10 +548,10 @@ async fn test_tarea_no_encontrada(pool: PgPool) {
 ```bash
 # Ejecutar servidor con PostgreSQL
 docker compose up -d --wait postgres
-docker compose run --rm -p 127.0.0.1:3000:3000 rust-dev cargo run -p project-task-api
+docker compose run --rm -p 127.0.0.1:3000:3000 rust-dev cargo run -p api-notas
 
 # Ejecutar tests
-docker compose run --rm rust-dev cargo test -p project-task-api
+docker compose run --rm rust-dev cargo test -p api-notas
 
 # Ver la base de datos
 docker compose exec postgres psql -U bootcamp -d tasks -c "\\d+ tasks"
@@ -555,27 +563,27 @@ docker compose exec postgres psql -U bootcamp -d tasks -c "SELECT * FROM tasks"
 ## Probar con curl
 
 ```bash
-# Crear tarea
-curl -X POST http://localhost:3000/tareas \
+# Crear nota
+curl -X POST http://localhost:3000/notas \
   -H "Content-Type: application/json" \
   -d '{"titulo": "Aprender Rust", "descripcion": "Completar bootcamp"}'
 
-# Listar tareas
-curl http://localhost:3000/tareas
+# Listar notas
+curl http://localhost:3000/notas
 
-# Listar solo completadas
-curl "http://localhost:3000/tareas?completada=true"
+# Listar solo archivadas
+curl "http://localhost:3000/notas?archivada=true"
 
-# Obtener tarea
-curl http://localhost:3000/tareas/1
+# Obtener nota
+curl http://localhost:3000/notas/1
 
-# Actualizar tarea
-curl -X PUT http://localhost:3000/tareas/1 \
+# Actualizar nota
+curl -X PUT http://localhost:3000/notas/1 \
   -H "Content-Type: application/json" \
-  -d '{"completada": true}'
+  -d '{"archivada": true}'
 
-# Eliminar tarea
-curl -X DELETE http://localhost:3000/tareas/1
+# Eliminar nota
+curl -X DELETE http://localhost:3000/notas/1
 ```
 
 ---
@@ -586,9 +594,9 @@ curl -X DELETE http://localhost:3000/tareas/1
 |------------|---------|-------------|
 | **Entrada** | main.rs | Inicialización y servidor |
 | **Base de datos** | db.rs | Pool PostgreSQL con sqlx |
-| **Modelos** | models/tarea.rs | Structs y DTOs |
-| **Handlers** | handlers/tareas.rs | Lógica CRUD |
-| **Rutas** | routes/tareas.rs | Definición endpoints |
+| **Modelos** | models/nota.rs | Structs y DTOs |
+| **Handlers** | handlers/notas.rs | Lógica CRUD |
+| **Rutas** | routes/notas.rs | Definición endpoints |
 | **Errores** | error.rs | Manejo centralizado |
 | **Tests** | tests/api_tests.rs | Integración |
 

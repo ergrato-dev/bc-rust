@@ -100,13 +100,13 @@
     <text x="350" y="100" class="string">/tareas</text>
     
     <text x="310" y="120" class="type">GET</text>
-    <text x="345" y="120" class="string">/tareas/:id</text>
+    <text x="345" y="120" class="string">/tareas/{id}</text>
     
     <text x="310" y="140" class="db">PUT</text>
-    <text x="345" y="140" class="string">/tareas/:id</text>
+    <text x="345" y="140" class="string">/tareas/{id}</text>
     
     <text x="310" y="160" fill="#CE422B" class="code">DEL</text>
-    <text x="345" y="160" class="string">/tareas/:id</text>
+    <text x="345" y="160" class="string">/tareas/{id}</text>
     
     <text x="310" y="185" class="type">GET</text>
     <text x="345" y="185" class="string">?completada=</text>

@@ -29,7 +29,7 @@ Al finalizar esta semana, serás capaz de:
 
 ### El Sistema de Macros de Rust
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                  TIPOS DE MACROS EN RUST                    │
 ├─────────────────────────────────────────────────────────────┤
@@ -108,7 +108,7 @@ cargo expand --release
 
 ### Estructura de Workspace para Proc-Macros
 
-```
+```text
 mi-crate/                   ← crate consumidor
 ├── Cargo.toml
 └── src/
@@ -128,9 +128,9 @@ mi-crate-derive/            ← crate proc-macro (separado, obligatorio)
 proc-macro = true
 
 [dependencies]
-syn       = { version = "2.0.101", features = ["full"] }
-quote     = "1.0.40"
-proc-macro2 = "1.0.95"
+syn       = { version = "2.0.119", features = ["full"] }
+quote     = "1.0.46"
+proc-macro2 = "1.0.106"
 ```
 
 ---
@@ -166,22 +166,22 @@ Las macros declarativas son **higiénicas**: las variables que introducen no col
 
 ```rust
 macro_rules! crear_variable {
-    ($valor:expr) => {
+    ($valor:expr) => {{
         let x = $valor;  // Este `x` no contamina el scope del caller
         x
-    };
+    }};
 }
 
 let x = 10;
 let y = crear_variable!(42);  // x del macro ≠ x del caller
-assert_eq!(x, 10);  // ✅ x no fue modificado
+assert_eq!((x, y), (10, 42));  // ✅ x no fue modificado
 ```
 
 ### TokenStream
 
 Todos los proc-macros trabajan con `TokenStream`: una secuencia de tokens que representa código Rust.
 
-```rust
+```rust,ignore
 // La firma de una macro derive
 #[proc_macro_derive(MiDerive)]
 pub fn mi_derive(input: TokenStream) -> TokenStream {

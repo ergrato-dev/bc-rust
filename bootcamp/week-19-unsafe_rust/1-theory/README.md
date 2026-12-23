@@ -16,7 +16,7 @@ y comparaciones con otros lenguajes.
 
 ## Ruta de Aprendizaje Recomendada
 
-```
+```text
 01-intro-unsafe  →  02-raw-pointers  →  03-unsafe-funciones
         ↓
 04-unsafe-traits  →  05-std-mem

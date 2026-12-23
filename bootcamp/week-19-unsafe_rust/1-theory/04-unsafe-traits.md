@@ -6,7 +6,7 @@ Un **unsafe trait** es un trait cuya implementación requiere que el programador
 invariantes que el compilador no puede verificar. Implementarlo con `unsafe impl` es una
 promesa al compilador: *"sé lo que hago y esta implementación es correcta"*.
 
-```
+```text
 ┌────────────────────────────────────────────────────────────────┐
 │                  SEND y SYNC EN RUST                           │
 ├────────────────────────────────────────────────────────────────┤
@@ -56,6 +56,8 @@ let ptr: *mut i32 = std::ptr::null_mut();  // *mut T: !Send
 ### Por qué `Rc<T>` no es `Send`
 
 ```rust
+use std::rc::Rc;
+
 // Rc usa un contador de referencias simple (no atómico)
 let rc1 = Rc::new(42);
 let rc2 = Rc::clone(&rc1);
@@ -130,7 +132,7 @@ unsafe impl Sync for CHandle {}
 
 ### Uso correcto con `Arc<Mutex<T>>`
 
-```rust
+```rust,ignore
 fn usar_handle() {
     let handle = Arc::new(Mutex::new(CHandle::new(std::ptr::null_mut())));
     let handle2 = Arc::clone(&handle);
@@ -197,10 +199,9 @@ impl<T> ThreadLocal<T> {
 
 ## Declarar un Tipo como `!Send` Explícitamente
 
-Desde Rust 1.0, se puede negar un auto trait con `impl !Send`:
+La sintaxis `impl !Send` niega un auto trait, pero solo existe en nightly:
 
-```rust
-// Nota: requiere nightly para impl !Send explícito.
+```rust,ignore
 // En stable, usar PhantomData<*mut ()> (ver sección anterior)
 
 // En nightly:

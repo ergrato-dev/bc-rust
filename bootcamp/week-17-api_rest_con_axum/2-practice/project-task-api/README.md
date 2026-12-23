@@ -48,15 +48,31 @@ project-task-api/
 
 ---
 
+## 🛠️ Pasos
+
+`db.rs`, `models.rs`, `main.rs` (con CORS y Swagger), la migración y los tests ya están completos. Completa, en este orden:
+
+1. `into_response` en `src/error.rs`
+2. Las rutas de `src/routes.rs`
+3. `validate_title` y `create_task` en `src/handlers.rs`
+4. `get_task`, `list_tasks`, `update_task` y `delete_task`
+5. `get_stats`
+
+Usa siempre parámetros (`$1`, `$2`) en las consultas: nunca construyas SQL con `format!`.
+
+Los tests necesitan PostgreSQL; `docker compose up -d postgres` lo levanta. Mientras faltan rutas, un test que espera 404 puede pasar sin que hayas escrito nada.
+
+---
+
 ## 📊 Endpoints
 
 | Method | Route          | Description          |
 | ------ | -------------- | -------------------- |
 | GET    | /tasks         | List all             |
 | POST   | /tasks         | Create new task      |
-| GET    | /tasks/:id     | Get by ID            |
-| PUT    | /tasks/:id     | Update task          |
-| DELETE | /tasks/:id     | Delete task          |
+| GET    | /tasks/{id}     | Get by ID            |
+| PUT    | /tasks/{id}     | Update task          |
+| DELETE | /tasks/{id}     | Delete task          |
 | GET    | /tasks/stats   | Statistics           |
 | GET    | /swagger-ui    | 📚 Documentation     |
 
@@ -111,7 +127,7 @@ curl -X POST http://localhost:3000/tasks \
   "description": "Complete the bootcamp",
   "completed": false,
   "created_at": "2025-01-15T10:30:00Z",
-  "updated_at": null
+  "updated_at": "2025-01-15T10:30:00Z"
 }
 ```
 

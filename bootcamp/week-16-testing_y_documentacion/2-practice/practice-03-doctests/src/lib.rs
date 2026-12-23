@@ -58,11 +58,8 @@ pub fn add(a: i32, b: i32) -> i32 {
 /// assert_eq!(factorial(5), 120);
 /// ```
 ///
-/// ```should_panic
-/// use practice_03_doctests::factorial;
-///
-/// factorial(21); // overflow!
-/// ```
+/// TODO: agrega un segundo bloque, marcado con `should_panic`, que llame a
+/// `factorial` con un valor que desborde.
 pub fn factorial(n: u64) -> u64 {
     if n > 20 {
         panic!("Factorial overflow para n > 20");
@@ -76,29 +73,12 @@ pub fn factorial(n: u64) -> u64 {
 
 /// Divide dos numeros de forma segura.
 ///
-/// # Arguments
-///
-/// * `dividend` - El numero a dividir
-/// * `divisor` - El numero por el cual dividir
-///
-/// # Returns
-///
-/// `Ok(quotient)` si la division es valida.
-///
-/// # Errors
-///
-/// Retorna `Err` si el divisor es cero.
+/// TODO: agrega las secciones `# Arguments`, `# Returns` y `# Errors`.
 ///
 /// # Example
 ///
 /// ```
-/// use practice_03_doctests::divide;
-///
-/// let result = divide(10, 2);
-/// assert_eq!(result, Ok(5));
-///
-/// let error = divide(10, 0);
-/// assert!(error.is_err());
+/// todo!("Muestra un caso Ok y un caso Err");
 /// ```
 pub fn divide(dividend: i32, divisor: i32) -> Result<i32, &'static str> {
     if divisor == 0 {
@@ -110,23 +90,12 @@ pub fn divide(dividend: i32, divisor: i32) -> Result<i32, &'static str> {
 
 /// Verifica si un numero es primo.
 ///
-/// # Arguments
-///
-/// * `n` - Numero a verificar
-///
-/// # Returns
-///
-/// `true` si `n` es primo, `false` en caso contrario.
+/// TODO: agrega las secciones `# Arguments` y `# Returns`.
 ///
 /// # Example
 ///
 /// ```
-/// use practice_03_doctests::is_prime;
-///
-/// assert!(is_prime(2));
-/// assert!(is_prime(17));
-/// assert!(!is_prime(4));
-/// assert!(!is_prime(1));
+/// todo!("Incluye los casos limite: 1, 2 y un numero par");
 /// ```
 pub fn is_prime(n: u64) -> bool {
     if n < 2 {
@@ -185,10 +154,7 @@ impl Point {
     /// # Example
     ///
     /// ```
-    /// use practice_03_doctests::Point;
-    ///
-    /// let p = Point::new(3.0, 4.0);
-    /// assert_eq!(p.distance_to_origin(), 5.0);
+    /// todo!("Usa el punto (3, 4): la distancia es exacta");
     /// ```
     pub fn distance_to_origin(&self) -> f64 {
         (self.x.powi(2) + self.y.powi(2)).sqrt()
@@ -199,21 +165,11 @@ impl Point {
     /// # Example
     ///
     /// ```
-    /// use practice_03_doctests::Point;
-    ///
-    /// let p1 = Point::new(0.0, 0.0);
-    /// let p2 = Point::new(3.0, 4.0);
-    /// assert_eq!(p1.distance_to(&p2), 5.0);
+    /// todo!("Crea dos puntos y comprueba la distancia");
     /// ```
     pub fn distance_to(&self, other: &Point) -> f64 {
         let dx = self.x - other.x;
         let dy = self.y - other.y;
         (dx.powi(2) + dy.powi(2)).sqrt()
     }
-}
-
-fn main() {
-    println!("=== Practica 03: Doc Tests ===\n");
-    println!("Ejecuta: cargo test --doc");
-    println!("Ejecuta: cargo doc --open");
 }

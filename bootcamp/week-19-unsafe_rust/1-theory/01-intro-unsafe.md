@@ -7,7 +7,7 @@ que el compilador no puede verificar estáticamente pero que son correctas si el
 cumple ciertos invariantes. La palabra clave `unsafe` le dice al compilador:
 *"yo me hago responsable de esta operación"*.
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │                  SAFE RUST vs UNSAFE RUST                       │
 ├─────────────────────────────────────────────────────────────────┤
@@ -43,7 +43,7 @@ cumple ciertos invariantes. La palabra clave `unsafe` le dice al compilador:
 | 4 | **Implementar traits `unsafe`** | `unsafe impl Send for T {}` |
 | 5 | **Acceder a campos de unions** | `union` C-compatible |
 
-```rust
+```rust,ignore
 // Superpoder 1: desreferenciar raw pointer
 let x = 42_i32;
 let raw = &x as *const i32;
@@ -75,12 +75,12 @@ let bytes = unsafe { u.b };
 
 Es un error común creer que `unsafe` desactiva todas las verificaciones:
 
-```rust
+```rust,compile_fail
 let mut v = vec![1, 2, 3];
 let r = &v[0];      // referencia inmutable
 
 unsafe {
-    // ❌ Esto SIGUE siendo error de compilación —
+    // ❌ Esto SIGUE siendo error de compilación:
     //    el borrow checker NO se desactiva con unsafe
     v.push(4);      // error: cannot borrow `v` as mutable because it is also borrowed as immutable
     println!("{r}");
@@ -95,7 +95,7 @@ El borrow checker, el lifetime analysis y el type system siguen activos dentro d
 
 Todo bloque o función `unsafe` **debe** documentar por qué es correcto:
 
-```rust
+```rust,ignore
 // ❌ NUNCA — unsafe sin justificación
 unsafe { *ptr = 42; }
 
@@ -118,18 +118,18 @@ correcto pero falle en producción.
 
 ### Causas comunes de UB en Rust
 
-```rust
+```rust,no_run
 // 1. Desreferenciar puntero nulo o colgante (dangling pointer)
 let ptr: *const i32 = std::ptr::null();
 unsafe { let _ = *ptr; }    // UB: null dereference
 
-// 2. Aliasing mutable — dos &mut al mismo dato
+// 2. Aliasing mutable: usar un puntero invalidado por otro &mut posterior
 let mut x = 0_i32;
 let a: *mut i32 = &mut x;
 let b: *mut i32 = &mut x;
 unsafe {
-    *a = 1;
-    *b = 2;   // UB: aliasing mutable viola las reglas de Rust
+    *b = 2;   // correcto: `b` viene del último &mut
+    *a = 1;   // UB: el segundo `&mut x` invalidó `a`
 }
 
 // 3. Lectura de memoria no inicializada
@@ -137,8 +137,9 @@ let mut uninit: std::mem::MaybeUninit<i32> = std::mem::MaybeUninit::uninit();
 // INCORRECTO: leer sin inicializar es UB
 // let val = unsafe { uninit.assume_init() };
 
-// 4. transmute con tamaños distintos
-// unsafe { std::mem::transmute::<u32, u64>(0) }  // UB: tamaños distintos
+// 4. transmute a un valor imposible para el tipo de destino
+// unsafe { std::mem::transmute::<u8, bool>(2) }  // UB: un bool solo puede ser 0 o 1
+// (con tamaños distintos, transmute ni siquiera compila)
 
 // 5. Romper las reglas de aliasing con punteros
 ```

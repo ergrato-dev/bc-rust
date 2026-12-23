@@ -19,35 +19,19 @@ Edita **`practice-04-attribute-macro-impl/src/lib.rs`** e implementa las dos fun
 
 ### 1. `impl_log_call`
 
-```rust
-fn impl_log_call(func: ItemFn) -> TokenStream2 {
-    let name_str = func.sig.ident.to_string();
-    let bloque     = &func.block;
-    let attrs      = &func.attrs;
-    let vis        = &func.vis;
-    let sig        = &func.sig;
+La función resultante debe:
+1. Imprimir `[LOG] → nombre()`
+2. Ejecutar el cuerpo original y guardar su resultado
+3. Imprimir `[LOG] ← nombre() = resultado`, con `{:?}`
+4. Devolver el resultado
 
-    quote! {
-        #(#attrs)* #vis #sig {
-            println!("[LOG] → {}()", #name_str);
-            let __result = #bloque;
-            println!("[LOG] ← {}() = {:?}", #name_str, __result);
-            __result
-        }
-    }
-}
-```
+`#[cronometrar]`, en la teoría, envuelve el cuerpo de una función de la misma manera.
 
-> **Nota**: el tipo de retorno debe implementar `Debug` para usar `{:?}`. Las funciones en los tests lo hacen.
+> **Nota**: el tipo de retorno debe implementar `Debug` para usar `{:?}`. Las funciones de los tests lo hacen.
 
 ### 2. `impl_rename`
 
-```rust
-fn impl_rename(new_name: &str, func: &mut ItemFn) -> TokenStream2 {
-    func.sig.ident = syn::Ident::new(new_name, func.sig.ident.span());
-    quote! { #func }
-}
-```
+Cambia `func.sig.ident` por un identificador nuevo, que conserve el *span* del original, y vuelve a emitir la función.
 
 ## Verificar
 
@@ -84,14 +68,7 @@ pub fn mi_macro(attr: TokenStream, item: TokenStream) -> TokenStream { ... }
 <details>
 <summary>Pista — Preservar atributos y visibilidad</summary>
 
-`ItemFn` tiene campos `attrs` (Vec de atributos), `vis` (pub/pub(crate)/nada) y `sig` (firma). Deben incluirse en el output para no perder `pub`, `#[inline]`, etc.:
-
-```rust
-let attrs = &func.attrs;
-let vis   = &func.vis;
-let sig   = &func.sig;
-quote! { #(#attrs)* #vis #sig { ... } }
-```
+`ItemFn` tiene los campos `attrs`, `vis` y `sig`. Si no los incluyes en el resultado, se pierden `pub`, `#[inline]`, etc. Modificar `func` y emitirla entera los conserva.
 </details>
 
 ## 🔗 Referencias

@@ -8,11 +8,20 @@ Implementar una API REST completa con operaciones CRUD (Create, Read, Update, De
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| GET | `/usuarios` | Listar todos los usuarios |
-| POST | `/usuarios` | Crear nuevo usuario |
-| GET | `/usuarios/:id` | Obtener usuario por ID |
-| PUT | `/usuarios/:id` | Actualizar usuario |
-| DELETE | `/usuarios/:id` | Eliminar usuario |
+| GET | `/users` | Listar todos los usuarios |
+| POST | `/users` | Crear nuevo usuario |
+| GET | `/users/{id}` | Obtener usuario por ID |
+| PUT | `/users/{id}` | Actualizar usuario |
+| DELETE | `/users/{id}` | Eliminar usuario |
+
+## 🛠️ Pasos
+
+Los modelos y el estado ya están en `src/main.rs`. Completa:
+
+1. `list_users` y `create_user`, y sus rutas en `create_app`
+2. `get_user`, con 404 si no existe
+3. `update_user`: los campos que no llegan conservan su valor
+4. `delete_user`
 
 ## ▶️ Ejecutar
 
@@ -24,34 +33,34 @@ docker compose run --rm -p 3000:3000 rust-dev cargo run -p practice-02-crud
 
 ```bash
 # Listar usuarios (vacío inicialmente)
-curl http://localhost:3000/usuarios
+curl http://localhost:3000/users
 
 # Crear usuario
-curl -X POST http://localhost:3000/usuarios \
+curl -X POST http://localhost:3000/users \
   -H "Content-Type: application/json" \
-  -d '{"nombre": "Ana García", "email": "ana@ejemplo.com"}'
+  -d '{"name": "Ana García", "email": "ana@ejemplo.com"}'
 
 # Crear otro usuario
-curl -X POST http://localhost:3000/usuarios \
+curl -X POST http://localhost:3000/users \
   -H "Content-Type: application/json" \
-  -d '{"nombre": "Carlos López", "email": "carlos@ejemplo.com"}'
+  -d '{"name": "Carlos López", "email": "carlos@ejemplo.com"}'
 
 # Listar usuarios (ahora con datos)
-curl http://localhost:3000/usuarios
+curl http://localhost:3000/users
 
 # Obtener usuario específico
-curl http://localhost:3000/usuarios/1
+curl http://localhost:3000/users/1
 
 # Actualizar usuario
-curl -X PUT http://localhost:3000/usuarios/1 \
+curl -X PUT http://localhost:3000/users/1 \
   -H "Content-Type: application/json" \
-  -d '{"nombre": "Ana García Ruiz", "activo": false}'
+  -d '{"name": "Ana García Ruiz", "active": false}'
 
 # Eliminar usuario
-curl -X DELETE http://localhost:3000/usuarios/2
+curl -X DELETE http://localhost:3000/users/2
 
 # Verificar eliminación (debe retornar 404)
-curl http://localhost:3000/usuarios/2
+curl http://localhost:3000/users/2
 ```
 
 ## 📝 Tests

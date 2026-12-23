@@ -6,9 +6,11 @@ Crear tests de integracion para una biblioteca de usuarios.
 
 ## Instrucciones
 
-1. Implementa el modulo `usuarios` en `src/lib.rs`
-2. Crea tests de integracion en `tests/`
-3. Comparte codigo con `tests/common/mod.rs`
+La biblioteca de `src/lib.rs` ya esta completa, con sus tests unitarios.
+
+1. Completa `create_test_store` en `tests/common/mod.rs`
+2. Completa los tests de `tests/users_test.rs`, en orden
+3. Intenta leer el campo privado `next_id` desde `tests/`: el compilador lo impide. Explica por que un test unitario si puede
 
 ## Estructura
 

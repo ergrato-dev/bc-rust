@@ -24,6 +24,7 @@
 
 | Crate | Descripcion |
 |-------|-------------|
+| [cargo-llvm-cov](https://crates.io/crates/cargo-llvm-cov) | Cobertura con LLVM |
 | [cargo-tarpaulin](https://crates.io/crates/cargo-tarpaulin) | Cobertura de codigo |
 | [grcov](https://github.com/mozilla/grcov) | Mozilla coverage tool |
 

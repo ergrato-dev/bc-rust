@@ -34,33 +34,7 @@ pub async fn list_tasks(
     State(pool): State<PgPool>,
     Query(filters): Query<TaskFilters>,
 ) -> Result<Json<Vec<Task>>> {
-    // Never trust client-provided sizes: cap them on the server
-    let limit = filters.limit.unwrap_or(MAX_LIMIT).clamp(1, MAX_LIMIT);
-    let offset = filters.offset.unwrap_or(0).max(0);
-
-    let tasks = match filters.completed {
-        Some(completed) => {
-            sqlx::query_as::<_, Task>(
-                "SELECT id, title, description, completed, created_at, updated_at FROM tasks WHERE completed = $1 ORDER BY id DESC LIMIT $2 OFFSET $3",
-            )
-            .bind(completed)
-            .bind(limit)
-            .bind(offset)
-            .fetch_all(&pool)
-            .await?
-        }
-        None => {
-            sqlx::query_as::<_, Task>(
-                "SELECT id, title, description, completed, created_at, updated_at FROM tasks ORDER BY id DESC LIMIT $1 OFFSET $2",
-            )
-            .bind(limit)
-            .bind(offset)
-            .fetch_all(&pool)
-            .await?
-        }
-    };
-
-    Ok(Json(tasks))
+    todo!("Cap limit to 1..=MAX_LIMIT and offset to 0 or more; newest first")
 }
 
 /// Get a task by ID
@@ -82,13 +56,7 @@ pub async fn get_task(
     State(pool): State<PgPool>,
     Path(id): Path<i64>,
 ) -> Result<Json<Task>> {
-    let task = sqlx::query_as::<_, Task>("SELECT id, title, description, completed, created_at, updated_at FROM tasks WHERE id = $1")
-        .bind(id)
-        .fetch_optional(&pool)
-        .await?
-        .ok_or_else(|| ApiError::NotFound(format!("Task {} not found", id)))?;
-
-    Ok(Json(task))
+    todo!("fetch_optional, and NotFound if there is no row")
 }
 
 /// Create a new task
@@ -108,17 +76,7 @@ pub async fn create_task(
     State(pool): State<PgPool>,
     Json(data): Json<CreateTask>,
 ) -> Result<(StatusCode, Json<Task>)> {
-    validate_title(&data.title)?;
-
-    let task = sqlx::query_as::<_, Task>(
-        "INSERT INTO tasks (title, description) VALUES ($1, $2) RETURNING id, title, description, completed, created_at, updated_at",
-    )
-    .bind(&data.title)
-    .bind(&data.description)
-    .fetch_one(&pool)
-    .await?;
-
-    Ok((StatusCode::CREATED, Json(task)))
+    todo!("Validate the title, then INSERT ... RETURNING with bind parameters; 201")
 }
 
 /// Update an existing task
@@ -143,23 +101,7 @@ pub async fn update_task(
     Path(id): Path<i64>,
     Json(data): Json<UpdateTask>,
 ) -> Result<Json<Task>> {
-    if let Some(title) = &data.title {
-        validate_title(title)?;
-    }
-
-    // COALESCE keeps the current value of every field that was not sent
-    let task = sqlx::query_as::<_, Task>(
-        "UPDATE tasks SET title = COALESCE($1, title), description = COALESCE($2, description), completed = COALESCE($3, completed), updated_at = now() WHERE id = $4 RETURNING id, title, description, completed, created_at, updated_at",
-    )
-    .bind(&data.title)
-    .bind(&data.description)
-    .bind(data.completed)
-    .bind(id)
-    .fetch_optional(&pool)
-    .await?
-    .ok_or_else(|| ApiError::NotFound(format!("Task {} not found", id)))?;
-
-    Ok(Json(task))
+    todo!("COALESCE keeps the fields that were not sent; also set updated_at")
 }
 
 /// Delete a task
@@ -181,16 +123,7 @@ pub async fn delete_task(
     State(pool): State<PgPool>,
     Path(id): Path<i64>,
 ) -> Result<StatusCode> {
-    let result = sqlx::query("DELETE FROM tasks WHERE id = $1")
-        .bind(id)
-        .execute(&pool)
-        .await?;
-
-    if result.rows_affected() == 0 {
-        return Err(ApiError::NotFound(format!("Task {} not found", id)));
-    }
-
-    Ok(StatusCode::NO_CONTENT)
+    todo!("204, or NotFound if rows_affected() is 0")
 }
 
 /// Get task statistics
@@ -205,33 +138,10 @@ pub async fn delete_task(
     tag = "Statistics"
 )]
 pub async fn get_stats(State(pool): State<PgPool>) -> Result<Json<TaskStats>> {
-    let total: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM tasks")
-        .fetch_one(&pool)
-        .await?;
-
-    let completed_count: (i64,) =
-        sqlx::query_as("SELECT COUNT(*) FROM tasks WHERE completed = TRUE")
-            .fetch_one(&pool)
-            .await?;
-
-    Ok(Json(TaskStats {
-        total: total.0,
-        completed: completed_count.0,
-        pending: total.0 - completed_count.0,
-    }))
+    todo!("Total, completed and pending tasks")
 }
 
 /// Title rules shared by create and update
 fn validate_title(title: &str) -> Result<()> {
-    if title.trim().is_empty() {
-        return Err(ApiError::Validation("Title is required".into()));
-    }
-
-    if title.chars().count() > 200 {
-        return Err(ApiError::Validation(
-            "Title cannot exceed 200 characters".into(),
-        ));
-    }
-
-    Ok(())
+    todo!("Required (not only spaces) and 200 characters at most")
 }

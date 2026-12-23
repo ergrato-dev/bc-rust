@@ -6,7 +6,7 @@ Construir una librería utilitaria completa que combine las tres técnicas de ma
 - **`#[derive(Describe)]`** — ya implementado como referencia
 - **`#[log_call]`** — a implementar (version avanzada con prefijo `[TOOLKIT]`)
 - **`#[builder]`** — a implementar (patrón Builder automático)
-- **`map!` y `assert_matches!`** — macros declarativas (ya implementadas en `src/lib.rs`)
+- **`map!` y `assert_matches!`** — macros declarativas de la práctica 01, ahora exportadas desde una librería
 
 ## 🗂️ Estructura del Proyecto
 
@@ -26,89 +26,30 @@ project-macro-toolkit/           ← librería + demo + tests
 
 ## 📋 Instrucciones
 
-### Tarea 1 — Implementar `#[log_call]` (versión Toolkit)
+### Tarea 1 — `map!` y `assert_matches!`
 
-En `project-macro-toolkit-derive/src/lib.rs`, función `impl_log_call_toolkit`:
+En `project-macro-toolkit/src/lib.rs`. Parte de tu práctica 01, con dos diferencias:
 
-```rust
-fn impl_log_call_toolkit(func: ItemFn) -> TokenStream2 {
-    let name_str = func.sig.ident.to_string();
-    let bloque     = &func.block;
-    let attrs      = &func.attrs;
-    let vis        = &func.vis;
-    let sig        = &func.sig;
+- Se usan desde otros crates: escribe rutas absolutas, como `::std::collections::HashMap`
+- La rama con guard no recibe mensaje: genera uno propio
 
-    quote! {
-        #(#attrs)* #vis #sig {
-            println!("[TOOLKIT] → {}()", #name_str);
-            let __result = #bloque;
-            println!("[TOOLKIT] ← {}() retornó {:?}", #name_str, __result);
-            __result
-        }
-    }
-}
-```
+### Tarea 2 — `#[log_call]` (versión Toolkit)
 
-### Tarea 2 — Implementar `#[builder]`
+En `project-macro-toolkit-derive/src/lib.rs`, función `impl_log_call_toolkit`. Como en la práctica 04, pero:
 
-En `project-macro-toolkit-derive/src/lib.rs`, función `impl_builder`:
+- El prefijo es `[TOOLKIT]`
+- El mensaje de salida se imprime también si la función termina con `return` o con `?`
 
-```rust
-fn impl_builder(ast: &DeriveInput) -> TokenStream2 {
-    let name = &ast.ident;
-    let builder_name = format_ident!("{}Builder", name);
-    // (extraer fields como en el código existente)
+### Tarea 3 — `#[builder]`
 
-    let builder_fields: Vec<_> = fields.iter().map(|f| {
-        let campo = &f.ident;
-        let ty  = &f.ty;
-        quote! { #campo: Option<#ty> }
-    }).collect();
+En el mismo archivo, función `impl_builder`. El docstring muestra qué debe generar. Para cada campo necesitas cuatro fragmentos:
 
-    let builder_defaults: Vec<_> = fields.iter().map(|f| {
-        let campo = &f.ident;
-        quote! { #campo: None }
-    }).collect();
+1. El campo del builder, de tipo `Option<T>`
+2. Su valor inicial en `new()`
+3. El *setter*, que recibe y devuelve `self`
+4. La asignación en `build()`, con error si falta
 
-    let setters: Vec<_> = fields.iter().map(|f| {
-        let campo = &f.ident;
-        let ty  = &f.ty;
-        quote! {
-            pub fn #campo(mut self, val: #ty) -> Self {
-                self.#campo = Some(val);
-                self
-            }
-        }
-    }).collect();
-
-    let build_assigns: Vec<_> = fields.iter().map(|f| {
-        let campo     = &f.ident;
-        let campo_str = campo.as_ref().unwrap().to_string();
-        let err_msg   = format!("{} es requerido", campo_str);
-        quote! { #campo: self.#campo.ok_or(#err_msg)? }
-    }).collect();
-
-    quote! {
-        #ast  // mantener el struct original
-
-        pub struct #builder_name {
-            #(#builder_fields),*
-        }
-
-        impl #builder_name {
-            pub fn new() -> Self {
-                Self { #(#builder_defaults),* }
-            }
-            #(#setters)*
-            pub fn build(self) -> Result<#name, String> {
-                Ok(#name { #(#build_assigns),* })
-            }
-        }
-    }
-}
-```
-
-> **Nota**: El `#ast` en el `quote!` final re-emite el struct original. Necesitas cambiar la firma de `impl_builder` para que reciba el struct como `DeriveInput` y lo incluya en el output.
+`#[getters]`, en la teoría, muestra cómo generar un fragmento por campo. Recuerda volver a emitir el struct original.
 
 ## Verificar
 

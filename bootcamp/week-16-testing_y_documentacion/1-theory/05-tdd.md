@@ -12,7 +12,7 @@
 
 ## El Ciclo TDD
 
-```
+```text
     +-------+
     |  RED  |  <-- Escribe un test que falla
     +-------+
@@ -93,7 +93,7 @@ fn test_sumar() {
 
 ### Paso 4: Implementar (GREEN)
 
-```rust
+```rust,ignore
 impl Calculadora {
     pub fn sumar(&mut self, n: i32) {
         self.valor += n;
@@ -194,7 +194,7 @@ impl<T> Pila<T> {
 | Diseno guiado | Los tests fuerzan buen diseno |
 | Documentacion | Tests como ejemplos de uso |
 | Confianza | Refactorizar sin miedo |
-| Cobertura | 100% del codigo testeado |
+| Cobertura | Cada linea nace de un test que la pidio |
 | Foco | Implementar solo lo necesario |
 
 ---

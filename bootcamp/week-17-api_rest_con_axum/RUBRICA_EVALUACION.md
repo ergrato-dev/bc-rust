@@ -46,8 +46,6 @@ async fn crear_usuario(usuario: Usuario) -> Json<Usuario> {
 }
 ```
 
-**Respuesta esperada**: Falta el extractor `Json<>` en el parámetro: `Json(usuario): Json<Usuario>`
-
 #### Pregunta 2 (5 pts): Completar el handler
 
 ```rust
@@ -60,18 +58,14 @@ async fn obtener_usuario(
 }
 ```
 
-**Respuesta esperada**: `Path(id): Path<u64>`
-
 #### Pregunta 3 (5 pts): Explicar el código
 
 ```rust
 let app = Router::new()
     .route("/users", get(listar).post(crear))
-    .route("/users/:id", get(obtener).delete(eliminar))
+    .route("/users/{id}", get(obtener).delete(eliminar))
     .with_state(state);
 ```
-
-**Respuesta esperada**: Router con dos rutas, la primera maneja GET y POST para `/users`, la segunda GET y DELETE para `/users/:id` con parámetro dinámico, todas con acceso al estado compartido.
 
 ---
 
@@ -83,7 +77,7 @@ let app = Router::new()
 |----------|-----|-------------|
 | Servidor arranca | 2 | `cargo run` sin errores |
 | Ruta raíz funciona | 2 | GET `/` retorna respuesta |
-| Ruta saludo con parámetro | 2 | `/saludo/:nombre` funciona |
+| Ruta saludo con parámetro | 2 | `/greet/{name}` funciona |
 | Formato código | 2 | `cargo fmt` y `cargo clippy` |
 
 ### Práctica 2: CRUD Usuarios (10 pts)
@@ -92,7 +86,7 @@ let app = Router::new()
 |----------|-----|-------------|
 | GET listar | 2 | `/users` retorna lista |
 | POST crear | 2 | Crea y retorna usuario |
-| GET por ID | 2 | `/users/:id` funciona |
+| GET por ID | 2 | `/users/{id}` funciona |
 | DELETE eliminar | 2 | Elimina correctamente |
 | Estado compartido | 2 | Datos persisten entre requests |
 
@@ -111,7 +105,7 @@ let app = Router::new()
 |----------|-----|-------------|
 | Logging de requests | 3 | Muestra método, ruta, tiempo |
 | Middleware de autenticación | 4 | Verifica header/token |
-| Manejo de errores global | 3 | Captura y formatea errores |
+| Request ID | 3 | Mismo ID en request y response, también en los rechazados |
 | Composición de capas | 2 | Tower layers correctas |
 
 ---
@@ -124,12 +118,12 @@ let app = Router::new()
 
 | Endpoint | Pts | Verificación |
 |----------|-----|--------------|
-| GET `/tareas` | 2 | Lista todas las tareas |
-| GET `/tareas/:id` | 2 | Retorna tarea o 404 |
-| POST `/tareas` | 3 | Crea tarea con validación |
-| PUT `/tareas/:id` | 3 | Actualiza tarea existente |
-| DELETE `/tareas/:id` | 2 | Elimina y retorna 204 |
-| Filtrado por estado | 3 | Query param `?estado=` |
+| GET `/tasks` | 2 | Lista todas las tareas |
+| GET `/tasks/{id}` | 2 | Retorna tarea o 404 |
+| POST `/tasks` | 3 | Crea tarea con validación |
+| PUT `/tasks/{id}` | 3 | Actualiza tarea existente |
+| DELETE `/tasks/{id}` | 2 | Elimina y retorna 204 |
+| Filtrado por estado | 3 | Query param `?completed=` |
 
 #### Calidad del Código (10 pts)
 

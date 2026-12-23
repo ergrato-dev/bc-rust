@@ -4,7 +4,7 @@
 
 Hay tres formas de usar `unsafe` en Rust, cada una con semántica diferente:
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────────┐
 │                  FORMAS DE unsafe EN RUST                        │
 ├──────────────────────────────────────────────────────────────────┤
@@ -56,9 +56,11 @@ use std::ptr;
 unsafe fn swap_raw<T>(a: *mut T, b: *mut T) {
     // SAFETY: El caller garantizó que ambos son válidos y distintos.
     // Usamos ptr::read para copiar sin invocar Drop del valor leído.
-    let tmp: T = ptr::read(a);
-    ptr::copy_nonoverlapping(b, a, 1);
-    ptr::write(b, tmp);
+    unsafe {
+        let tmp: T = ptr::read(a);
+        ptr::copy_nonoverlapping(b, a, 1);
+        ptr::write(b, tmp);
+    }
 }
 
 fn main() {
@@ -95,9 +97,11 @@ pub fn swap<T>(a: &mut T, b: &mut T) {
 // Función interna unsafe con precondiciones manuales
 unsafe fn swap_raw<T>(a: *mut T, b: *mut T) {
     // SAFETY: precondiciones documentadas y garantizadas por `swap`.
-    let tmp: T = ptr::read(a);
-    ptr::copy_nonoverlapping(b, a, 1);
-    ptr::write(b, tmp);
+    unsafe {
+        let tmp: T = ptr::read(a);
+        ptr::copy_nonoverlapping(b, a, 1);
+        ptr::write(b, tmp);
+    }
 }
 ```
 
@@ -124,7 +128,7 @@ El contrato de una `unsafe fn` debe documentarse con la sección **`# Safety`** 
 ///   al mismo dato (sin aliasing mutable)
 pub unsafe fn ptr_to_ref<'a, T>(ptr: *const T) -> &'a T {
     // SAFETY: el caller garantizó todas las precondiciones arriba.
-    &*ptr
+    unsafe { &*ptr }
 }
 ```
 
@@ -172,7 +176,8 @@ pub unsafe trait BitwiseCopy: Sized {
     /// - `src` y `dst` apuntan a al menos `n` elementos del tipo
     /// - Los rangos no se solapan
     unsafe fn copy_to(src: *const Self, dst: *mut Self, n: usize) {
-        std::ptr::copy_nonoverlapping(src, dst, n);
+        // SAFETY: el caller garantizó rangos válidos y sin solapamiento.
+        unsafe { std::ptr::copy_nonoverlapping(src, dst, n) };
     }
 }
 
@@ -191,20 +196,23 @@ unsafe impl BitwiseCopy for i32 {}
 // ❌ Documentación insuficiente — ¿qué garantías necesita `ptr`?
 /// # Safety
 /// El puntero debe ser válido.
-unsafe fn read_val(ptr: *const i32) -> i32 { *ptr }
+unsafe fn read_val(ptr: *const i32) -> i32 { unsafe { *ptr } }
 
+```
+
+```rust
 // ✅ Precondiciones explícitas y completas
 /// # Safety
 /// - `ptr` no es nulo
 /// - `ptr` está alineado a 4 bytes
 /// - `ptr` apunta a un `i32` inicializado
 /// - El `i32` apuntado no es modificado concurrentemente
-unsafe fn read_val(ptr: *const i32) -> i32 { *ptr }
+unsafe fn read_val(ptr: *const i32) -> i32 { unsafe { *ptr } }
 ```
 
 ### Error 2: Unsafe demasiado grande
 
-```rust
+```rust,ignore
 // ❌ Bloque unsafe engloba código safe innecesariamente
 unsafe {
     let len = data.len();         // ← no necesita unsafe
@@ -225,17 +233,35 @@ unsafe { *result_ptr = sum; }
 // ❌ Hacer `unsafe fn` toda la función cuando solo una línea lo necesita
 unsafe fn procesar(data: &[i32], ptr: *mut i32) {
     let sum: i32 = data.iter().sum();
-    *ptr = sum;
-}
-
-// ✅ Función safe, bloque unsafe localizado
-fn procesar(data: &[i32], ptr: *mut i32) {
-    let sum: i32 = data.iter().sum();
-    // SAFETY: el contrato de la función documentado arriba garantiza que
-    // `ptr` es válido para escritura mientras esta función se ejecuta.
-    unsafe { *ptr = sum; }
+    // SAFETY: el caller garantiza que `ptr` es válido para escritura.
+    unsafe { *ptr = sum };
 }
 ```
+
+```rust
+// ✅ Una referencia ya garantiza lo que antes prometía el caller
+fn procesar(data: &[i32], out: &mut i32) {
+    *out = data.iter().sum();
+}
+```
+
+> **Lo contrario es peor:** quitar `unsafe` de la firma y seguir recibiendo `ptr: *mut i32` compila, pero la función pasa a ser *unsound*: código 100 % seguro podría pasarle un puntero inválido. Si el caller debe cumplir una condición que el compilador no comprueba, la función es `unsafe fn`.
+
+### Error 4: Creer que `unsafe fn` abre un bloque `unsafe`
+
+Desde la edición 2024, el cuerpo de una `unsafe fn` se trata como código normal. El lint `unsafe_op_in_unsafe_fn` avisa si una operación peligrosa no está en su propio bloque `unsafe`, con su comentario `// SAFETY:`:
+
+```rust
+/// # Safety
+/// `ptr` apunta a un `i32` válido e inicializado.
+unsafe fn doble(ptr: *const i32) -> i32 {
+    // SAFETY: lo garantiza el caller.
+    let valor = unsafe { *ptr };
+    valor * 2
+}
+```
+
+Son dos cosas distintas: `unsafe fn` **pide** una promesa al caller, y `unsafe { }` **declara** que se cumple.
 
 ---
 

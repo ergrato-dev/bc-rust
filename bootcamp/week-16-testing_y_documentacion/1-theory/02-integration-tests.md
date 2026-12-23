@@ -14,7 +14,7 @@
 
 Los tests de integracion van en el directorio `tests/` en la raiz:
 
-```
+```text
 mi_proyecto/
 +-- Cargo.toml
 +-- src/
@@ -30,7 +30,7 @@ Cada archivo en `tests/` es un crate separado.
 
 ## Primer Test de Integracion
 
-```rust
+```rust,ignore
 // tests/integration_test.rs
 
 use mi_proyecto;
@@ -55,7 +55,7 @@ fn test_flujo_completo() {
 
 Crea un modulo `common` que no se ejecuta como test:
 
-```
+```text
 tests/
 +-- common/
 |   +-- mod.rs
@@ -77,7 +77,7 @@ pub struct TestContext {
 }
 ```
 
-```rust
+```rust,ignore
 // tests/integration_test.rs
 
 mod common;
@@ -103,7 +103,7 @@ cargo test --test integration_test
 # Todos los integration tests
 cargo test --test '*'
 
-# Excluir unit tests
+# Un solo archivo, con los tests en secuencia
 cargo test --test integration_test -- --test-threads=1
 ```
 
@@ -147,7 +147,7 @@ impl Calculadora {
 }
 ```
 
-```rust
+```rust,ignore
 // tests/calculadora_test.rs
 
 use mi_proyecto::Calculadora;

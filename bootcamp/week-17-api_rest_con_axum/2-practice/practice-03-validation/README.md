@@ -12,6 +12,14 @@ Implementar validación robusta de datos de entrada con mensajes de error descri
 4. Retornar errores estructurados en JSON
 5. Usar códigos HTTP apropiados
 
+## 🛠️ Pasos
+
+Los modelos y las rutas ya están en `src/main.rs`. Completa:
+
+1. `into_response` de `ApiError`: el formato de error está más abajo
+2. `validate_registration`: acumula todos los errores, no solo el primero
+3. `register` y `contact`
+
 ## ▶️ Ejecutar
 
 ```bash
@@ -22,67 +30,67 @@ docker compose run --rm -p 3000:3000 rust-dev cargo run -p practice-03-validatio
 
 ### Registro válido
 ```bash
-curl -X POST http://localhost:3000/registro \
+curl -X POST http://localhost:3000/register \
   -H "Content-Type: application/json" \
   -d '{
-    "nombre": "Ana García",
+    "name": "Ana García",
     "email": "ana@ejemplo.com",
-    "edad": 25,
+    "age": 25,
     "password": "MiPassword123"
   }'
 ```
 
 ### Nombre vacío (error)
 ```bash
-curl -X POST http://localhost:3000/registro \
+curl -X POST http://localhost:3000/register \
   -H "Content-Type: application/json" \
   -d '{
-    "nombre": "",
+    "name": "",
     "email": "ana@ejemplo.com",
-    "edad": 25,
+    "age": 25,
     "password": "MiPassword123"
   }'
 ```
 
 ### Email inválido (error)
 ```bash
-curl -X POST http://localhost:3000/registro \
+curl -X POST http://localhost:3000/register \
   -H "Content-Type: application/json" \
   -d '{
-    "nombre": "Ana",
+    "name": "Ana",
     "email": "email-sin-arroba",
-    "edad": 25,
+    "age": 25,
     "password": "MiPassword123"
   }'
 ```
 
 ### Menor de edad (error)
 ```bash
-curl -X POST http://localhost:3000/registro \
+curl -X POST http://localhost:3000/register \
   -H "Content-Type: application/json" \
   -d '{
-    "nombre": "Ana",
+    "name": "Ana",
     "email": "ana@ejemplo.com",
-    "edad": 15,
+    "age": 15,
     "password": "MiPassword123"
   }'
 ```
 
 ### Password débil (múltiples errores)
 ```bash
-curl -X POST http://localhost:3000/registro \
+curl -X POST http://localhost:3000/register \
   -H "Content-Type: application/json" \
   -d '{
-    "nombre": "Ana",
+    "name": "Ana",
     "email": "ana@ejemplo.com",
-    "edad": 25,
+    "age": 25,
     "password": "123"
   }'
 ```
 
 ### JSON malformado (error)
 ```bash
-curl -X POST http://localhost:3000/registro \
+curl -X POST http://localhost:3000/register \
   -H "Content-Type: application/json" \
   -d 'esto no es json'
 ```
@@ -104,9 +112,9 @@ docker compose run --rm rust-dev cargo test -p practice-03-validation
 
 ```json
 {
-  "error": "Error de validación",
-  "codigo": 400,
-  "detalles": [
+  "error": "Validation error",
+  "code": 400,
+  "details": [
     "El nombre es requerido",
     "El email no tiene un formato válido"
   ]

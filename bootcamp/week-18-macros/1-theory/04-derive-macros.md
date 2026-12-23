@@ -8,7 +8,7 @@ Implementar un `#[derive(Describe)]` que genera automáticamente el método `fn 
 
 ## Anatomía de un Custom Derive
 
-```
+```text
   #[derive(Describe)]        ← invoca la proc-macro
   struct Usuario {
       nombre: String,        ← campos que procesará syn
@@ -29,7 +29,7 @@ Implementar un `#[derive(Describe)]` que genera automáticamente el método `fn 
 
 ## Estructura del Workspace
 
-```
+```text
 describe-workspace/
 ├── Cargo.toml                    ← workspace
 ├── describe-derive/              ← crate proc-macro
@@ -46,7 +46,7 @@ describe-workspace/
 # Cargo.toml (workspace raíz)
 [workspace]
 members = ["describe-derive", "describe-app"]
-resolver = "2"
+resolver = "3"
 ```
 
 ---
@@ -58,22 +58,22 @@ resolver = "2"
 [package]
 name    = "describe-derive"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [lib]
 proc-macro = true
 
 [dependencies]
-syn         = { version = "2.0.101", features = ["full"] }
-quote       = "1.0.40"
-proc-macro2 = "1.0.95"
+syn         = { version = "2.0.119", features = ["full"] }
+quote       = "1.0.46"
+proc-macro2 = "1.0.106"
 ```
 
 ---
 
 ## Paso 2: Implementar el Derive
 
-```rust
+```rust,ignore
 // describe-derive/src/lib.rs
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
@@ -140,7 +140,7 @@ fn impl_describe(ast: &DeriveInput) -> TokenStream2 {
             }
         }
 
-        // Solo soportamos structs en esta práctica
+        // Los enums quedan para la práctica 03
         _ => {
             return syn::Error::new_spanned(
                 nombre,
@@ -183,13 +183,13 @@ fn impl_describe(ast: &DeriveInput) -> TokenStream2 {
 [package]
 name    = "describe-app"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [dependencies]
 describe-derive = { path = "../describe-derive" }
 ```
 
-```rust
+```rust,ignore
 // describe-app/src/main.rs
 use describe_derive::Describe;
 
@@ -236,7 +236,7 @@ fn main() {
 
 Los tipos más importantes de `syn`:
 
-```rust
+```rust,ignore
 // DeriveInput — el struct/enum completo
 pub struct DeriveInput {
     pub attrs: Vec<Attribute>,   // #[derive(...)] y otros atributos
@@ -267,7 +267,7 @@ pub enum Fields {
 
 Para que el derive funcione en tipos genéricos:
 
-```rust
+```rust,ignore
 // #[derive(Describe)]
 // struct Caja<T: Debug> { valor: T }
 //
@@ -301,7 +301,7 @@ fn impl_describe(ast: &DeriveInput) -> TokenStream2 {
 trybuild = "1.0.105"
 ```
 
-```rust
+```rust,ignore
 // describe-derive/tests/derive_test.rs
 #[test]
 fn test_casos_validos() {

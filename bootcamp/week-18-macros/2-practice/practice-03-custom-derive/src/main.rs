@@ -34,6 +34,14 @@ struct Wrapper {
     value: i64,
 }
 
+// ── Enum con las tres formas de variante ─────────────────────
+#[derive(Describe, Debug)]
+enum Shape {
+    Empty,
+    Circle(f64),
+    Rect { w: u32, h: u32 },
+}
+
 fn main() {
     let u = User {
         name: String::from("Ana"),
@@ -49,11 +57,15 @@ fn main() {
 
     let m = Marker;
     println!("{}", m.describe());
-    // Esperado: Marcador
+    // Esperado: Marker
 
     let w = Wrapper { value: -42 };
     println!("{}", w.describe());
     // Esperado: Wrapper { value: -42 }
+
+    for shape in [Shape::Empty, Shape::Circle(2.0), Shape::Rect { w: 1, h: 2 }] {
+        println!("{}", shape.describe());
+    }
 }
 
 #[cfg(test)]
@@ -97,6 +109,19 @@ mod tests {
         let desc = w.describe();
         assert!(desc.contains("Wrapper"));
         assert!(desc.contains("99"));
+    }
+
+    #[test]
+    fn test_describe_exact_format() {
+        assert_eq!(Point(1.0, 2.5).describe(), "Point { 0: 1.0, 1: 2.5 }");
+        assert_eq!(Wrapper { value: 9 }.describe(), "Wrapper { value: 9 }");
+    }
+
+    #[test]
+    fn test_describe_enum() {
+        assert_eq!(Shape::Empty.describe(), "Shape::Empty");
+        assert_eq!(Shape::Circle(2.0).describe(), "Shape::Circle { 0: 2.0 }");
+        assert_eq!(Shape::Rect { w: 1, h: 2 }.describe(), "Shape::Rect { w: 1, h: 2 }");
     }
 
     #[test]

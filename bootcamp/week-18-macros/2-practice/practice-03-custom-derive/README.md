@@ -2,7 +2,7 @@
 
 ## 🎯 Objetivo
 
-Implementar el derive macro `#[derive(Describe)]` que genera automáticamente el método `fn describe(&self) -> String` para cualquier struct, mostrando el nombre del tipo y sus campos con sus valores.
+Implementar el derive macro `#[derive(Describe)]` que genera automáticamente el método `fn describe(&self) -> String` para structs y enums, mostrando el nombre del tipo y sus campos con sus valores.
 
 ## 🗂️ Estructura del Ejercicio
 
@@ -17,30 +17,21 @@ Este ejercicio usa **dos crates** en el workspace:
 
 Solo debes editar `practice-03-custom-derive-macro/src/lib.rs`, en la función `impl_describe`:
 
-### Paso 1 — Fields::Named
+### Paso 1 — Structs
 
-```rust
-Fields::Named(fields) => {
-    let partes: Vec<TokenStream2> = fields.named.iter().map(|f| {
-        let campo_ident = f.ident.as_ref().unwrap();
-        let campo_str   = campo_ident.to_string();
-        quote! { format!("{}: {:?}", #campo_str, self.#campo_ident) }
-    }).collect();
-    quote! { vec![#(#partes),*].join(", ") }
-}
-```
+Completa las ramas `Fields::Named` y `Fields::Unnamed`. La teoría desarrolla este caso: cierra el archivo y escríbelo sin copiarlo.
 
-### Paso 2 — Fields::Unnamed
+### Paso 2 — Enums
 
-```rust
-Fields::Unnamed(fields) => {
-    let partes: Vec<TokenStream2> = fields.unnamed.iter().enumerate().map(|(i, _)| {
-        let idx = syn::Index::from(i);
-        quote! { format!("{}: {:?}", #i, self.#idx) }
-    }).collect();
-    quote! { vec![#(#partes),*].join(", ") }
-}
-```
+La teoría no cubre este caso. Completa `describe_enum`, que genera un `match self` con una rama por variante:
+
+| Variante | Resultado de `describe()` |
+|----------|----------------------------|
+| `Shape::Empty` | `Shape::Empty` |
+| `Shape::Circle(2.0)` | `Shape::Circle { 0: 2.0 }` |
+| `Shape::Rect { w: 1, h: 2 }` | `Shape::Rect { w: 1, h: 2 }` |
+
+Antes de escribir el `quote!`, escribe a mano el `impl` que quieres generar para `Shape`.
 
 ### Paso 3 — Verificar
 
@@ -56,6 +47,7 @@ cargo test -p practice-03-custom-derive
 - [ ] `User { name: "Ana", age: 30, active: true }` para campos nombrados
 - [ ] `Point { 0: 3.14, 1: 2.71 }` para campos posicionales
 - [ ] `Marker` para struct unit (sin campos)
+- [ ] Las tres formas de variante de un enum
 - [ ] `derive(Describe)` no interfiere con otros derives (`Debug`, `Clone`)
 
 ## 💡 Pistas
@@ -75,6 +67,12 @@ quote! { self.#idx }  // genera self.0
 <summary>Pista — Por qué #(#partes),*</summary>
 
 La sintaxis `#(#partes),*` en `quote!` equivale al `$()*` de `macro_rules!`: itera el Vec de TokenStreams y los separa con `,`. El resultado se puede pasar a `vec![...]`.
+</details>
+
+<details>
+<summary>Pista — Nombrar los campos de una variante posicional</summary>
+
+En el patrón `Shape::Circle(x)` hace falta un nombre para cada campo. `format_ident!("f{}", i)` crea los identificadores `f0`, `f1`…
 </details>
 
 ## 🔗 Referencias

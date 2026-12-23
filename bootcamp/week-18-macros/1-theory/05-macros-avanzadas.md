@@ -4,18 +4,18 @@
 
 Las macros de atributo se aplican a cualquier item de Rust (funciones, structs, módulos, impls) y pueden **transformar completamente** el item al que se aplican.
 
-```rust
+```rust,ignore
 // El item original...
-#[log_call]
+#[cronometrar]
 fn suma(a: i32, b: i32) -> i32 {
     a + b
 }
 
 // ...se transforma en algo como:
 fn suma(a: i32, b: i32) -> i32 {
-    println!("[LOG] llamando suma(a={:?}, b={:?})", a, b);
+    let inicio = std::time::Instant::now();
     let resultado = { a + b };
-    println!("[LOG] suma retorna {:?}", resultado);
+    eprintln!("suma tardó {:?}", inicio.elapsed());
     resultado
 }
 ```
@@ -24,7 +24,7 @@ fn suma(a: i32, b: i32) -> i32 {
 
 ## Firma de una Attribute Macro
 
-```rust
+```rust,ignore
 // La firma tiene DOS TokenStreams de entrada:
 // - attr: los argumentos del atributo #[mi_attr(ESTOS ARGUMENTOS)]
 // - item: el código del item al que se aplica
@@ -41,53 +41,52 @@ pub fn mi_attr(
 
 ---
 
-## Ejemplo: `#[log_call]`
+## Ejemplo: `#[cronometrar]`
 
-```rust
-// log-macro/src/lib.rs
+```rust,ignore
+// cronometrar-macro/src/lib.rs
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
 use syn::{parse_macro_input, ItemFn};
 
 #[proc_macro_attribute]
-pub fn log_call(
+pub fn cronometrar(
     _attr: TokenStream,   // sin argumentos en esta versión
     item: TokenStream,
 ) -> TokenStream {
     let funcion = parse_macro_input!(item as ItemFn);
-    impl_log_call(funcion).into()
+    impl_cronometrar(funcion).into()
 }
 
-fn impl_log_call(mut funcion: ItemFn) -> TokenStream2 {
-    let nombre_fn = &funcion.sig.ident;
-    let nombre_str = nombre_fn.to_string();
+fn impl_cronometrar(mut funcion: ItemFn) -> TokenStream2 {
+    let nombre_str = funcion.sig.ident.to_string();
 
     // Extraer el cuerpo original de la función
     let cuerpo_original = &funcion.block;
 
-    // Construir el nuevo cuerpo con logging
-    let nuevo_cuerpo = quote! {
+    // Reemplazarlo por uno que lo envuelve; parse_quote! convierte tokens en AST
+    funcion.block = syn::parse_quote! {
         {
-            println!("[LOG] → {}", #nombre_str);
+            let __inicio = ::std::time::Instant::now();
             let __resultado = #cuerpo_original;
-            println!("[LOG] ← {} = {:?}", #nombre_str, &__resultado);
+            eprintln!("{} tardó {:?}", #nombre_str, __inicio.elapsed());
             __resultado
         }
     };
 
-    // Reemplazar el bloque de la función
-    funcion.block = syn::parse2(nuevo_cuerpo).unwrap();
-
+    // Atributos, visibilidad y firma siguen intactos dentro de funcion
     quote! { #funcion }
 }
 ```
+
+> **Cuidado con `return` y `?`:** dentro de `cuerpo_original` salen de toda la función, así que el mensaje no se imprime. Para cubrir ese caso, el cuerpo se envuelve en un closure que se llama en el acto. Con funciones `async` hace falta además un bloque `async move`.
 
 ---
 
 ## Attribute Macro con Argumentos
 
-```rust
+```rust,ignore
 // Uso: #[retry(times = 3, delay_ms = 100)]
 #[proc_macro_attribute]
 pub fn retry(attr: TokenStream, item: TokenStream) -> TokenStream {
@@ -153,7 +152,7 @@ impl syn::parse::Parse for RetryArgs {
 
 Se invocan con la sintaxis de llamada a macro `nombre!(...)` pero procesan tokens arbitrarios (pueden no ser código Rust válido):
 
-```rust
+```rust,ignore
 #[proc_macro]
 pub fn sql(input: TokenStream) -> TokenStream {
     // input puede ser: SELECT * FROM users WHERE id = ?
@@ -164,7 +163,7 @@ pub fn sql(input: TokenStream) -> TokenStream {
 }
 ```
 
-```rust
+```rust,ignore
 // Uso en el crate consumidor
 let query = sql!(SELECT nombre, edad FROM usuarios WHERE activo = true);
 // La macro puede generar código de validación en compilación
@@ -175,89 +174,54 @@ let query = sql!(SELECT nombre, edad FROM usuarios WHERE activo = true);
 
 ## Attribute Macro en Structs
 
-```rust
-// builder-macro/src/lib.rs — genera un Builder pattern automáticamente
+```rust,ignore
+// getters-macro/src/lib.rs — genera un método de lectura por campo
+use proc_macro::TokenStream;
+use proc_macro2::TokenStream as TokenStream2;
+use quote::quote;
+use syn::{parse_macro_input, Data, DeriveInput, Fields};
 
 #[proc_macro_attribute]
-pub fn builder(_attr: TokenStream, item: TokenStream) -> TokenStream {
+pub fn getters(_attr: TokenStream, item: TokenStream) -> TokenStream {
     let input = parse_macro_input!(item as DeriveInput);
-    impl_builder(&input).into()
+    impl_getters(&input).into()
 }
 
-fn impl_builder(ast: &DeriveInput) -> TokenStream2 {
+fn impl_getters(ast: &DeriveInput) -> TokenStream2 {
     let nombre = &ast.ident;
-    let builder_nombre = format_ident!("{}Builder", nombre);
 
     let campos = match &ast.data {
-        syn::Data::Struct(s) => match &s.fields {
-            syn::Fields::Named(f) => &f.named,
-            _ => panic!("builder solo soporta structs con campos nombrados"),
+        Data::Struct(s) => match &s.fields {
+            Fields::Named(f) => &f.named,
+            _ => return error(ast, "getters solo soporta campos con nombre"),
         },
-        _ => panic!("builder solo soporta structs"),
+        _ => return error(ast, "getters solo soporta structs"),
     };
 
-    // Generar campos Option<T> para el builder
-    let campos_builder = campos.iter().map(|f| {
-        let nombre = &f.ident;
-        let tipo = &f.ty;
-        quote! { #nombre: Option<#tipo> }
-    });
-
-    // Generar setters
-    let setters = campos.iter().map(|f| {
-        let nombre = &f.ident;
+    // Un fragmento de código por cada campo
+    let metodos = campos.iter().map(|f| {
+        let campo = &f.ident;
         let tipo = &f.ty;
         quote! {
-            pub fn #nombre(mut self, val: #tipo) -> Self {
-                self.#nombre = Some(val);
-                self
+            pub fn #campo(&self) -> &#tipo {
+                &self.#campo
             }
         }
-    });
-
-    // Generar método build()
-    let asignaciones = campos.iter().map(|f| {
-        let nombre = &f.ident;
-        let nombre_str = nombre.as_ref().unwrap().to_string();
-        quote! {
-            #nombre: self.#nombre.ok_or(format!("campo {} no establecido", #nombre_str))?
-        }
-    });
-
-    let campos_none = campos.iter().map(|f| {
-        let nombre = &f.ident;
-        quote! { #nombre: None }
     });
 
     quote! {
-        // Mantener el struct original
+        // Una attribute macro reemplaza el item: hay que volver a emitirlo
         #ast
 
-        // Generar el Builder
-        pub struct #builder_nombre {
-            #(#campos_builder,)*
-        }
-
-        impl #builder_nombre {
-            pub fn new() -> Self {
-                Self { #(#campos_none,)* }
-            }
-
-            #(#setters)*
-
-            pub fn build(self) -> Result<#nombre, String> {
-                Ok(#nombre {
-                    #(#asignaciones,)*
-                })
-            }
-        }
-
         impl #nombre {
-            pub fn builder() -> #builder_nombre {
-                #builder_nombre::new()
-            }
+            #(#metodos)*
         }
     }
+}
+
+/// Un error de compilación que señala el struct, en lugar de un panic
+fn error(ast: &DeriveInput, mensaje: &str) -> TokenStream2 {
+    syn::Error::new_spanned(&ast.ident, mensaje).to_compile_error()
 }
 ```
 
@@ -268,7 +232,7 @@ fn impl_builder(ast: &DeriveInput) -> TokenStream2 {
 ```rust
 use quote::format_ident;
 
-let nombre = &ast.ident;  // "Usuario"
+let nombre = format_ident!("Usuario");  // en una macro sería &ast.ident
 
 let getter = format_ident!("get_{}", nombre);  // "get_Usuario"
 let builder = format_ident!("{}Builder", nombre);  // "UsuarioBuilder"
@@ -292,7 +256,7 @@ let test_fn = format_ident!("test_{}", nombre.to_string().to_lowercase());
 
 ## Errores y Spans
 
-```rust
+```rust,ignore
 use proc_macro2::Span;
 use syn::Error;
 
@@ -317,7 +281,7 @@ if !errores.is_empty() {
 
 ## Buenas Prácticas
 
-```rust
+```rust,ignore
 // ✅ Separar la lógica de la firma pública (para tests)
 #[proc_macro_attribute]
 pub fn mi_attr(attr: TokenStream, item: TokenStream) -> TokenStream {
@@ -349,4 +313,3 @@ Las macros de atributo reciben dos `TokenStream`: los argumentos del atributo y 
 Con estas bases estás listo para explorar:
 - [darling](https://docs.rs/darling) — parsing ergonómico de atributos
 - [trybuild](https://docs.rs/trybuild) — testing de errores de compilación
-- [proc-macro-error](https://docs.rs/proc-macro-error) — manejo de errores mejorado

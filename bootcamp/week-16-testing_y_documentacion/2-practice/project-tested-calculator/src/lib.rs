@@ -83,10 +83,7 @@ impl Calculator {
 
     /// Crea una calculadora con un valor inicial.
     pub fn with_value(value: f64) -> Self {
-        Calculator {
-            value,
-            history: vec![format!("Inicio: {}", value)],
-        }
+        todo!("El historial empieza con \"Inicio: valor\"")
     }
 
     /// Retorna el resultado actual.
@@ -106,20 +103,17 @@ impl Calculator {
     /// assert_eq!(calc.result(), 15.0);
     /// ```
     pub fn add(&mut self, n: f64) {
-        self.value += n;
-        self.history.push(format!("+ {}", n));
+        todo!("Actualiza value y registra \"+ n\"")
     }
 
     /// Resta un valor.
     pub fn subtract(&mut self, n: f64) {
-        self.value -= n;
-        self.history.push(format!("- {}", n));
+        todo!("Registra \"- n\"")
     }
 
     /// Multiplica por un valor.
     pub fn multiply(&mut self, n: f64) {
-        self.value *= n;
-        self.history.push(format!("* {}", n));
+        todo!("Registra \"* n\"")
     }
 
     /// Divide por un valor.
@@ -138,18 +132,12 @@ impl Calculator {
     /// assert_eq!(calc.result(), 5.0);
     /// ```
     pub fn divide(&mut self, n: f64) -> Result<(), CalculatorError> {
-        if n == 0.0 {
-            return Err(CalculatorError::DivisionByZero);
-        }
-        self.value /= n;
-        self.history.push(format!("/ {}", n));
-        Ok(())
+        todo!("Si n es 0, devuelve el error sin tocar value ni history")
     }
 
     /// Eleva a una potencia.
     pub fn power(&mut self, exp: f64) {
-        self.value = self.value.powf(exp);
-        self.history.push(format!("^ {}", exp));
+        todo!("powf; registra \"^ exp\"")
     }
 
     /// Calcula la raiz cuadrada.
@@ -158,18 +146,12 @@ impl Calculator {
     ///
     /// Retorna error si el valor es negativo.
     pub fn sqrt(&mut self) -> Result<(), CalculatorError> {
-        if self.value < 0.0 {
-            return Err(CalculatorError::NegativeRoot);
-        }
-        self.value = self.value.sqrt();
-        self.history.push("sqrt".to_string());
-        Ok(())
+        todo!("Error si value es negativo; registra \"sqrt\"")
     }
 
     /// Reinicia la calculadora.
     pub fn clear(&mut self) {
-        self.value = 0.0;
-        self.history.clear();
+        todo!("Vuelve a 0 y vacia el historial")
     }
 
     /// Retorna el historial de operaciones.
@@ -197,18 +179,7 @@ impl Calculator {
 /// assert_eq!(factorial(0).unwrap(), 1);
 /// ```
 pub fn factorial(n: i64) -> Result<u64, CalculatorError> {
-    if n < 0 {
-        return Err(CalculatorError::NegativeFactorial);
-    }
-    if n > 20 {
-        return Err(CalculatorError::Overflow);
-    }
-
-    let mut result: u64 = 1;
-    for i in 2..=n as u64 {
-        result *= i;
-    }
-    Ok(result)
+    todo!("El mayor factorial que cabe en u64 es el de 20")
 }
 
 /// Calcula el maximo comun divisor.
@@ -222,11 +193,7 @@ pub fn factorial(n: i64) -> Result<u64, CalculatorError> {
 /// assert_eq!(gcd(17, 13), 1);
 /// ```
 pub fn gcd(a: u64, b: u64) -> u64 {
-    if b == 0 {
-        a
-    } else {
-        gcd(b, a % b)
-    }
+    todo!("Algoritmo de Euclides")
 }
 
 /// Calcula el minimo comun multiplo.
@@ -239,11 +206,7 @@ pub fn gcd(a: u64, b: u64) -> u64 {
 /// assert_eq!(lcm(4, 6), 12);
 /// ```
 pub fn lcm(a: u64, b: u64) -> u64 {
-    if a == 0 || b == 0 {
-        0
-    } else {
-        (a * b) / gcd(a, b)
-    }
+    todo!("Se apoya en gcd; divide antes de multiplicar para no desbordar")
 }
 
 // ============================================
@@ -391,6 +354,11 @@ mod tests {
         fn test_lcm() {
             assert_eq!(lcm(4, 6), 12);
             assert_eq!(lcm(3, 5), 15);
+        }
+
+        #[test]
+        fn test_lcm_no_overflow() {
+            assert_eq!(lcm(u64::MAX, u64::MAX), u64::MAX);
         }
     }
 }

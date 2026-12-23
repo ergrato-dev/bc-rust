@@ -21,9 +21,10 @@ Axum usa **`State<T>`** para esto, donde `T` debe implementar `Clone`.
 ## Definir el Estado
 
 ```rust
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;
-use std::collections::HashMap;
 
 // Estado de la aplicación
 #[derive(Clone)]
@@ -52,7 +53,7 @@ struct Usuario {
 
 ## Crear e Inyectar Estado
 
-```rust
+```rust,ignore
 use axum::{
     extract::State,
     routing::{get, post},
@@ -74,7 +75,7 @@ async fn main() {
     let app = Router::new()
         .route("/", get(info))
         .route("/users", get(listar).post(crear))
-        .route("/users/:id", get(obtener))
+        .route("/users/{id}", get(obtener))
         .with_state(state);  // <-- Inyectar estado
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
@@ -89,7 +90,7 @@ async fn main() {
 
 ## Usar Estado en Handlers
 
-```rust
+```rust,ignore
 use axum::extract::{Path, State};
 
 // Handler que lee el estado
@@ -126,7 +127,8 @@ async fn crear(
     Json(mut usuario): Json<Usuario>,
 ) -> (StatusCode, Json<Usuario>) {
     let mut usuarios = state.usuarios.write().await;
-    let id = usuarios.len() as u64 + 1;
+    // max + 1 y no len + 1: con len, borrar un usuario haría repetir un ID
+    let id = usuarios.keys().max().copied().unwrap_or(0) + 1;
     usuario.id = id;
     usuarios.insert(id, usuario.clone());
     (StatusCode::CREATED, Json(usuario))
@@ -139,7 +141,7 @@ async fn crear(
 
 Las **capas** envuelven handlers para añadir funcionalidad transversal:
 
-```
+```text
 ┌────────────────────────────────────────────────────────────┐
 │                      REQUEST                               │
 │                         │                                  │
@@ -161,7 +163,7 @@ Las **capas** envuelven handlers para añadir funcionalidad transversal:
 
 ## Middleware de Logging
 
-```rust
+```rust,ignore
 use tower_http::trace::TraceLayer;
 use tracing_subscriber;
 
@@ -182,7 +184,7 @@ async fn main() {
 
 ### Configuración Detallada de Trace
 
-```rust
+```rust,ignore
 use tower_http::trace::{TraceLayer, DefaultOnRequest, DefaultOnResponse};
 use tracing::Level;
 
@@ -200,7 +202,12 @@ let app = Router::new()
 ## Middleware de CORS
 
 ```rust
-use tower_http::cors::{CorsLayer, Any};
+use axum::{routing::get, Router};
+use tower_http::cors::{Any, CorsLayer};
+
+async fn data() -> &'static str {
+    "datos"
+}
 
 // ⚠️ Solo para pruebas locales: cualquier web podría llamar a la API
 let cors = CorsLayer::new()
@@ -208,7 +215,7 @@ let cors = CorsLayer::new()
     .allow_methods(Any)
     .allow_headers(Any);
 
-let app = Router::new()
+let app: Router = Router::new()
     .route("/api/data", get(data))
     .layer(cors);
 ```
@@ -233,14 +240,20 @@ let cors = CorsLayer::new()
 
 ```rust
 use axum::{
+    extract::Request,
     middleware::{self, Next},
-    http::Request,
     response::Response,
+    routing::get,
+    Router,
 };
 
-async fn logging_middleware<B>(
-    request: Request<B>,
-    next: Next<B>,
+async fn raiz() -> &'static str {
+    "Hola"
+}
+
+async fn logging_middleware(
+    request: Request,
+    next: Next,
 ) -> Response {
     let method = request.method().clone();
     let uri = request.uri().clone();
@@ -257,7 +270,7 @@ async fn logging_middleware<B>(
 }
 
 // Aplicar middleware
-let app = Router::new()
+let app: Router = Router::new()
     .route("/", get(raiz))
     .layer(middleware::from_fn(logging_middleware));
 ```
@@ -268,23 +281,37 @@ let app = Router::new()
 
 ```rust
 use axum::{
+    extract::{Request, State},
+    http::StatusCode,
     middleware::{self, Next},
-    http::{Request, StatusCode},
     response::Response,
+    routing::get,
+    Router,
 };
+use std::sync::Arc;
 
-async fn auth_middleware<B>(
-    request: Request<B>,
-    next: Next<B>,
+async fn publico() -> &'static str {
+    "Para todos"
+}
+
+async fn privado() -> &'static str {
+    "Solo con token"
+}
+
+async fn auth_middleware(
+    State(token_esperado): State<Arc<str>>,
+    request: Request,
+    next: Next,
 ) -> Result<Response, StatusCode> {
     // Obtener header Authorization
     let auth_header = request
         .headers()
         .get("Authorization")
-        .and_then(|h| h.to_str().ok());
-    
+        .and_then(|h| h.to_str().ok())
+        .and_then(|h| h.strip_prefix("Bearer "));
+
     match auth_header {
-        Some(token) if token.starts_with("Bearer ") => {
+        Some(token) if token == &*token_esperado => {
             // Token válido, continuar
             Ok(next.run(request).await)
         }
@@ -295,16 +322,23 @@ async fn auth_middleware<B>(
     }
 }
 
-// Aplicar solo a rutas protegidas
-let app = Router::new()
-    .route("/public", get(publico))
-    .route("/private", get(privado))
-    .route_layer(middleware::from_fn(auth_middleware));
+// El token llega por configuración, nunca escrito en el código
+fn crear_app(api_token: &str) -> Router {
+    let token: Arc<str> = api_token.into();
+
+    // route_layer solo afecta a las rutas ya declaradas: /public queda libre
+    Router::new()
+        .route("/private", get(privado))
+        .route_layer(middleware::from_fn_with_state(token, auth_middleware))
+        .route("/public", get(publico))
+}
 ```
+
+Un token fijo compartido sirve para aprender o para servicios internos. Para usuarios reales, sigue con [06-autenticacion.md](06-autenticacion.md).
 
 ### Rutas Protegidas Selectivas
 
-```rust
+```rust,ignore
 // Rutas públicas
 let public_routes = Router::new()
     .route("/", get(raiz))
@@ -315,7 +349,7 @@ let public_routes = Router::new()
 let protected_routes = Router::new()
     .route("/users", get(listar_usuarios))
     .route("/admin", get(panel_admin))
-    .layer(middleware::from_fn(auth_middleware));
+    .route_layer(middleware::from_fn_with_state(token, auth_middleware));
 
 // Combinar
 let app = Router::new()
@@ -330,7 +364,7 @@ let app = Router::new()
 
 ⚠️ Las capas se ejecutan en **orden inverso** al que se declaran:
 
-```rust
+```rust,ignore
 let app = Router::new()
     .route("/", get(handler))
     .layer(layer_c)  // Se ejecuta 3ro (más cercano al handler)
@@ -344,15 +378,16 @@ let app = Router::new()
 
 ## Ejemplo Completo con Estado y Capas
 
-```rust
+```rust,no_run
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Request, State},
     http::StatusCode,
     middleware::{self, Next},
     response::Json,
-    routing::{get, post, delete},
+    routing::{delete, get},
     Router,
 };
+use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, sync::Arc};
 use tokio::sync::RwLock;
 use tower_http::trace::TraceLayer;
@@ -371,9 +406,9 @@ struct Tarea {
 }
 
 // Middleware de logging simple
-async fn log_request<B>(
-    req: axum::http::Request<B>,
-    next: Next<B>,
+async fn log_request(
+    req: Request,
+    next: Next,
 ) -> axum::response::Response {
     println!("📥 {} {}", req.method(), req.uri());
     next.run(req).await
@@ -422,7 +457,7 @@ async fn main() {
 
     let app = Router::new()
         .route("/tareas", get(listar).post(crear))
-        .route("/tareas/:id", delete(eliminar))
+        .route("/tareas/{id}", delete(eliminar))
         .layer(middleware::from_fn(log_request))
         .layer(TraceLayer::new_for_http())
         .with_state(state);

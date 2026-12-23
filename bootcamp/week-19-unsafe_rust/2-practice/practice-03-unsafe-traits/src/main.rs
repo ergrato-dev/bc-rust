@@ -1,50 +1,92 @@
-use std::sync::Arc;
+//! Práctica 03: `Send` y `Sync`
+//!
+//! `CounterHandle` imita un handle de una librería C: un puntero a memoria que
+//! solo se libera con su propia función.
 
-/// Wrapper sobre un puntero opaco proveniente de una librería C hipotética.
-/// La documentación de dicha librería garantiza que el handle
-/// puede transferirse entre threads y usarse concurrentemente con sincronización externa.
-struct CHandle(*mut u8);
+/// Contador al que se accede a través de un puntero.
+///
+/// Es el único dueño de la memoria apuntada. Como contiene un `*mut`, el
+/// compilador lo considera `!Send` y `!Sync`.
+pub struct CounterHandle {
+    ptr: *mut u64,
+}
 
-// SAFETY: La API C garantiza que el handle es thread-safe cuando se usa con
-// sincronización externa. Usamos Arc<Mutex<CHandle>> en el caller para garantizarlo.
-unsafe impl Send for CHandle {}
+// TODO (ejercicio 1): los tests no compilan hasta que CounterHandle sea Send.
+// Decide si es correcto y escribe el `unsafe impl` con su `// SAFETY:`.
 
-// SAFETY: La API C garantiza que las lecturas concurrentes son seguras.
-// Toda escritura se sincroniza mediante Mutex en el caller.
-unsafe impl Sync for CHandle {}
+impl CounterHandle {
+    pub fn new() -> Self {
+        CounterHandle { ptr: Box::into_raw(Box::new(0)) }
+    }
 
-impl CHandle {
-    fn new() -> Self {
-        // Simula la creación de un handle opaco
-        CHandle(std::ptr::null_mut())
+    /// Suma `n`. Exige `&mut self`: dos hilos no pueden llamarla a la vez.
+    pub fn add(&mut self, n: u64) {
+        todo!("Escribe a través de self.ptr")
+    }
+
+    pub fn get(&self) -> u64 {
+        todo!("Lee a través de self.ptr")
+    }
+}
+
+impl Default for CounterHandle {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Drop for CounterHandle {
+    fn drop(&mut self) {
+        // TODO (ejercicio 3): recupera el Box con Box::from_raw para liberar la memoria.
+        // Aquí no va un todo!(): un panic dentro de drop puede abortar el programa.
     }
 }
 
 fn main() {
-    let handle = Arc::new(CHandle::new());
-    let handle2 = Arc::clone(&handle);
+    let mut counter = CounterHandle::new();
+    counter.add(5);
+    println!("Contador: {}", counter.get());
 
-    let t = std::thread::spawn(move || {
-        // `handle2` se puede enviar a otro thread porque implementa Send
-        let _ = handle2.0.is_null();
-    });
-
-    t.join().expect("thread panicked");
-    println!("CHandle transferido entre threads correctamente");
+    // Ejercicio 4: descomenta esta línea y lee el error. ¿Por qué no debes
+    // "arreglarlo" con un `unsafe impl Send` para un tipo que contenga un Rc?
+    // let rc = std::rc::Rc::new(1); std::thread::spawn(move || println!("{rc}"));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::{Arc, Mutex};
+    use std::thread;
 
     #[test]
-    fn handle_send_across_thread() {
-        let handle = Arc::new(CHandle::new());
-        let h = Arc::clone(&handle);
-        std::thread::spawn(move || {
-            let _ = h.0.is_null();
+    fn moves_to_another_thread() {
+        let mut counter = CounterHandle::new();
+        let counter = thread::spawn(move || {
+            counter.add(3);
+            counter
         })
         .join()
         .unwrap();
+        assert_eq!(counter.get(), 3);
+    }
+
+    #[test]
+    fn shared_with_mutex() {
+        // Mutex<T> es Sync si T es Send: aquí no hace falta que T sea Sync
+        let counter = Arc::new(Mutex::new(CounterHandle::new()));
+        let threads: Vec<_> = (0..4)
+            .map(|_| {
+                let counter = Arc::clone(&counter);
+                thread::spawn(move || {
+                    for _ in 0..100 {
+                        counter.lock().unwrap().add(1);
+                    }
+                })
+            })
+            .collect();
+        for t in threads {
+            t.join().unwrap();
+        }
+        assert_eq!(counter.lock().unwrap().get(), 400);
     }
 }

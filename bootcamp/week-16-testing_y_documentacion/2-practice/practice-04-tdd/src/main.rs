@@ -26,9 +26,7 @@ fn main() {
 ///
 /// # Example
 ///
-/// ```
-/// use practice_04_tdd::Stack;
-///
+/// ```ignore
 /// let mut stack = Stack::new();
 /// stack.push(1);
 /// stack.push(2);
@@ -43,34 +41,32 @@ pub struct Stack<T> {
 impl<T> Stack<T> {
     /// Crea una pila vacia.
     pub fn new() -> Self {
-        Stack {
-            elements: Vec::new(),
-        }
+        todo!("Test 1")
     }
 
     /// Agrega un elemento al tope.
     pub fn push(&mut self, item: T) {
-        self.elements.push(item);
+        todo!("Test 2")
     }
 
     /// Quita y retorna el elemento del tope.
     pub fn pop(&mut self) -> Option<T> {
-        self.elements.pop()
+        todo!("Test 3")
     }
 
     /// Retorna referencia al tope sin quitarlo.
     pub fn peek(&self) -> Option<&T> {
-        self.elements.last()
+        todo!("Test 5")
     }
 
     /// Verifica si la pila esta vacia.
     pub fn is_empty(&self) -> bool {
-        self.elements.is_empty()
+        todo!("Test 1")
     }
 
     /// Retorna la cantidad de elementos.
     pub fn len(&self) -> usize {
-        self.elements.len()
+        todo!("Test 2")
     }
 }
 
@@ -81,95 +77,54 @@ impl<T> Default for Stack<T> {
 }
 
 // ============================================
-// TESTS (desarrollados con TDD)
+// TESTS (uno a la vez, en orden)
 // ============================================
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    // Test 1: Stack vacia
+    // Test 1: escrito como ejemplo. Ejecutalo, mira como falla (RED) e
+    // implementa solo new() e is_empty() hasta que pase (GREEN)
     #[test]
     fn test_new_stack_is_empty() {
         let stack: Stack<i32> = Stack::new();
         assert!(stack.is_empty());
-        assert_eq!(stack.len(), 0);
     }
 
-    // Test 2: Push incrementa len
+    // Test 2
     #[test]
     fn test_push_increments_len() {
-        let mut stack = Stack::new();
-        stack.push(42);
-        assert!(!stack.is_empty());
-        assert_eq!(stack.len(), 1);
+        todo!("Tras un push, len es 1 y la pila no esta vacia")
     }
 
-    // Test 3: Push y Pop
+    // Test 3
     #[test]
-    fn test_push_pop() {
-        let mut stack = Stack::new();
-        stack.push(10);
-        stack.push(20);
-        
-        assert_eq!(stack.pop(), Some(20));
-        assert_eq!(stack.pop(), Some(10));
-        assert_eq!(stack.pop(), None);
+    fn test_pop_returns_last_pushed() {
+        todo!("Con tres elementos, pop los devuelve en orden inverso")
     }
 
-    // Test 4: Pop en stack vacia
+    // Test 4
     #[test]
     fn test_pop_empty_stack() {
-        let mut stack: Stack<i32> = Stack::new();
-        assert_eq!(stack.pop(), None);
+        todo!("Que devuelve pop en una pila vacia?")
     }
 
-    // Test 5: Peek
+    // Test 5
     #[test]
-    fn test_peek() {
-        let mut stack = Stack::new();
-        stack.push(100);
-        
-        // Peek no consume
-        assert_eq!(stack.peek(), Some(&100));
-        assert_eq!(stack.peek(), Some(&100));
-        assert_eq!(stack.len(), 1);
+    fn test_peek_does_not_consume() {
+        todo!("Dos peek seguidos devuelven lo mismo y len no cambia")
     }
 
-    // Test 6: Peek stack vacia
+    // Test 6
     #[test]
     fn test_peek_empty_stack() {
-        let stack: Stack<String> = Stack::new();
-        assert_eq!(stack.peek(), None);
+        todo!("Que devuelve peek en una pila vacia?")
     }
 
-    // Test 7: Orden LIFO
+    // Test 7
     #[test]
-    fn test_lifo_order() {
-        let mut stack = Stack::new();
-        stack.push('a');
-        stack.push('b');
-        stack.push('c');
-        
-        assert_eq!(stack.pop(), Some('c'));
-        assert_eq!(stack.pop(), Some('b'));
-        assert_eq!(stack.pop(), Some('a'));
-    }
-
-    // Test 8: Multiples tipos
-    #[test]
-    fn test_stack_strings() {
-        let mut stack = Stack::new();
-        stack.push(String::from("uno"));
-        stack.push(String::from("dos"));
-        
-        assert_eq!(stack.pop(), Some(String::from("dos")));
-    }
-
-    // Test 9: Default
-    #[test]
-    fn test_default() {
-        let stack: Stack<i32> = Stack::default();
-        assert!(stack.is_empty());
+    fn test_stack_of_strings() {
+        todo!("La pila es generica: repite un caso con String")
     }
 }

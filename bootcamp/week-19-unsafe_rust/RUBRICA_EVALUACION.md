@@ -88,7 +88,7 @@ Implementar una estructura de datos `RawVec<T>` mínima que gestione memoria man
 | `push`, `pop`, `len`, `capacity` funcionales | 10 pts |
 | Gestión correcta de crecimiento (realloc) con `// SAFETY:` | 8 pts |
 | `Drop` que libera la memoria sin double-free | 5 pts |
-| Tests con `cargo test` (mínimo 8 tests) | 5 pts |
+| Pasan los 8 tests dados y 2 propios | 5 pts |
 | Clippy sin warnings | 2 pts |
 
 ---

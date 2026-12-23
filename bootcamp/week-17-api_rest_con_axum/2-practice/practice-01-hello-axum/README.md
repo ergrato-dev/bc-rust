@@ -9,7 +9,14 @@ Crear tu primer servidor HTTP con Axum, definiendo rutas simples y usando parám
 1. **Ruta raíz** (`/`): Retorna un mensaje de bienvenida
 2. **Health check** (`/health`): Retorna "OK"
 3. **Info** (`/info`): Retorna JSON con información del API
-4. **Saludo** (`/saludo/:nombre`): Saludo personalizado
+4. **Saludo** (`/greet/{name}`): Saludo personalizado
+
+## 🛠️ Pasos
+
+1. Completa los cuatro handlers de `src/main.rs`
+2. Conéctalos con sus rutas en `create_app`
+3. Ejecuta los tests: prueban el router sin abrir ningún puerto
+4. Arranca el servidor y pruébalo con `curl`
 
 ## ▶️ Ejecutar
 
@@ -31,8 +38,8 @@ curl http://localhost:3000/health
 curl http://localhost:3000/info
 
 # Saludo personalizado
-curl http://localhost:3000/saludo/Rust
-curl http://localhost:3000/saludo/Ana
+curl http://localhost:3000/greet/Rust
+curl http://localhost:3000/greet/Ana
 ```
 
 ## 📝 Tests

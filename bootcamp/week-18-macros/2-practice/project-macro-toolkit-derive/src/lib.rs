@@ -10,7 +10,7 @@ use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
 use quote::{format_ident, quote};
 use syn::{
-    parse_macro_input, Data, DeriveInput, Fields, ItemFn, LitStr,
+    parse_macro_input, Data, DeriveInput, Fields, ItemFn,
 };
 
 // ═══════════════════════════════════════════════════════════════════
@@ -106,7 +106,7 @@ pub fn log_call(_attr: TokenStream, item: TokenStream) -> TokenStream {
 }
 
 fn impl_log_call_toolkit(func: ItemFn) -> TokenStream2 {
-    // TODO: implementar similar a practice-04 pero con prefijo [TOOLKIT]
+    // TODO: el mensaje de salida debe imprimirse también con `return` y `?`
     let _ = func;
     todo!("implementar #[log_call] en project-macro-toolkit-derive")
 }
@@ -178,13 +178,7 @@ fn impl_builder(ast: &DeriveInput) -> TokenStream2 {
         }
     };
 
-    // TODO: implementar según el docstring
-    // Pistas:
-    //   - Para cada field: let campo = &f.ident; let ty = &f.ty;
-    //   - Builder fields: quote! { #campo: Option<#ty> }
-    //   - Builder::new(): quote! { #campo: None }
-    //   - Setter: quote! { pub fn #campo(mut self, val: #ty) -> Self { ... } }
-    //   - build(): usa ok_or() para cada campo requerido
+    // TODO: genera los cuatro fragmentos por campo descritos en el README
     let _ = fields;
     let _ = &builder_name;
 

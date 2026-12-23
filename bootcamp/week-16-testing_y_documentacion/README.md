@@ -10,6 +10,7 @@ Al finalizar esta semana seras capaz de:
 - Documentar codigo con rustdoc y `///`
 - Generar documentacion HTML con `cargo doc`
 - Aplicar Test-Driven Development (TDD)
+- Probar propiedades con `proptest` y medir la cobertura
 
 ---
 
@@ -24,6 +25,7 @@ Al finalizar esta semana seras capaz de:
 | [03-test-organization.md](1-theory/03-test-organization.md) | Organizacion de Tests | 25 min |
 | [04-rustdoc.md](1-theory/04-rustdoc.md) | Documentacion con rustdoc | 30 min |
 | [05-tdd.md](1-theory/05-tdd.md) | Test-Driven Development | 30 min |
+| [06-proptest-fuzzing-cobertura.md](1-theory/06-proptest-fuzzing-cobertura.md) | Propiedades, fuzzing y cobertura | 25 min (trabajo autonomo) |
 
 ### 2. Practicas
 
@@ -44,7 +46,7 @@ Al finalizar esta semana seras capaz de:
 
 ## Estructura de Tests en Rust
 
-```
+```text
 mi_proyecto/
 ├── src/
 │   ├── lib.rs          # Modulo con tests unitarios inline

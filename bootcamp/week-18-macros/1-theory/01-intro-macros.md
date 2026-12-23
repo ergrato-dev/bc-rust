@@ -4,7 +4,7 @@
 
 Las macros en Rust son una forma de **metaprogramación**: código que escribe código. A diferencia de las macros de C (sustitución textual sin tipos), las macros de Rust operan sobre el **árbol de sintaxis abstracto** del código, lo que las hace seguras y verificadas por el compilador.
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                  METAPROGRAMACIÓN EN RUST                   │
 ├─────────────────────────────────────────────────────────────┤
@@ -43,10 +43,10 @@ Rust tiene **cuatro tipos** de macros, divididos en dos categorías:
 
 ### Casos de uso legítimos
 
-```rust
+```rust,ignore
 // 1. Número variable de argumentos (imposible con funciones)
 let v = vec![1, 2, 3, 4, 5];
-println!("{} - {} - {}", a, b, c);
+println!("{} - {} - {}", v[0], v[1], v[2]);
 
 // 2. DSLs (Domain-Specific Languages)
 let routes = router! {
@@ -87,7 +87,7 @@ fn duplicar<T: std::ops::Mul<Output = T> + Copy>(x: T) -> T {
 
 ## Flujo de Compilación con Macros
 
-```
+```text
   ┌─────────────────┐
   │  Código fuente  │  (.rs)
   └────────┬────────┘
@@ -141,7 +141,7 @@ fn duplicar<T: std::ops::Mul<Output = T> + Copy>(x: T) -> T {
 
 ## Las Macros del Estándar más Usadas
 
-```rust
+```rust,ignore
 // ── Formateo y output ───────────────────────────────────────
 println!("Hola, {}!", nombre);      // imprime con newline
 print!("Sin newline: {}", x);       // imprime sin newline

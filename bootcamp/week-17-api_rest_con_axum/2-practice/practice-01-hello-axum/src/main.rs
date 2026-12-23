@@ -7,47 +7,44 @@
 //! - Definir rutas simples
 //! - Usar parámetros de ruta
 
-use axum::{
-    extract::Path,
-    routing::get,
-    Router,
-};
+use axum::{extract::Path, routing::get, Json, Router};
+use serde_json::{json, Value};
 
-/// Root route handler
+/// Handler de la ruta raíz
 async fn root() -> &'static str {
-    "¡Bienvenido a mi primera API con Axum! 🦀"
+    todo!("Devuelve un texto de bienvenida que mencione Axum")
 }
 
 /// Handler de salud del servicio
 async fn health() -> &'static str {
-    "OK"
+    todo!("Devuelve \"OK\"")
 }
 
-/// Route parameter handler
+/// Handler con parámetro de ruta
 ///
-/// # Example
+/// # Ejemplo
 /// GET /greet/Ana -> "¡Hola, Ana! 👋"
 async fn greet(Path(name): Path<String>) -> String {
-    format!("¡Hola, {}! 👋", name)
+    todo!("Usa name: el texto debe empezar por \"¡Hola\"")
 }
 
-/// Handler que retorna información del API
-async fn info() -> &'static str {
-    r#"{
-    "nombre": "Hello Axum API",
-    "version": "1.0.0",
-    "autor": "Bootcamp Rust"
-}"#
+/// Handler que retorna información del API en JSON
+///
+/// Json<T> también añade la cabecera `content-type: application/json`
+async fn info() -> Json<Value> {
+    todo!("Json(json!({{ ... }})) con las claves nombre y version")
+}
+
+/// Router con todas las rutas. Está separado de `main` para poder probarlo.
+fn create_app() -> Router {
+    // TODO: conecta los cuatro handlers con sus rutas:
+    //   "/", "/health", "/info" y "/greet/{name}"
+    Router::new()
 }
 
 #[tokio::main]
 async fn main() {
-    // Crear el router con las rutas
-    let app = Router::new()
-        .route("/", get(root))
-        .route("/health", get(health))
-        .route("/info", get(info))
-        .route("/greet/{name}", get(greet));
+    let app = create_app();
 
     // Crear el listener TCP
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
@@ -60,9 +57,9 @@ async fn main() {
     println!("   GET /           - Página principal");
     println!("   GET /health     - Estado del servicio");
     println!("   GET /info       - Información del API");
-    println!("   GET /greet/:n   - Personalized greeting");
+    println!("   GET /greet/{{name}} - Saludo personalizado");
     println!();
-    println!("💡 Try: curl http://localhost:3000/greet/Rust");
+    println!("💡 Prueba: curl http://localhost:3000/greet/Rust");
 
     // Iniciar el servidor
     axum::serve(listener, app)
@@ -73,6 +70,11 @@ async fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::{
+        body::Body,
+        http::{header, Request, StatusCode},
+    };
+    use tower::ServiceExt;
 
     #[tokio::test]
     async fn test_root() {
@@ -91,5 +93,34 @@ mod tests {
         let result = greet(Path("Ana".to_string())).await;
         assert!(result.contains("Ana"));
         assert!(result.contains("Hola"));
+    }
+
+    /// Pide una ruta al router, sin abrir ningún puerto
+    async fn status_of(uri: &str) -> (StatusCode, Option<String>) {
+        let request = Request::builder().uri(uri).body(Body::empty()).unwrap();
+        let response = create_app().oneshot(request).await.unwrap();
+        let content_type = response
+            .headers()
+            .get(header::CONTENT_TYPE)
+            .map(|value| value.to_str().unwrap().to_string());
+        (response.status(), content_type)
+    }
+
+    #[tokio::test]
+    async fn test_routes_exist() {
+        for uri in ["/", "/health", "/info", "/greet/Ana"] {
+            assert_eq!(status_of(uri).await.0, StatusCode::OK, "ruta {uri}");
+        }
+    }
+
+    #[tokio::test]
+    async fn test_info_is_json() {
+        let (_, content_type) = status_of("/info").await;
+        assert_eq!(content_type.as_deref(), Some("application/json"));
+    }
+
+    #[tokio::test]
+    async fn test_unknown_route() {
+        assert_eq!(status_of("/nope").await.0, StatusCode::NOT_FOUND);
     }
 }

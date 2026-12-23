@@ -5,18 +5,22 @@ Aprender a crear, verificar y desreferenciar raw pointers (`*const T`, `*mut T`)
 
 ## 📋 Instrucciones
 
-1. Crear un `i32` en stack y obtener un raw pointer `*const i32`
-2. Desreferenciar el pointer en un bloque `unsafe` con `// SAFETY:` obligatorio
-3. Obtener un `*mut i32` desde una referencia mutable y modificar el valor
-4. Implementar la función `safe_read<T>(ptr: *const T) -> Option<T>` que verifique null antes de desreferenciar
-5. Demostrar que crear un raw pointer a una variable que ya no existe en el stack es UB (solo documentar, no ejecutar)
+Completa los `todo!()` de `src/main.rs`:
+
+1. `read_through_pointer`: obtener un `*const i32` y desreferenciarlo
+2. `increment_through_pointer`: modificar un valor a través de un `*mut i32`
+3. `read_or_none`: comprobar si el puntero es nulo antes de leer
+4. `sum_with_pointers`: recorrer un slice con aritmética de punteros
+5. En `main`, explicar en un comentario por qué leer `dangling` sería UB (no lo ejecutes)
+
+> `read_or_none` es `unsafe fn` aunque compruebe si el puntero es nulo: un puntero colgante no es nulo y leerlo sigue siendo UB.
 
 ## ✅ Criterios de Aceptación
 
 - [ ] El programa compila sin warnings
 - [ ] Pasa `cargo test`
 - [ ] Cada `unsafe` tiene `// SAFETY:` con justificación
-- [ ] `safe_read` comprueba `ptr.is_null()` antes de desreferenciar
+- [ ] `read_or_none` comprueba `ptr.is_null()` antes de desreferenciar
 - [ ] `cargo clippy -- -D warnings` pasa limpio
 
 ## 💡 Pistas

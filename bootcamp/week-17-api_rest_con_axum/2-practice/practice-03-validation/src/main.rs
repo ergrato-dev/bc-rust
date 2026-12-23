@@ -56,26 +56,7 @@ pub enum ApiError {
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        let (status, error, details) = match self {
-            ApiError::Validation(errors) => (
-                StatusCode::BAD_REQUEST,
-                "Validation error".to_string(),
-                Some(errors),
-            ),
-            ApiError::InvalidJson(msg) => (
-                StatusCode::BAD_REQUEST,
-                format!("Invalid JSON: {}", msg),
-                None,
-            ),
-        };
-
-        let body = ErrorResponse {
-            error,
-            code: status.as_u16(),
-            details,
-        };
-
-        (status, Json(body)).into_response()
+        todo!("Elige status, error y details según la variante; responde (status, Json(ErrorResponse {{ .. }}))")
     }
 }
 
@@ -85,47 +66,17 @@ impl IntoResponse for ApiError {
 
 /// Validate registration data
 fn validate_registration(data: &UserRegistration) -> Result<(), Vec<String>> {
-    let mut errors = Vec::new();
+    let errors: Vec<String> = Vec::new();
 
-    // Validate name
-    if data.name.trim().is_empty() {
-        errors.push("El nombre es requerido".to_string());
-    } else if data.name.len() < 2 {
-        errors.push("El nombre debe tener al menos 2 caracteres".to_string());
-    } else if data.name.len() > 100 {
-        errors.push("El nombre no puede exceder 100 caracteres".to_string());
-    }
+    // TODO: acumula un mensaje por cada regla que no se cumpla.
+    // No salgas en el primer error: el cliente debe verlos todos.
+    //
+    // - name: requerido; entre 2 y 100 caracteres (caracteres, no bytes)
+    // - email: requerido; contiene '@' y '.'
+    // - age: entre 18 y 120
+    // - password: 8 caracteres o más, con una mayúscula y un número
 
-    // Validate email
-    if data.email.trim().is_empty() {
-        errors.push("El email es requerido".to_string());
-    } else if !data.email.contains('@') || !data.email.contains('.') {
-        errors.push("El email no tiene un formato válido".to_string());
-    }
-
-    // Validate age
-    if data.age < 18 {
-        errors.push("Debes ser mayor de 18 años".to_string());
-    } else if data.age > 120 {
-        errors.push("Edad no válida".to_string());
-    }
-
-    // Validate password
-    if data.password.len() < 8 {
-        errors.push("La contraseña debe tener al menos 8 caracteres".to_string());
-    }
-    if !data.password.chars().any(|c| c.is_uppercase()) {
-        errors.push("La contraseña debe contener al menos una mayúscula".to_string());
-    }
-    if !data.password.chars().any(|c| c.is_numeric()) {
-        errors.push("La contraseña debe contener al menos un número".to_string());
-    }
-
-    if errors.is_empty() {
-        Ok(())
-    } else {
-        Err(errors)
-    }
+    todo!("Ok(()) si errors está vacío; Err(errors) si no: {errors:?}")
 }
 
 // =============================================================================
@@ -136,48 +87,14 @@ fn validate_registration(data: &UserRegistration) -> Result<(), Vec<String>> {
 async fn register(
     payload: Result<Json<UserRegistration>, JsonRejection>,
 ) -> Result<(StatusCode, Json<User>), ApiError> {
-    // First verify JSON is valid
-    let Json(data) = payload.map_err(|e| ApiError::InvalidJson(e.to_string()))?;
-
-    // Validate data
-    validate_registration(&data).map_err(ApiError::Validation)?;
-
-    // Create user (simulated)
-    let user = User {
-        id: 1,
-        name: data.name,
-        email: data.email,
-        age: data.age,
-    };
-
-    Ok((StatusCode::CREATED, Json(user)))
+    todo!("Convierte JsonRejection en ApiError::InvalidJson, valida y responde 201 sin la contraseña")
 }
 
 /// POST /contact - Simple contact form
 async fn contact(
     payload: Result<Json<ContactForm>, JsonRejection>,
 ) -> Result<Json<ContactResponse>, ApiError> {
-    let Json(data) = payload.map_err(|e| ApiError::InvalidJson(e.to_string()))?;
-
-    let mut errors = Vec::new();
-
-    if data.name.trim().is_empty() {
-        errors.push("El nombre es requerido".to_string());
-    }
-    if data.message.trim().is_empty() {
-        errors.push("El mensaje es requerido".to_string());
-    } else if data.message.len() < 10 {
-        errors.push("El mensaje debe tener al menos 10 caracteres".to_string());
-    }
-
-    if !errors.is_empty() {
-        return Err(ApiError::Validation(errors));
-    }
-
-    Ok(Json(ContactResponse {
-        message: "Mensaje recibido correctamente".to_string(),
-        ticket_id: "TKT-001".to_string(),
-    }))
+    todo!("name requerido; message requerido, de 10 caracteres o más")
 }
 
 #[derive(Debug, Deserialize)]
@@ -306,5 +223,48 @@ mod tests {
         assert!(result.is_err());
         let errors = result.unwrap_err();
         assert!(errors.len() >= 4);
+    }
+
+    #[test]
+    fn test_name_counts_characters_not_bytes() {
+        // "é" ocupa 2 bytes, pero es un solo carácter
+        let data = UserRegistration {
+            name: "é".to_string(),
+            email: "e@ejemplo.com".to_string(),
+            age: 30,
+            password: "MiPassword123".to_string(),
+        };
+        assert_eq!(validate_registration(&data).unwrap_err().len(), 1);
+    }
+
+    #[test]
+    fn test_validation_error_is_bad_request() {
+        let response = ApiError::Validation(vec!["x".to_string()]).into_response();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn test_register_ok() {
+        let data = UserRegistration {
+            name: "Ana".to_string(),
+            email: "ana@ejemplo.com".to_string(),
+            age: 25,
+            password: "MiPassword123".to_string(),
+        };
+        let (status, Json(user)) = register(Ok(Json(data))).await.ok().unwrap();
+        assert_eq!(status, StatusCode::CREATED);
+        assert_eq!(user.name, "Ana");
+    }
+
+    #[tokio::test]
+    async fn test_contact_rejects_short_message() {
+        let form = ContactForm {
+            name: "Ana".to_string(),
+            message: "Hola".to_string(),
+        };
+        assert!(matches!(
+            contact(Ok(Json(form))).await,
+            Err(ApiError::Validation(errors)) if errors.len() == 1
+        ));
     }
 }

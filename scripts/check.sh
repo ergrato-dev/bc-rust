@@ -17,8 +17,23 @@ thiserror=$(cargo build --locked -p project-crawler --message-format=json |
   sed -nE '/thiserror@2/s/.*"([^"]*libthiserror-[^"]*\.rlib)".*/\1/p' | head -1)
 EXTERNOS+=(--extern "thiserror=$thiserror")
 
+# Dependencias de un paquete, tal como cargo se las pasa a rustdoc.
+externos_de() {
+  { cargo test --doc --locked -p "$1" -v 2>&1 || true; } | grep -oE -- '--extern [^ ]+=[^ ]+' | sort -u | tr '\n' ' '
+}
+BASE=(-L "dependency=${CARGO_TARGET_DIR:-target}/debug/deps")
+
 shopt -s nullglob
-for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15; do
+for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19; do
+  case $semana in
+    # shellcheck disable=SC2207
+    17) EXTERNOS=("${BASE[@]}" $(externos_de project-task-api))
+        # sqlx::migrate! busca las migraciones desde este directorio
+        CARGO_MANIFEST_DIR=$(echo "$PWD"/bootcamp/week-17-*/2-practice/project-task-api)
+        export CARGO_MANIFEST_DIR ;;
+    # shellcheck disable=SC2207
+    18) EXTERNOS=("${BASE[@]}" $(externos_de practice-04-attribute-macro-impl)); unset CARGO_MANIFEST_DIR ;;
+  esac
   # Desde la semana 13 el glosario está en 4-resources
   for md in bootcamp/week-"$semana"-*/{README.md,1-theory/*.md,5-glossary/*.md,4-resources/GLOSARIO.md}; do
     salida=$(timeout 120 rustdoc --test --edition 2024 "${EXTERNOS[@]}" "$md" 2>&1) || { echo "$salida"; exit 1; }
@@ -38,6 +53,7 @@ NO_COMPILAN=(
 # Su código compila; sus tests, solo con el ejercicio resuelto.
 TESTS_NO_COMPILAN=(
   practice-04-advanced-generics    # sem. 10: falta el tipo asociado
+  practice-03-unsafe-traits        # sem. 19: falta el unsafe impl Send
 )
 
 excluir() { printf -- '--exclude %s ' "$@"; }
@@ -60,7 +76,8 @@ fi
 fallos=0
 while read -r paquete; do
   manifest=$(grep -rlE --include=Cargo.toml "^name *= \"$paquete\"" bootcamp | head -1)
-  if grep -rqE 'todo!\(|TODO|← ' "$(dirname "$manifest")/src"; then
+  carpeta=$(dirname "$manifest")
+  if grep -rqsE 'todo!\(|TODO|← ' "$carpeta/src" "$carpeta/tests"; then
     echo "pendiente (esperado): $paquete"
   else
     echo "FALLO: $paquete"

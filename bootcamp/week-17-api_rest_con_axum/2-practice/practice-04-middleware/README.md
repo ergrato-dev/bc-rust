@@ -11,6 +11,14 @@ Implementar middleware de logging, autenticación y request ID.
 3. **Request ID** - Añadir ID único a cada request/response
 4. **Separación** - Rutas públicas vs protegidas
 
+## 🛠️ Pasos
+
+Los handlers ya están en `src/main.rs`. Completa:
+
+1. `logging_middleware` y `request_id_middleware`
+2. `auth_middleware`
+3. `create_app`: rutas protegidas y capas globales, en el orden del diagrama
+
 ## ▶️ Ejecutar
 
 ```bash
@@ -34,14 +42,14 @@ El token se define al arrancar: `API_TOKEN=<valor> cargo run -p practice-04-midd
 
 ```bash
 # Sin token (401 Unauthorized)
-curl http://localhost:3000/privado
+curl http://localhost:3000/private
 
 # Con token inválido (401)
-curl http://localhost:3000/privado \
+curl http://localhost:3000/private \
   -H "Authorization: Bearer token-incorrecto"
 
 # Con token válido (200 OK)
-curl http://localhost:3000/privado \
+curl http://localhost:3000/private \
   -H "Authorization: Bearer $API_TOKEN"
 
 # Admin con token

@@ -32,6 +32,16 @@ fn double(n: i32) -> i32 {
     n * 2
 }
 
+#[log_call]
+fn first_even(numbers: &[i32]) -> Option<i32> {
+    for n in numbers {
+        if n % 2 == 0 {
+            return Some(*n);
+        }
+    }
+    None
+}
+
 // ── Tests: Describe ───────────────────────────────────────────────────────────
 
 #[test]
@@ -64,6 +74,12 @@ fn test_log_call_correct_value() {
     assert_eq!(double(5), 10);
     assert_eq!(double(-3), -6);
     assert_eq!(double(0), 0);
+}
+
+#[test]
+fn test_log_call_early_return() {
+    assert_eq!(first_even(&[1, 4, 6]), Some(4));
+    assert_eq!(first_even(&[1]), None);
 }
 
 // ── Tests: builder ────────────────────────────────────────────────────────────

@@ -29,10 +29,13 @@ project-tested-calculator/
 
 ## Requisitos
 
-- Minimo 20 tests unitarios
-- Minimo 5 tests de integracion
-- Todas las funciones documentadas
-- Doc tests para funciones principales
+El codigo inicial trae los tipos, las firmas, 20 tests unitarios y 5 de integracion.
+
+1. Completa los `todo!()` de `src/lib.rs` hasta que esos tests pasen
+2. Agrega al menos 5 tests unitarios propios: casos limite que los dados no cubren (por ejemplo, `factorial(20)` o `lcm` con cero)
+3. Agrega al menos 2 tests de integracion propios
+4. Agrega un doc test a cada funcion publica que no lo tenga
+5. Mide la cobertura con `cargo llvm-cov` y explica las lineas sin cubrir
 
 ## Ejecutar
 

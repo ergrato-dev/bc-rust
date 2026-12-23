@@ -12,7 +12,7 @@
 
 ## Estructura Recomendada
 
-```
+```text
 mi_proyecto/
 +-- Cargo.toml
 +-- src/
@@ -32,7 +32,7 @@ mi_proyecto/
 
 ## Modulos de Test por Funcionalidad
 
-```rust
+```rust,ignore
 // src/lib.rs
 
 pub mod calculadora;
@@ -45,7 +45,7 @@ mod tests {
 }
 ```
 
-```rust
+```rust,ignore
 // src/tests/calculadora_tests.rs
 
 use crate::calculadora::*;

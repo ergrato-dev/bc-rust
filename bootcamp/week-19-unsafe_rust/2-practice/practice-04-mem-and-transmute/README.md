@@ -5,21 +5,23 @@ Usar las herramientas de `std::mem` para inspeccionar y manipular la representac
 
 ## 📋 Instrucciones
 
-1. Usar `mem::size_of::<T>()` y `mem::align_of::<T>()` para varios tipos primitivos y structs
-2. Usar `mem::transmute` para reinterpretar los bits de un `u32` como `f32` (IEEE 754)
-3. Usar `mem::replace` para intercambiar un `String` sin clonar
-4. Demostrar `mem::forget` y explicar en un comentario por qué produce un memory leak
-5. Explorar `mem::swap` y compararlo con el patrón `let tmp = ...`
+Completa `src/main.rs`:
+
+1. `PADDED_SIZE` y `COMPACT_SIZE`: calcula los tamaños a mano, con el relleno, antes de ejecutar los tests
+2. `Level::from_byte`: convertir un byte en un enum con `transmute`, rechazando antes los valores sin variante
+3. `take_message`: sacar un `String` de una referencia sin clonar
+4. `into_parts` y `rebuild`: entregar la memoria de un `Vec` con `mem::forget` y recuperarla
 
 ## ✅ Criterios de Aceptación
 
 - [ ] Compila sin warnings
-- [ ] `cargo test` pasa (mínimo 4 tests)
-- [ ] Cada `transmute` tiene `// SAFETY:` explicando que los tipos tienen el mismo tamaño/alineación
-- [ ] Hay un comentario explicando por qué `forget` puede usarse en destrucción manual
+- [ ] `cargo test` pasa (5 tests)
+- [ ] Cada `transmute` tiene `// SAFETY:` explicando por qué el byte es un valor válido del enum
+- [ ] Sabes explicar qué pasaría si `into_parts` no llamara a `mem::forget`
 
 ## 💡 Pistas
 
 - `mem::transmute::<A, B>` requiere que `size_of::<A>() == size_of::<B>()`
 - Prefiere `bytemuck::cast` sobre `transmute` en código de producción cuando sea posible
+- Un `transmute` a un valor sin variante es UB aunque los tamaños coincidan
 - `mem::MaybeUninit<T>` es la forma idiomática de inicialización diferida en Rust moderno

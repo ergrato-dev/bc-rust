@@ -20,33 +20,8 @@ use tower_http::trace::TraceLayer;
 
 /// Middleware que registra cada request con tiempo de respuesta
 async fn logging_middleware(request: Request, next: Next) -> Response {
-    let method = request.method().clone();
-    let uri = request.uri().clone();
-    let start = Instant::now();
-
-    // Log de entrada
-    tracing::info!("➡️  {} {}", method, uri);
-
-    // Ejecutar el handler
-    let response = next.run(request).await;
-
-    // Log de salida con duración
-    let duration = start.elapsed();
-    let status = response.status();
-    
-    if status.is_success() {
-        tracing::info!(
-            "⬅️  {} {} -> {} ({:?})",
-            method, uri, status.as_u16(), duration
-        );
-    } else {
-        tracing::warn!(
-            "⚠️  {} {} -> {} ({:?})",
-            method, uri, status.as_u16(), duration
-        );
-    }
-
-    response
+    // Guarda method y uri antes de llamar a next: después, request ya no existe
+    todo!("Mide el tiempo de next.run(request).await y regístralo con tracing::info!")
 }
 
 // =============================================================================
@@ -59,36 +34,8 @@ async fn auth_middleware(
     request: Request,
     next: Next,
 ) -> Result<Response, StatusCode> {
-    // Obtener el header Authorization
-    let auth_header = request
-        .headers()
-        .get(header::AUTHORIZATION)
-        .and_then(|value| value.to_str().ok());
-
-    match auth_header {
-        Some(token) if token.starts_with("Bearer ") => {
-            let token_value = &token[7..]; // Quitar "Bearer "
-            
-            // El token esperado llega por configuración, nunca escrito en el código.
-            // Simplificado: en producción usar JWT o sesiones y comparar en tiempo constante.
-            if token_value == expected_token.as_ref() {
-                tracing::info!("🔓 Token válido");
-                Ok(next.run(request).await)
-            } else {
-                // Nunca registrar el token: los logs también se filtran
-                tracing::warn!("🔒 Token inválido");
-                Err(StatusCode::UNAUTHORIZED)
-            }
-        }
-        Some(_) => {
-            tracing::warn!("🔒 Formato de Authorization incorrecto");
-            Err(StatusCode::UNAUTHORIZED)
-        }
-        None => {
-            tracing::warn!("🔒 Sin header Authorization");
-            Err(StatusCode::UNAUTHORIZED)
-        }
-    }
+    // Nunca registres el token: los logs también se filtran
+    todo!("Lee Authorization, quita el prefijo \"Bearer \" y compara; si falla, 401")
 }
 
 // =============================================================================
@@ -97,26 +44,7 @@ async fn auth_middleware(
 
 /// Middleware que añade un ID único a cada request
 async fn request_id_middleware(mut request: Request, next: Next) -> Response {
-    // Generar ID único (simplificado)
-    let request_id = format!("req-{}", rand_id());
-    
-    // Añadir a los headers del request
-    request.headers_mut().insert(
-        "X-Request-Id",
-        request_id.parse().unwrap(),
-    );
-    
-    tracing::info!("📋 Request ID: {}", request_id);
-    
-    let mut response = next.run(request).await;
-    
-    // Añadir a los headers de la response
-    response.headers_mut().insert(
-        "X-Request-Id",
-        request_id.parse().unwrap(),
-    );
-    
-    response
+    todo!("Añade X-Request-Id al request y a la response, con el mismo valor")
 }
 
 /// Generar ID simple (en producción usar UUID)
@@ -172,27 +100,17 @@ async fn health() -> &'static str {
 // =============================================================================
 
 pub fn create_app(api_token: &str) -> Router {
-    // Public routes
+    // Rutas públicas
     let public_routes = Router::new()
         .route("/", get(public_handler))
         .route("/health", get(health));
 
-    // Protected routes (require auth)
-    let protected_routes = Router::new()
-        .route("/private", get(private_handler))
-        .route("/admin", get(admin_handler))
-        .layer(middleware::from_fn_with_state(
-            Arc::<str>::from(api_token),
-            auth_middleware,
-        ));
-
-    // Combine and apply global middleware
-    Router::new()
-        .merge(public_routes)
-        .merge(protected_routes)
-        .layer(middleware::from_fn(request_id_middleware))
-        .layer(middleware::from_fn(logging_middleware))
-        .layer(TraceLayer::new_for_http())
+    // TODO: crea protected_routes con "/private" y "/admin", y aplícale
+    // auth_middleware con middleware::from_fn_with_state
+    //
+    // TODO: aplica al router combinado request_id_middleware, logging_middleware
+    // y TraceLayer. La última capa añadida es la primera que se ejecuta.
+    Router::new().merge(public_routes)
 }
 
 // =============================================================================
@@ -310,5 +228,33 @@ mod tests {
             .unwrap();
 
         assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn test_token_without_bearer_prefix() {
+        let app = create_app(TEST_TOKEN);
+
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .uri("/private")
+                    .header("Authorization", TEST_TOKEN)
+                    .body(Body::empty())
+                    .unwrap()
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn test_every_response_has_request_id() {
+        // También los rechazados por el middleware de autenticación
+        for uri in ["/health", "/private"] {
+            let request = Request::builder().uri(uri).body(Body::empty()).unwrap();
+            let response = create_app(TEST_TOKEN).oneshot(request).await.unwrap();
+            assert!(response.headers().contains_key("X-Request-Id"), "ruta {uri}");
+        }
     }
 }

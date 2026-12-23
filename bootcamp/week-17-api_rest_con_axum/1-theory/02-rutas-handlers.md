@@ -4,7 +4,7 @@
 
 El **Router** de Axum mapea URLs a handlers usando un sistema de rutas flexible:
 
-```rust
+```rust,ignore
 use axum::{
     routing::{get, post, put, delete},
     Router,
@@ -13,7 +13,7 @@ use axum::{
 let app = Router::new()
     .route("/", get(raiz))
     .route("/users", get(listar_usuarios).post(crear_usuario))
-    .route("/users/:id", get(obtener_usuario)
+    .route("/users/{id}", get(obtener_usuario)
                          .put(actualizar_usuario)
                          .delete(eliminar_usuario));
 ```
@@ -40,7 +40,7 @@ let app = Router::new()
 
 ### Encadenar Métodos
 
-```rust
+```rust,ignore
 use axum::routing::{get, post, put, delete};
 
 // Una ruta con múltiples métodos
@@ -49,7 +49,7 @@ Router::new()
         get(listar)
             .post(crear)
     )
-    .route("/items/:id",
+    .route("/items/{id}",
         get(obtener)
             .put(actualizar)
             .delete(eliminar)
@@ -62,21 +62,24 @@ Router::new()
 
 ### Sintaxis de Parámetros
 
-```rust
-// Parámetro simple: :nombre
-"/users/:id"           // /users/123
+```text
+Parámetro simple: {nombre}
+/users/{id}            captura /users/123
 
-// Múltiples parámetros
-"/users/:user_id/posts/:post_id"  // /users/1/posts/42
+Múltiples parámetros
+/users/{user_id}/posts/{post_id}   captura /users/1/posts/42
 
-// Wildcard (captura todo)
-"/files/*path"         // /files/docs/rust/chapter1.md
+Wildcard (captura todo)
+/files/{*path}         captura /files/docs/rust/chapter1.md
 ```
+
+> Hasta Axum 0.7 la sintaxis era `/:id` y `/*path`. En la 0.8 esas rutas hacen panic al arrancar, así que cuidado con los ejemplos antiguos.
 
 ### Extraer Parámetros
 
 ```rust
 use axum::extract::Path;
+use serde::Deserialize;
 
 // Un parámetro
 async fn obtener_usuario(Path(id): Path<u64>) -> String {
@@ -111,14 +114,20 @@ async fn obtener_post_struct(
 ### Anatomía de un Handler
 
 ```rust
+use axum::{
+    extract::{Path, State},
+    http::StatusCode,
+    response::IntoResponse,
+};
+
 // Handler = función async que retorna algo que implementa IntoResponse
 async fn mi_handler(
     // Extractores (0 o más)
-    extractor1: Extractor1,
-    extractor2: Extractor2,
+    State(app): State<String>,
+    Path(id): Path<u64>,
 ) -> impl IntoResponse {
-    // Lógica
-    // Retorno
+    // Lógica y retorno
+    (StatusCode::OK, format!("{app}: elemento {id}"))
 }
 ```
 
@@ -219,9 +228,17 @@ async fn con_headers() -> impl IntoResponse {
 
 ```rust
 use axum::{
+    extract::Path,
     http::StatusCode,
-    response::{Json, IntoResponse},
+    response::Json,
 };
+use serde::Serialize;
+
+#[derive(Serialize)]
+struct Usuario {
+    id: u64,
+    nombre: String,
+}
 
 #[derive(Serialize)]
 struct ErrorResponse {
@@ -260,10 +277,11 @@ async fn obtener_usuario(
 
 ### Tipo de Error Personalizado
 
-```rust
+```rust,ignore
 use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
+    Json,
 };
 
 // Error personalizado
@@ -291,6 +309,7 @@ async fn obtener_usuario(Path(id): Path<u64>) -> Result<Json<Usuario>, ApiError>
         return Err(ApiError::BadRequest("ID no puede ser 0".into()));
     }
     
+    // buscar_usuario devuelve Option<Usuario>
     buscar_usuario(id)
         .ok_or_else(|| ApiError::NotFound(format!("Usuario {} no encontrado", id)))
         .map(Json)
@@ -303,12 +322,12 @@ async fn obtener_usuario(Path(id): Path<u64>) -> Result<Json<Usuario>, ApiError>
 
 ### Rutas Anidadas
 
-```rust
+```rust,ignore
 // Módulo de usuarios
 fn usuarios_routes() -> Router {
     Router::new()
         .route("/", get(listar_usuarios).post(crear_usuario))
-        .route("/:id", get(obtener_usuario)
+        .route("/{id}", get(obtener_usuario)
                        .put(actualizar_usuario)
                        .delete(eliminar_usuario))
 }
@@ -317,7 +336,7 @@ fn usuarios_routes() -> Router {
 fn posts_routes() -> Router {
     Router::new()
         .route("/", get(listar_posts).post(crear_post))
-        .route("/:id", get(obtener_post).delete(eliminar_post))
+        .route("/{id}", get(obtener_post).delete(eliminar_post))
 }
 
 // Router principal
@@ -331,17 +350,17 @@ fn crear_app() -> Router {
 
 ### Resultado
 
-```
+```text
 GET  /health           -> health()
 GET  /users            -> listar_usuarios()
 POST /users            -> crear_usuario()
-GET  /users/:id        -> obtener_usuario()
-PUT  /users/:id        -> actualizar_usuario()
-DELETE /users/:id      -> eliminar_usuario()
+GET  /users/{id}        -> obtener_usuario()
+PUT  /users/{id}        -> actualizar_usuario()
+DELETE /users/{id}      -> eliminar_usuario()
 GET  /posts            -> listar_posts()
 POST /posts            -> crear_post()
-GET  /posts/:id        -> obtener_post()
-DELETE /posts/:id      -> eliminar_post()
+GET  /posts/{id}        -> obtener_post()
+DELETE /posts/{id}      -> eliminar_post()
 ```
 
 ---
@@ -349,14 +368,15 @@ DELETE /posts/:id      -> eliminar_post()
 ## Fallback Handler
 
 ```rust
+use axum::{http::StatusCode, routing::get, Router};
+
 // Handler para rutas no encontradas
 async fn handler_404() -> (StatusCode, &'static str) {
     (StatusCode::NOT_FOUND, "Ruta no encontrada")
 }
 
-let app = Router::new()
-    .route("/", get(raiz))
-    .route("/users", get(usuarios))
+let app: Router = Router::new()
+    .route("/", get(|| async { "Inicio" }))
     .fallback(handler_404);
 ```
 
@@ -418,7 +438,7 @@ async fn eliminar(Path(id): Path<u64>) -> StatusCode {
 fn crear_app() -> Router {
     Router::new()
         .route("/productos", get(listar).post(crear))
-        .route("/productos/:id", get(obtener)
+        .route("/productos/{id}", get(obtener)
                                  .put(actualizar)
                                  .delete(eliminar))
 }

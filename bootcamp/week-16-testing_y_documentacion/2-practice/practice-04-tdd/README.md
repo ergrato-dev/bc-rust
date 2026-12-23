@@ -23,23 +23,25 @@ Implementa una pila generica con:
 
 ## Pasos TDD
 
-### Test 1: Pila vacia
+El primer test ya esta escrito en `src/main.rs`:
+
 ```rust
 #[test]
-fn test_pila_vacia() {
-    let pila: Pila<i32> = Pila::new();
-    assert!(pila.is_empty());
+fn test_new_stack_is_empty() {
+    let stack: Stack<i32> = Stack::new();
+    assert!(stack.is_empty());
 }
 ```
 
-### Test 2: Push y Pop
-Escribe el test, luego implementa.
-
-### Test 3: Peek
-Escribe el test, luego implementa.
+1. Ejecutalo y comprueba que falla
+2. Implementa solo `new()` e `is_empty()`
+3. Pasa al test 2: escribe el test, mira como falla y despues implementa el metodo
+4. Repite hasta el test 7, sin adelantar codigo que ningun test pida
+5. Con todo en verde, refactoriza
 
 ## Ejecutar
 
 ```bash
+cargo test test_new_stack_is_empty
 cargo test
 ```

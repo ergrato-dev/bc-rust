@@ -10,11 +10,11 @@ Implementa el cuerpo de las tres macros en `src/main.rs`. Cada una tiene marcado
 
 1. **`greet!`** — Dos ramas: una para un argumento (`name`) y otra para dos (`name`, `context`).
 
-2. **`map!`** — Usa repetición `$(...),* $(,)?` para aceptar 0 o más pares `key => value` con coma final opcional. Cuerpo: crear `HashMap`, hacer `insert` para cada par con `$(...)*`, retornar el map.
+2. **`map!`** — Usa repetición `$(...),* $(,)?` para aceptar 0 o más pares `key => value` con coma final opcional. El resultado es un `HashMap`.
 
 3. **`assert_matches!`** — Dos ramas:
-   - Básica: `($expr, $pat)` — usa `match` con `_ => panic!(...)`
-   - Con guard: `($expr, $pat if $guard, $($msg)+)` — incluye el guard en el `match`
+   - Básica: hace pánico si la expresión no coincide con el patrón
+   - Con guard: además exige una condición y usa el mensaje recibido
 
 ## ✅ Criterios de Aceptación
 
@@ -27,49 +27,10 @@ Implementa el cuerpo de las tres macros en `src/main.rs`. Cada una tiene marcado
 
 ## 💡 Pistas
 
-<details>
-<summary>Pista 1 — map!</summary>
-
-El cuerpo de `map!` necesita un bloque doble `{{ }}` para que sea una expresión:
-
-```rust
-macro_rules! map {
-    ($($k:expr => $v:expr),* $(,)?) => {{
-        let mut m = std::collections::HashMap::new();
-        $(m.insert($k, $v);)*
-        m
-    }};
-}
-```
-</details>
-
-<details>
-<summary>Pista 2 — assert_matches! básico</summary>
-
-```rust
-($expression:expr, $patron:pat) => {
-    match $expression {
-        $patron => {}
-        otro => panic!("assert_matches! falló: {:?} no coincide con el patrón", otro),
-    }
-};
-```
-</details>
-
-<details>
-<summary>Pista 3 — assert_matches! con guard</summary>
-
-El guard va dentro del arm del match:
-
-```rust
-($expression:expr, $patron:pat if $guard:expr, $($msg:tt)+) => {
-    match $expression {
-        $patron if $guard => {}
-        _ => panic!($($msg)+),
-    }
-};
-```
-</details>
+- `conjunto!`, en la teoría, se parece a `map!`: cambia el patrón y la colección.
+- Si el cuerpo tiene varias sentencias, necesita llaves dobles `{{ }}` para ser una expresión.
+- Un patrón `$p:pat` se puede usar como rama de un `match`; el guard va entre el patrón y `=>`.
+- Mientras quede un `todo!()` en las macros, el crate no compila: empieza por `map!` y sigue los errores.
 
 ## 🔗 Referencias
 

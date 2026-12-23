@@ -1,6 +1,6 @@
 //! Practica 01: Tests Unitarios
 //!
-//! Implementa una calculadora con tests completos.
+//! Las funciones ya funcionan: tu trabajo es escribir sus tests.
 
 fn main() {
     println!("=== Practica 01: Tests Unitarios ===\n");
@@ -71,123 +71,99 @@ pub fn divide_safe(a: i32, b: i32) -> Result<i32, String> {
 }
 
 // ============================================
-// TESTS
+// TESTS: reemplaza cada todo!()
 // ============================================
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    // Ejemplo resuelto: un caso, una idea, un nombre que la describe
+    #[test]
+    fn test_subtract_negative_result() {
+        assert_eq!(subtract(3, 10), -7);
+    }
+
     // ------------------------------------------
-    // Tests de suma
+    // EJERCICIO 1: Tests basicos
     // ------------------------------------------
     mod add_tests {
         use super::*;
 
         #[test]
         fn test_add_positives() {
-            assert_eq!(add(2, 3), 5);
+            todo!("Compara add(2, 3) con su resultado usando assert_eq!")
         }
 
         #[test]
         fn test_add_negatives() {
-            assert_eq!(add(-2, -3), -5);
-        }
-
-        #[test]
-        fn test_add_mixed() {
-            assert_eq!(add(-5, 10), 5);
+            todo!("Los dos sumandos son negativos")
         }
 
         #[test]
         fn test_add_with_zero() {
-            assert_eq!(add(42, 0), 42);
+            todo!("Sumar cero no cambia el numero")
         }
     }
 
-    // ------------------------------------------
-    // Tests de resta
-    // ------------------------------------------
-    mod subtract_tests {
-        use super::*;
-
-        #[test]
-        fn test_subtract_basic() {
-            assert_eq!(subtract(10, 4), 6);
-        }
-
-        #[test]
-        fn test_subtract_negative_result() {
-            assert_eq!(subtract(3, 10), -7);
-        }
-    }
-
-    // ------------------------------------------
-    // Tests de multiplicacion
-    // ------------------------------------------
     mod multiply_tests {
         use super::*;
 
         #[test]
-        fn test_multiply_positives() {
-            assert_eq!(multiply(6, 7), 42);
-        }
-
-        #[test]
         fn test_multiply_by_zero() {
-            assert_eq!(multiply(100, 0), 0);
+            todo!("Cualquier numero por cero da cero")
         }
 
         #[test]
         fn test_multiply_negatives() {
-            assert_eq!(multiply(-3, -4), 12);
+            todo!("El producto de dos negativos es positivo: usa assert!")
+        }
+
+        #[test]
+        fn test_multiply_is_not_add() {
+            todo!("Con assert_ne!, busca dos numeros en los que multiply y add difieran")
         }
     }
 
     // ------------------------------------------
-    // Tests de division
+    // EJERCICIO 2: Tests con panic
     // ------------------------------------------
     mod divide_tests {
         use super::*;
 
         #[test]
-        fn test_divide_exact() {
-            assert_eq!(divide(20, 4), 5);
-        }
-
-        #[test]
         fn test_divide_with_remainder() {
-            assert_eq!(divide(10, 3), 3);
+            todo!("La division entera descarta el resto")
         }
 
+        // El mensaje de expected evita aceptar un panic por otra causa
         #[test]
         #[should_panic(expected = "Division por cero")]
         fn test_divide_by_zero() {
-            divide(10, 0);
+            todo!("Llama a divide con divisor 0")
         }
     }
 
     // ------------------------------------------
-    // Tests de division safe
+    // EJERCICIO 3: Tests con Result
     // ------------------------------------------
     mod divide_safe_tests {
         use super::*;
 
         #[test]
-        fn test_divide_safe_ok() {
-            assert_eq!(divide_safe(10, 2), Ok(5));
-        }
-
-        #[test]
         fn test_divide_safe_error() {
-            assert!(divide_safe(10, 0).is_err());
+            todo!("Comprueba el mensaje del Err, no solo que haya error")
         }
 
         #[test]
         fn test_divide_safe_with_result() -> Result<(), String> {
-            let result = divide_safe(20, 4)?;
-            assert_eq!(result, 5);
-            Ok(())
+            todo!("Usa ? sobre divide_safe y termina con Ok(())")
         }
     }
+
+    // ------------------------------------------
+    // EJERCICIO 4: Organizacion
+    // ------------------------------------------
+    // TODO: crea el submodulo subtract_tests, mueve ahi el test de ejemplo
+    // y agrega un caso mas.
 }

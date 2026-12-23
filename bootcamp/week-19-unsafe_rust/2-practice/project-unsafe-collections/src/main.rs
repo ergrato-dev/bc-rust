@@ -14,12 +14,8 @@ pub struct RawVec<T> {
 impl<T> RawVec<T> {
     /// Crea un `RawVec` vacío sin reservar memoria.
     pub fn new() -> Self {
-        // Una capacidad 0 no hace alloc; usamos dangling para evitar null.
-        RawVec {
-            ptr: NonNull::dangling(),
-            len: 0,
-            cap: 0,
-        }
+        // NonNull::dangling() es un puntero válido para 0 elementos
+        todo!("Sin reservar memoria. ¿Qué capacidad tiene un RawVec de un tipo de tamaño 0?")
     }
 
     pub fn len(&self) -> usize {
@@ -36,54 +32,22 @@ impl<T> RawVec<T> {
 
     /// Reserva espacio para al menos un elemento adicional.
     fn grow(&mut self) {
-        let new_cap = if self.cap == 0 { 4 } else { self.cap * 2 };
-        let layout = Layout::array::<T>(new_cap).expect("layout overflow");
-
-        let new_ptr = if self.cap == 0 {
-            // SAFETY: `layout` tiene tamaño > 0 (new_cap >= 4, size_of::<T>() >= 1).
-            unsafe { alloc::alloc(layout) }
-        } else {
-            let old_layout = Layout::array::<T>(self.cap).expect("layout overflow");
-            // SAFETY: `self.ptr` fue obtenido del allocator global con `old_layout`.
-            // `new_cap > self.cap` garantiza que el layout es estrictamente mayor.
-            unsafe { alloc::realloc(self.ptr.as_ptr() as *mut u8, old_layout, layout.size()) }
-        };
-
-        self.ptr = NonNull::new(new_ptr as *mut T).expect("allocation failed");
-        self.cap = new_cap;
+        todo!("Capacidad 0 pasa a 4; después se duplica con alloc::realloc. Nunca pidas 0 bytes")
     }
 
     /// Agrega un elemento al final.
     pub fn push(&mut self, value: T) {
-        if self.len == self.cap {
-            self.grow();
-        }
-        // SAFETY: `self.len < self.cap`, por lo que `self.ptr.add(self.len)`
-        // apunta a memoria válida y no inicializada que nos pertenece.
-        unsafe {
-            self.ptr.as_ptr().add(self.len).write(value);
-        }
-        self.len += 1;
+        todo!("Crece si hace falta y escribe con ptr.write: la memoria no está inicializada")
     }
 
     /// Extrae el último elemento.
     pub fn pop(&mut self) -> Option<T> {
-        if self.len == 0 {
-            return None;
-        }
-        self.len -= 1;
-        // SAFETY: `self.len` era > 0; el elemento en `self.len` (post-decremento)
-        // fue inicializado por `push` y aún no ha sido leído.
-        Some(unsafe { self.ptr.as_ptr().add(self.len).read() })
+        todo!("Lee con ptr.read, que entrega la propiedad del elemento")
     }
 
     /// Devuelve referencia al elemento en `index`.
     pub fn get(&self, index: usize) -> Option<&T> {
-        if index >= self.len {
-            return None;
-        }
-        // SAFETY: `index < self.len` garantiza que el elemento fue inicializado.
-        Some(unsafe { &*self.ptr.as_ptr().add(index) })
+        todo!("None fuera de rango; si no, una referencia al elemento")
     }
 }
 
@@ -95,17 +59,9 @@ impl<T> Default for RawVec<T> {
 
 impl<T> Drop for RawVec<T> {
     fn drop(&mut self) {
-        if self.cap == 0 {
-            return;
-        }
-        // Llamar a `drop` en cada elemento inicializado.
-        for i in 0..self.len {
-            // SAFETY: índices 0..len fueron inicializados con `push`.
-            unsafe { self.ptr.as_ptr().add(i).drop_in_place(); }
-        }
-        let layout = Layout::array::<T>(self.cap).expect("layout overflow");
-        // SAFETY: `self.ptr` fue obtenido del allocator global con este mismo layout.
-        unsafe { alloc::dealloc(self.ptr.as_ptr() as *mut u8, layout); }
+        // TODO: 1. drop_in_place de cada elemento inicializado
+        //       2. dealloc con el mismo Layout, solo si se reservó memoria
+        // Aquí no va un todo!(): un panic dentro de drop puede abortar el programa.
     }
 }
 
@@ -166,5 +122,45 @@ mod tests {
         let v: RawVec<i32> = RawVec::new();
         assert!(v.is_empty());
         assert_eq!(v.capacity(), 0);
+    }
+
+    #[test]
+    fn grow_keeps_elements() {
+        let mut v = RawVec::new();
+        for i in 0..50 {
+            v.push(i.to_string());
+        }
+        for i in 0..50 {
+            assert_eq!(v.get(i), Some(&i.to_string()));
+        }
+    }
+
+    #[test]
+    fn drop_runs_once_per_element() {
+        use std::rc::Rc;
+        let shared = Rc::new(());
+        let mut v = RawVec::new();
+        for _ in 0..5 {
+            v.push(Rc::clone(&shared));
+        }
+        assert_eq!(Rc::strong_count(&shared), 6);
+
+        drop(v.pop());
+        assert_eq!(Rc::strong_count(&shared), 5, "pop entrega la propiedad");
+
+        drop(v);
+        assert_eq!(Rc::strong_count(&shared), 1, "Drop libera los que quedan");
+    }
+
+    #[test]
+    fn zero_sized_types() {
+        let mut v = RawVec::new();
+        for _ in 0..100 {
+            v.push(());
+        }
+        assert_eq!(v.len(), 100);
+        assert_eq!(v.pop(), Some(()));
+        assert_eq!(v.get(98), Some(&()));
+        assert_eq!(v.get(99), None);
     }
 }

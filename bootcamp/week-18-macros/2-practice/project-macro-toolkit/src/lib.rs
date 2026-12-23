@@ -25,14 +25,10 @@ pub trait Describe {
 /// ```
 #[macro_export]
 macro_rules! map {
-    () => {
-        ::std::collections::HashMap::new()
+    // TODO: patrón con repetición y coma final opcional
+    ($($k:expr => $v:expr),* $(,)?) => {
+        todo!("implementar map!")
     };
-    ($($k:expr => $v:expr),+ $(,)?) => {{
-        let mut m = ::std::collections::HashMap::new();
-        $(m.insert($k, $v);)+
-        m
-    }};
 }
 
 /// Aserta que un valor coincide con un patrón.
@@ -44,22 +40,9 @@ macro_rules! map {
 #[macro_export]
 macro_rules! assert_matches {
     ($expr:expr, $patron:pat) => {
-        match $expr {
-            $patron => {}
-            ref value => panic!(
-                "assert_matches! falló: {:?} no coincide con {}",
-                value,
-                stringify!($patron)
-            ),
-        }
+        todo!("panic si no coincide, con el valor y el patrón en el mensaje")
     };
     ($expr:expr, $patron:pat if $guard:expr) => {
-        match $expr {
-            $patron if $guard => {}
-            ref value => panic!(
-                "assert_matches! falló: {:?} no satisface la guarda",
-                value
-            ),
-        }
+        todo!("panic si no coincide o si no cumple la condición")
     };
 }

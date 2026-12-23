@@ -12,7 +12,7 @@ tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
-# Base de datos SQLite
+# Base de datos PostgreSQL
 sqlx.workspace = true
 time.workspace = true
 

@@ -9,7 +9,7 @@
 - 🧩 **Modular** - Basado en el ecosistema Tower
 - 📦 **Ergonómico** - API intuitiva y limpia
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    STACK DE AXUM                            │
 ├─────────────────────────────────────────────────────────────┤
@@ -75,7 +75,7 @@ serde_json = "1"
 
 ## Servidor Mínimo
 
-```rust
+```rust,no_run
 use axum::{routing::get, Router};
 
 // Handler simple que retorna texto
@@ -115,6 +115,14 @@ async fn main() {
 Un **handler** es una función async que procesa requests:
 
 ```rust
+use axum::{http::StatusCode, response::IntoResponse, Json};
+use serde::Serialize;
+
+#[derive(Serialize)]
+struct Mensaje {
+    texto: String,
+}
+
 // Handler sin parámetros
 async fn simple() -> &'static str {
     "Respuesta simple"
@@ -149,7 +157,7 @@ async fn flexible() -> impl IntoResponse {
 
 ## Flujo de un Request
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                   FLUJO DE REQUEST                          │
 ├─────────────────────────────────────────────────────────────┤
@@ -200,7 +208,7 @@ async fn flexible() -> impl IntoResponse {
 
 ## Primer Proyecto: Saludo Personalizado
 
-```rust
+```rust,no_run
 use axum::{
     extract::Path,
     routing::get,
@@ -221,7 +229,7 @@ async fn info() -> &'static str {
 async fn main() {
     let app = Router::new()
         .route("/", get(info))
-        .route("/saludo/:nombre", get(saludar));
+        .route("/saludo/{nombre}", get(saludar));
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
         .await

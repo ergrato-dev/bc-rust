@@ -73,7 +73,7 @@ fn main() {
 
 La repetición es una de las características más poderosas de `macro_rules!`:
 
-```
+```text
 $(patrón)sep?  operador
      │          │
      │          ├── * → 0 o más veces
@@ -84,33 +84,36 @@ $(patrón)sep?  operador
 ```
 
 ```rust
-/// Crea un HashMap con pares clave-valor.
+/// Crea un BTreeSet con los valores indicados.
 ///
 /// # Examples
 /// ```
-/// let m = map!{ "uno" => 1, "dos" => 2 };
-/// assert_eq!(m["uno"], 1);
+/// let letras = conjunto!{ "b", "a" };
+/// assert_eq!(letras.len(), 2);
 /// ```
-macro_rules! map {
-    // Acepta 0 o más pares clave => valor separados por coma
+macro_rules! conjunto {
+    // Acepta 0 o más valores separados por coma
     // La coma final es opcional gracias a $(,)?
-    ($($clave:expr => $valor:expr),* $(,)?) => {{
-        let mut m = std::collections::HashMap::new();
+    ($($valor:expr),* $(,)?) => {{
+        #[allow(unused_mut)]  // con cero valores no hay inserciones
+        let mut c = std::collections::BTreeSet::new();
         $(
-            m.insert($clave, $valor);
+            c.insert($valor);
         )*
-        m
+        c
     }};
 }
 
 fn main() {
-    let vacío = map!{};                         // HashMap vacío
-    let uno = map!{ "a" => 1 };                 // un par
-    let varios = map!{
-        "x" => 10,
-        "y" => 20,
-        "z" => 30,   // coma final permitida
+    // Vacío: no hay valores de los que deducir el tipo, hay que anotarlo
+    let vacio: std::collections::BTreeSet<i32> = conjunto!{};
+    let uno = conjunto!{ "a" };                 // un valor
+    let varios = conjunto!{
+        10,
+        20,
+        10,   // coma final permitida; el repetido se descarta
     };
+    assert_eq!((vacio.len(), uno.len(), varios.len()), (0, 1, 2));
 }
 ```
 
@@ -127,29 +130,25 @@ fn main() {
 Las macros pueden llamarse a sí mismas para procesar listas de argumentos:
 
 ```rust
-/// Calcula el máximo de 2 o más valores.
+/// Suma uno o más valores.
 ///
 /// # Examples
 /// ```
-/// assert_eq!(maximo!(3, 1, 4, 1, 5, 9), 9);
+/// assert_eq!(suma!(3, 1, 4), 8);
 /// ```
-macro_rules! maximo {
+macro_rules! suma {
     // Caso base: un solo elemento
     ($x:expr) => { $x };
 
-    // Caso recursivo: comparar primero con el máximo del resto
+    // Caso recursivo: el primero más la suma del resto
     ($x:expr, $($resto:expr),+) => {
-        {
-            let primero = $x;
-            let max_resto = maximo!($($resto),+);  // llamada recursiva
-            if primero > max_resto { primero } else { max_resto }
-        }
+        $x + suma!($($resto),+)  // llamada recursiva
     };
 }
 
 fn main() {
-    let m = maximo!(3, 7, 1, 9, 2);
-    assert_eq!(m, 9);
+    assert_eq!(suma!(7), 7);
+    assert_eq!(suma!(3, 7, 1), 11); // se expande a 3 + (7 + 1)
 }
 ```
 
@@ -159,24 +158,24 @@ fn main() {
 
 ### Macros dentro del mismo crate
 
-```rust
+```rust,ignore
 // Accesibles en el mismo crate automáticamente
 macro_rules! mi_macro { ... }
 ```
 
 ### Exportar a otros crates
 
-```rust
+```rust,ignore
 // En src/lib.rs — exportar la macro
 #[macro_export]
-macro_rules! map {
+macro_rules! conjunto {
     ...
 }
 ```
 
-```rust
+```rust,ignore
 // En el crate consumidor
-use mi_crate::map;  // desde Rust 2018+
+use mi_crate::conjunto;  // desde Rust 2018+
 // o
 #[macro_use]
 extern crate mi_crate;  // estilo antiguo, evitar
@@ -228,10 +227,10 @@ Algunos designadores tienen restricciones sobre qué tokens pueden seguirles:
 | `pat` | `=>`, `,`, `=`, `|`, `if`, `in` |
 | `path` | `{`, `[`, `=>`, `,`, `;`, `|` |
 
-```rust
+```rust,compile_fail
 // ❌ Error: expr no puede seguir de 'as'
 macro_rules! mal {
-    ($e:expr as $t:ty) => { ... }
+    ($e:expr as $t:ty) => { $e as $t }
 }
 
 // ✅ Correcto: usar 'tt' cuando se necesita más flexibilidad
@@ -289,7 +288,7 @@ impl_display_enum! {
 
 ## Errores Comunes
 
-```rust
+```rust,compile_fail
 // ❌ Olvidar el punto y coma en la expansión
 macro_rules! mal {
     ($x:expr) => {
@@ -300,7 +299,7 @@ macro_rules! mal {
 
 // ❌ Asumir que $x:expr puede seguirse de cualquier token
 macro_rules! tambien_mal {
-    ($a:expr $b:expr) => { ... }  // error: expr debe separarse
+    ($a:expr $b:expr) => { $a + $b }  // error: expr debe separarse
 }
 
 // ✅ Siempre incluir separador entre fragmentos

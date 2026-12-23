@@ -4,7 +4,7 @@
 
 | Campo | Detalle |
 |-------|---------|
-| **Semana** | 17 de 17 |
+| **Semana** | 17 de 25 (última de la ruta base) |
 | **Tema** | API REST con Axum |
 | **Duración** | 4 horas |
 | **Nivel** | Avanzado |
@@ -29,7 +29,7 @@ Al finalizar esta semana, serás capaz de:
 
 ### Fundamentos de API REST
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    ARQUITECTURA REST                        │
 ├─────────────────────────────────────────────────────────────┤
@@ -82,6 +82,7 @@ Al finalizar esta semana, serás capaz de:
 | 3 | Extractores | [03-extractores.md](1-theory/03-extractores.md) | [SVG](0-assets/03-extractores.svg) |
 | 4 | Estado y Capas | [04-estado-capas.md](1-theory/04-estado-capas.md) | [SVG](0-assets/04-estado-capas.svg) |
 | 5 | Proyecto Completo | [05-proyecto-completo.md](1-theory/05-proyecto-completo.md) | [SVG](0-assets/05-proyecto-completo.svg) |
+| 6 | Autenticación: argon2 y JWT (lectura) | [06-autenticacion.md](1-theory/06-autenticacion.md) | — |
 
 ### Práctica
 
@@ -112,7 +113,7 @@ tracing-subscriber = "0.3"
 
 ### Servidor Mínimo
 
-```rust
+```rust,no_run
 use axum::{routing::get, Router};
 
 #[tokio::main]
@@ -147,26 +148,26 @@ docker compose run --rm rust-dev cargo clippy -p project-task-api
 ### Probar con curl
 
 ```bash
-# GET todos los usuarios
-curl http://localhost:3000/users
+# Listar tareas
+curl http://localhost:3000/tasks
 
-# POST crear usuario
-curl -X POST http://localhost:3000/users \
+# Crear tarea
+curl -X POST http://localhost:3000/tasks \
   -H "Content-Type: application/json" \
-  -d '{"nombre": "Ana", "email": "ana@test.com"}'
+  -d '{"title": "Aprender Axum"}'
 
-# GET usuario por ID
-curl http://localhost:3000/users/1
+# Obtener tarea por ID
+curl http://localhost:3000/tasks/1
 
-# DELETE eliminar usuario
-curl -X DELETE http://localhost:3000/users/1
+# Eliminar tarea
+curl -X DELETE http://localhost:3000/tasks/1
 ```
 
 ---
 
 ## 📊 Estructura del Proyecto API
 
-```
+```text
 project-task-api/
 ├── Cargo.toml
 ├── src/
@@ -213,19 +214,20 @@ Esta semana construirás una **API REST de gestión de tareas** que incluye:
 2. **Filtrado** por estado (pendiente/completada)
 3. **Validación** de datos de entrada
 4. **Manejo de errores** con respuestas JSON
-5. **Tests de integración** con `axum::test`
+5. **Tests de integración** con `sqlx::test`
 6. **Documentación** de endpoints
 
 ### Endpoints del Proyecto
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| GET | `/tareas` | Listar todas las tareas |
-| GET | `/tareas/:id` | Obtener una tarea |
-| POST | `/tareas` | Crear nueva tarea |
-| PUT | `/tareas/:id` | Actualizar tarea |
-| DELETE | `/tareas/:id` | Eliminar tarea |
-| GET | `/tareas?estado=pendiente` | Filtrar por estado |
+| GET | `/tasks` | Listar todas las tareas |
+| GET | `/tasks/{id}` | Obtener una tarea |
+| POST | `/tasks` | Crear nueva tarea |
+| PUT | `/tasks/{id}` | Actualizar tarea |
+| DELETE | `/tasks/{id}` | Eliminar tarea |
+| GET | `/tasks/stats` | Estadísticas |
+| GET | `/tasks?completed=false` | Filtrar por estado |
 
 ---
 

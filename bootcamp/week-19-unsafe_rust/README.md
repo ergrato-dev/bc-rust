@@ -77,7 +77,7 @@ cargo +nightly miri test -p project-unsafe-collections
 
 Todo bloque `unsafe` **debe** ir precedido de un comentario `// SAFETY:` que explique por qué el código es correcto. Sin justificación → el código no pasa revisión.
 
-```rust
+```rust,ignore
 // SAFETY: `ptr` fue creado con `Box::into_raw` en esta función.
 // Tenemos ownership exclusivo; nadie más tiene acceso a este puntero.
 unsafe { *ptr = 42; }

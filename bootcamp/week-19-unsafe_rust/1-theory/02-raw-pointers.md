@@ -5,7 +5,7 @@
 Los raw pointers son punteros sin ninguna garantía de seguridad: sin lifetime, sin garantía de
 validez, sin protección contra aliasing. Son el equivalente directo de los punteros de C.
 
-```
+```text
 ┌────────────────────────────────────────────────────────────────┐
 │              COMPARACIÓN DE TIPOS DE PUNTERO                   │
 ├────────────────────────────────────────────────────────────────┤
@@ -107,7 +107,7 @@ for i in 0..arr.len() {
 
 ### Diferencia entre `add` y `offset`
 
-```rust
+```rust,ignore
 // `add` toma usize — más común y seguro de usar
 ptr.add(n);    // ptr + n * size_of::<T>()
 
@@ -130,7 +130,7 @@ Siempre verificar antes de desreferenciar un puntero potencialmente nulo:
 ///
 /// # Safety
 /// Si `ptr` no es null, debe apuntar a un `T` válido e inicializado.
-pub fn safe_read<T: Copy>(ptr: *const T) -> Option<T> {
+pub unsafe fn read_or_none<T: Copy>(ptr: *const T) -> Option<T> {
     if ptr.is_null() {
         return None;
     }
@@ -144,10 +144,15 @@ fn main() {
     let valid_ptr: *const i32 = &x;
     let null_ptr: *const i32 = std::ptr::null();
 
-    assert_eq!(safe_read(valid_ptr), Some(42));
-    assert_eq!(safe_read(null_ptr), None);
+    // SAFETY: `valid_ptr` apunta a `x`, que sigue vivo; `null_ptr` es nulo.
+    unsafe {
+        assert_eq!(read_or_none(valid_ptr), Some(42));
+        assert_eq!(read_or_none(null_ptr), None);
+    }
 }
 ```
+
+> **¿Por qué sigue siendo `unsafe fn`?** Comprobar que no es nulo no basta: un puntero colgante tampoco es nulo. Si la función fuera segura, cualquiera podría provocar UB sin escribir `unsafe`.
 
 ---
 

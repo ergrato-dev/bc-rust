@@ -7,13 +7,9 @@ use crate::handlers;
 
 /// Create API router
 pub fn create_routes() -> Router<PgPool> {
+    // TODO: connect the six handlers:
+    //   /tasks        GET list_tasks, POST create_task
+    //   /tasks/stats  GET get_stats
+    //   /tasks/{id}   GET get_task, PUT update_task, DELETE delete_task
     Router::new()
-        .route("/tasks", get(handlers::list_tasks).post(handlers::create_task))
-        .route("/tasks/stats", get(handlers::get_stats))
-        .route(
-            "/tasks/{id}",
-            get(handlers::get_task)
-                .put(handlers::update_task)
-                .delete(handlers::delete_task),
-        )
 }
