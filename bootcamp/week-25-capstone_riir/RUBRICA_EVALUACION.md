@@ -12,15 +12,22 @@
 
 ## 🧠 Conocimiento (20 pts)
 
-1. Justificación de la opción elegida y su impacto técnico (10 pts)
-2. Decisiones de diseño de la API (patrones, ergonomía, semver) (10 pts)
+Se responden sobre tu propio código:
+
+1. ¿Dónde está la frontera entre el núcleo y el otro lenguaje, y qué ganas al separarlos? (5 pts)
+2. Elige un error. ¿Qué camino sigue desde que ocurre hasta que lo ve quien usa el programa? (5 pts)
+3. ¿Qué cambio de tu API rompería el código de quien la usa, y qué versión publicarías? (5 pts)
+4. ¿Qué entrada creías que funcionaba y no lo hacía? ¿Cómo la encontraste? (5 pts)
 
 ---
 
 ## ⚙️ Desempeño (30 pts)
 
-- [ ] Live demo: el proyecto funciona end-to-end (15 pts)
-- [ ] Code review: explicar 3 decisiones técnicas del código (15 pts)
+| Criterio | Puntos |
+|----------|--------|
+| Plan completo, escrito antes que el código | 10 pts |
+| Demo de extremo a extremo, con un caso que falla | 10 pts |
+| Explica tres decisiones técnicas y sus alternativas | 10 pts |
 
 ---
 
@@ -28,12 +35,14 @@
 
 | Criterio | Puntos |
 |----------|--------|
-| `#![deny(missing_docs)]` — API pública documentada | 10 pts |
-| Tests con `cargo test` | 10 pts |
-| `cargo clippy -- -D warnings` limpio | 5 pts |
-| Integración funcional (Python/Node.js/WASM/C) | 15 pts |
-| README con ejemplos de uso reales | 5 pts |
-| Semver correcto en Cargo.toml | 5 pts |
+| Pasan todos los tests del código base | 15 pts |
+| Funciona desde el otro lado: `check.py`, `check.cjs`, `demo.c` o la terminal | 10 pts |
+| Ampliación al dominio asignado, con tests | 12 pts |
+| API pública documentada, con ejemplos que se ejecutan | 5 pts |
+| README que otra persona puede seguir | 4 pts |
+| `cargo clippy -- -D warnings` y `cargo fmt --check` limpios | 4 pts |
+
+Una entrada que cierra el proceso, en lugar de devolver un error, resta hasta 5 puntos.
 
 ---
 

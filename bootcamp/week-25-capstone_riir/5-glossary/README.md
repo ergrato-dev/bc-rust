@@ -2,18 +2,20 @@
 
 | Término | Definición |
 |---------|-----------|
-| **RIIR** | "Rewrite It In Rust" — tendencia de reescribir herramientas en Rust |
-| **Capstone** | Proyecto integrador final que aplica todas las competencias del bootcamp |
-| **maturin** | Herramienta de build para librerías Python escritas en Rust (PyO3) |
-| **cbindgen** | Genera headers C/C++ automáticamente desde código Rust con `#[repr(C)]` |
-| **clap** | "Command Line Argument Parser" — crate estándar de facto para CLIs Rust |
-| **`#[derive(Parser)]`** | Atributo de clap que genera el parser de argumentos desde la struct |
-| **Subcommand** | Comando hijo de un CLI (e.g., `git commit`, `git push`) |
-| **FNV-1a** | Fowler-Noll-Vo hash — función de hash no criptográfica muy rápida |
-| **DJB2** | Hash de Daniel J. Bernstein — simple y eficiente para strings cortos |
-| **`#![deny(missing_docs)]`** | Lint que convierte la falta de documentación en error de compilación |
-| **Zero-dependency crate** | Crate publicado en crates.io sin dependencias externas |
-| **Pratt parser** | Técnica de parsing de expresiones con precedencia de operadores |
-| **Extension module** | Módulo Python compilado como `.so`/`.pyd` — lo que PyO3 genera |
-| **`wasm-pack publish`** | Publica el paquete WASM en npm |
-| **pdqsort** | Pattern-defeating quicksort — algoritmo usado por `slice::sort` en Rust |
+| **RIIR** | "Rewrite It In Rust" — costumbre de reescribir en Rust herramientas que ya existen |
+| **Capstone** | Proyecto final que reúne lo aprendido en el bootcamp |
+| **Núcleo** | Parte del proyecto en Rust puro, que no sabe quién la usa |
+| **Frontera** | Parte que traduce tipos y errores entre el núcleo y otro lenguaje |
+| **maturin** | Compila y empaqueta módulos de Python escritos en Rust |
+| **Módulo de extensión** | Módulo de Python compilado: un archivo `.so` o `.pyd` |
+| **Wheel** | Paquete de Python ya compilado, con extensión `.whl` |
+| **clap** | Crate para leer los argumentos de un programa de terminal |
+| **Código de salida** | Número que devuelve un programa al terminar. 0 significa que todo fue bien |
+| **cbindgen** | Genera el header de C a partir de las funciones `extern "C"` |
+| **Gramática** | Reglas que describen qué textos son válidos en un lenguaje |
+| **Descenso recursivo** | Forma de analizar un texto con una función por cada regla de la gramática |
+| **FNV-1a** | Hash no criptográfico, muy sencillo: XOR y multiplicación por cada byte |
+| **CRC-32** | Suma de comprobación de ZIP y PNG. Detecta errores accidentales, no ataques |
+| **Correlación de Pearson** | Medida, de -1 a 1, de cuánto se parecen dos series a una relación lineal |
+| **`#![deny(missing_docs)]`** | Convierte en error un elemento público sin documentar |
+| **Yank** | Retirar una versión de crates.io para proyectos nuevos, sin borrarla |

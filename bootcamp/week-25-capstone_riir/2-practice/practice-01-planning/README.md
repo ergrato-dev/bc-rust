@@ -1,59 +1,64 @@
-# Práctica 01 — Planificación del Capstone
+# Práctica 01 — Planificar el capstone
 
 ## 🎯 Objetivo
 
-Antes de escribir código, documentar el plan del proyecto.
+Decidir qué vas a construir y cómo se va a usar, antes de escribir código.
 
 ## 📋 Instrucciones
 
-Completa esta plantilla de planificación:
+Copia esta plantilla en el `PLAN.md` de tu proyecto y complétala.
 
 ---
 
 ### 1. Opción elegida
 
-- [ ] A — Parser/lexer + PyO3
-- [ ] B — CLI tool + clap
-- [ ] C — Motor WASM + wasm-bindgen
-- [ ] D — Librería C + cbindgen
+- [ ] A — [Expresiones para Python](../project-option-a-pyo3/README.md)
+- [ ] B — [Programa de terminal](../project-option-b-cli/README.md)
+- [ ] C — [Estadística para JavaScript](../project-option-c-wasm/README.md)
+- [ ] D — [Hashes con API C](../project-option-d-ffi/README.md)
 
-**Justificación**: *(Escribe aquí por qué elegiste esta opción)*
+**Por qué esta opción**: …
 
----
+### 2. Ampliación
 
-### 2. Descripción del proyecto
+**Dominio asignado**: …
 
-**Nombre del crate**: `___________`
+**Qué podrá hacer quien lo use, que antes no podía** (2 o 3 frases): …
 
-**¿Qué problema resuelve?**: *(descripción de 2-3 oraciones)*
+**Qué queda fuera**: …
 
-**¿Por qué Rust?**: *(ventajas concretas en tu caso de uso)*
+### 3. API pública
 
----
-
-### 3. API pública planificada
+Escribe solo las firmas, y un ejemplo de uso que te gustaría que funcionara:
 
 ```rust
-// Escribe aquí las firmas de las funciones/structs principales
-// que vas a exponer en tu librería
+// pub fn …
 ```
 
+### 4. Errores
+
+| Qué puede ir mal | Qué recibe quien usa la librería |
+|------------------|----------------------------------|
+| … | … |
+
+### 5. Reparto del tiempo
+
+| Tiempo | Actividad |
+|--------|-----------|
+| 30 min | Plan: esta práctica |
+| 90 min | Código base, hasta que pasen los tests |
+| 80 min | Ampliación, con sus tests |
+| 40 min | Documentación, revisión y demo |
+
 ---
 
-### 4. Criterios de éxito
+## ✅ Criterios de Aceptación
 
-- [ ] El proyecto compila sin errores
-- [ ] Al menos 5 tests pasan
-- [ ] La integración externa funciona (Python/Node/WASM/C)
-- [ ] README con ejemplos de uso
+- [ ] El ejemplo de uso está escrito antes que la implementación
+- [ ] La tabla de errores tiene al menos tres filas
+- [ ] La ampliación cabe en el tiempo previsto
 
----
+## 💡 Pistas
 
-### 5. Cronograma (4 horas)
-
-| Hora | Actividad |
-|------|-----------|
-| 0-1h | Scaffolding y diseño de API |
-| 1-2h | Implementación del núcleo |
-| 2-3h | Tests e integración externa |
-| 3-4h | Documentación y pulido |
+- Empieza por el ejemplo de uso: si resulta incómodo de escribir, la API también lo será.
+- Si dudas entre dos ampliaciones, elige la que puedas enseñar en una demo de 3 minutos.

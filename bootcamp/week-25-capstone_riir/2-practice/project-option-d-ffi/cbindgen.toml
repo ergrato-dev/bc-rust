@@ -1,0 +1,6 @@
+language = "C"
+include_guard = "CAPSTONE_D_H"
+usize_is_size_t = true
+
+[enum]
+prefix_with_name = true

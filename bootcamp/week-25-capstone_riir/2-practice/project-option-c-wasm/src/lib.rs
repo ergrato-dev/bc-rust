@@ -1,143 +1,152 @@
-//! # project-option-c: Motor de estadísticas compilado a WASM
-//!
-//! Librería de cálculo estadístico implementada en Rust y compilada a WASM
-//! para uso en navegadores y Node.js.
-//!
-//! ## Uso desde JavaScript
+//! Estadística para JavaScript, compilada a WebAssembly.
 //!
 //! ```javascript
-//! const { Statistics } = await import('./pkg/project_option_c_wasm.js');
-//! const stats = new Statistics([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-//! console.log(stats.mean());    // 5.5
-//! console.log(stats.median());  // 5.5
-//! console.log(stats.std_deviation()); // ~3.03
+//! const stats = new Statistics([1, 2, 3, 4]);
+//! stats.median(); // 2.5
 //! ```
 #![deny(missing_docs)]
 
+use std::fmt;
 use wasm_bindgen::prelude::*;
 
-/// Motor de cálculo estadístico accesible desde JavaScript.
+/// Motivo por el que unos datos no se pueden analizar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StatsError {
+    /// No hay ningún dato.
+    Empty,
+    /// Hay un `NaN` o un infinito.
+    NotFinite,
+    /// Las dos series no miden lo mismo.
+    DifferentLengths,
+    /// Una serie no varía: la correlación no está definida.
+    Constant,
+}
+
+impl fmt::Display for StatsError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        todo!("Escribe un mensaje para cada variante: será el de la excepción")
+    }
+}
+
+impl std::error::Error for StatsError {}
+
+/// Datos listos para analizar: al menos uno, todos finitos y ordenados.
+///
+/// Se comprueban al crear el objeto; así los demás métodos no pueden fallar.
+#[derive(Debug)]
 #[wasm_bindgen]
 pub struct Statistics {
-    data: Vec<f64>,
+    sorted: Vec<f64>,
 }
 
+/// Lógica en Rust, con errores propios. Se prueba con `cargo test`.
+impl Statistics {
+    /// Comprueba y ordena los datos.
+    ///
+    /// # Errors
+    ///
+    /// [`StatsError::Empty`] o [`StatsError::NotFinite`].
+    pub fn from_values(mut values: Vec<f64>) -> Result<Self, StatsError> {
+        todo!("Comprueba {} datos y ordénalos con f64::total_cmp", {
+            values.sort_by(f64::total_cmp);
+            values.len()
+        })
+    }
+}
+
+/// API para JavaScript.
 #[wasm_bindgen]
 impl Statistics {
-    /// Crea un motor estadístico con los datos proporcionados.
-    ///
-    /// Los datos se copian internamente y se ordenan para el cálculo de mediana.
+    /// Crea el objeto. Lanza una excepción si los datos no son válidos.
     #[wasm_bindgen(constructor)]
-    pub fn new(data: Vec<f64>) -> Statistics {
-        Statistics { data }
+    pub fn new(values: Vec<f64>) -> Result<Statistics, JsError> {
+        Ok(Self::from_values(values)?)
     }
 
-    /// Retorna el número de elementos.
-    pub fn n(&self) -> usize {
-        self.data.len()
-    }
-
-    /// Calcula la media aritmética.
+    /// Media.
     pub fn mean(&self) -> f64 {
-        if self.data.is_empty() {
-            return f64::NAN;
-        }
-        self.data.iter().sum::<f64>() / self.data.len() as f64
+        mean(&self.sorted)
     }
 
-    /// Calcula la mediana.
+    /// Mediana: el valor central o, si son pares, la media de los dos centrales.
     pub fn median(&self) -> f64 {
-        if self.data.is_empty() {
-            return f64::NAN;
-        }
-        let mut sorted = self.data.clone();
-        sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-        let n = sorted.len();
-        if n % 2 == 0 {
-            (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0
-        } else {
-            sorted[n / 2]
-        }
+        todo!("Los datos ya están ordenados")
     }
 
-    /// Calcula la varianza poblacional.
-    pub fn variance(&self) -> f64 {
-        if self.data.is_empty() {
-            return f64::NAN;
-        }
-        let mean = self.mean();
-        self.data.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / self.data.len() as f64
-    }
-
-    /// Calcula la desviación estándar poblacional.
+    /// Desviación estándar de la población.
+    // TODO: en JavaScript debe llamarse stdDeviation
     pub fn std_deviation(&self) -> f64 {
-        self.variance().sqrt()
-    }
-
-    /// Retorna el valor mínimo.
-    pub fn min(&self) -> f64 {
-        self.data.iter().cloned().fold(f64::INFINITY, f64::min)
-    }
-
-    /// Retorna el valor máximo.
-    pub fn max(&self) -> f64 {
-        self.data.iter().cloned().fold(f64::NEG_INFINITY, f64::max)
-    }
-
-    /// Retorna el rango (máximo − mínimo).
-    pub fn range(&self) -> f64 {
-        self.max() - self.min()
-    }
-
-    /// Agrega un nuevo dato al conjunto.
-    pub fn add(&mut self, value: f64) {
-        self.data.push(value);
+        todo!("Raíz de la media de los cuadrados de las distancias a la media")
     }
 }
 
-/// Calcula el coeficiente de correlación de Pearson entre dos conjuntos de datos.
+fn mean(values: &[f64]) -> f64 {
+    values.iter().sum::<f64>() / values.len() as f64
+}
+
+/// Correlación de Pearson entre dos series: de -1 a 1.
 ///
-/// Retorna `NaN` si los conjuntos tienen diferente longitud o están vacíos.
-#[wasm_bindgen]
-pub fn pearson_correlation(x: &[f64], y: &[f64]) -> f64 {
-    if x.len() != y.len() || x.is_empty() {
-        return f64::NAN;
-    }
-    let n = x.len() as f64;
-    let mean_x = x.iter().sum::<f64>() / n;
-    let mean_y = y.iter().sum::<f64>() / n;
-    let cov: f64 = x.iter().zip(y.iter()).map(|(xi, yi)| (xi - mean_x) * (yi - mean_y)).sum::<f64>() / n;
-    let std_x = (x.iter().map(|xi| (xi - mean_x).powi(2)).sum::<f64>() / n).sqrt();
-    let std_y = (y.iter().map(|yi| (yi - mean_y).powi(2)).sum::<f64>() / n).sqrt();
-    if std_x == 0.0 || std_y == 0.0 { f64::NAN } else { cov / (std_x * std_y) }
+/// # Errors
+///
+/// Si alguna serie no es válida, no miden lo mismo o alguna no varía.
+pub fn try_correlation(x: &[f64], y: &[f64]) -> Result<f64, StatsError> {
+    todo!("Valida las series y calcula la correlación")
 }
+
+// TODO: exporta a JavaScript una función correlation que use try_correlation
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn mean_correct() {
-        let s = Statistics::new(vec![1.0, 2.0, 3.0, 4.0, 5.0]);
-        assert!((s.mean() - 3.0).abs() < 1e-10);
+    fn stats(values: &[f64]) -> Statistics {
+        Statistics::from_values(values.to_vec()).unwrap()
     }
 
     #[test]
-    fn median_even() {
-        let s = Statistics::new(vec![1.0, 2.0, 3.0, 4.0]);
-        assert!((s.median() - 2.5).abs() < 1e-10);
+    fn rejects_invalid_data() {
+        let error = |values: &[f64]| Statistics::from_values(values.to_vec()).unwrap_err();
+        assert_eq!(error(&[]), StatsError::Empty);
+        assert_eq!(error(&[1.0, f64::NAN]), StatsError::NotFinite);
+        assert_eq!(error(&[f64::INFINITY]), StatsError::NotFinite);
     }
 
     #[test]
-    fn std_deviation_known() {
-        let s = Statistics::new(vec![2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]);
-        assert!((s.std_deviation() - 2.0).abs() < 1e-10);
+    fn median_does_not_need_sorted_input() {
+        assert_eq!(stats(&[9.0, 1.0, 5.0]).median(), 5.0);
+        assert_eq!(stats(&[4.0, 1.0, 3.0, 2.0]).median(), 2.5);
+        assert_eq!(stats(&[7.0]).median(), 7.0);
     }
 
     #[test]
-    fn perfect_correlation() {
-        let x = [1.0, 2.0, 3.0, 4.0, 5.0];
-        let y = [2.0, 4.0, 6.0, 8.0, 10.0];
-        assert!((pearson_correlation(&x, &y) - 1.0).abs() < 1e-10);
+    fn std_deviation_is_of_the_population() {
+        let stats = stats(&[2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]);
+        assert_eq!(stats.mean(), 5.0);
+        assert_eq!(stats.std_deviation(), 2.0);
+    }
+
+    #[test]
+    fn correlation_goes_from_minus_one_to_one() {
+        let x = [1.0, 2.0, 3.0];
+        let close =
+            |y: &[f64], expected: f64| (try_correlation(&x, y).unwrap() - expected).abs() < 1e-12;
+        assert!(close(&[10.0, 20.0, 30.0], 1.0));
+        assert!(close(&[3.0, 2.0, 1.0], -1.0));
+        assert!(close(&[1.0, 5.0, 1.0], 0.0));
+    }
+
+    #[test]
+    fn correlation_rejects_invalid_series() {
+        let x = [1.0, 2.0];
+        assert_eq!(
+            try_correlation(&x, &[1.0]),
+            Err(StatsError::DifferentLengths)
+        );
+        assert_eq!(try_correlation(&x, &[5.0, 5.0]), Err(StatsError::Constant));
+        assert_eq!(try_correlation(&[], &[]), Err(StatsError::Empty));
+        assert_eq!(
+            try_correlation(&x, &[1.0, f64::NAN]),
+            Err(StatsError::NotFinite)
+        );
     }
 }

@@ -8,8 +8,5 @@ license     = "MIT"
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-[dependencies]
-libc.workspace = true
-
 [build-dependencies]
 cbindgen.workspace = true

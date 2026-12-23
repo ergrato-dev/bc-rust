@@ -1,355 +1,314 @@
-# Semana 25 — Capstone: Librería Rust de Calidad de Producción
+# Semana 25 — Capstone: una librería lista para otras personas
 
-> Esta semana integra **todo** el bootcamp. El objetivo no es aprender conceptos nuevos
-> sino construir un artefacto real que demuestre dominio del lenguaje y el ecosistema.
+Esta semana no hay lenguaje nuevo. El objetivo es terminar un proyecto que otra persona pueda instalar, usar y mantener.
+
+## 1. Las cuatro opciones
+
+![Opciones del capstone](../0-assets/01-opciones-capstone.svg)
+
+"Rewrite It In Rust" (RIIR) es la costumbre, medio en broma, de reescribir en Rust herramientas que ya existen.
+
+| Opción | Proyecto | Herramientas | Repasa la semana |
+|--------|----------|--------------|------------------|
+| **A** | Expresiones matemáticas para Python | `pyo3`, `maturin` | 20 |
+| **B** | Programa de terminal, como `wc` | `clap` | 06 y 16 |
+| **C** | Estadística para JavaScript | `wasm-bindgen`, `wasm-pack` | 22 |
+| **D** | Hashes con API C | `cbindgen` | 19 y 20 |
+
+Elige según quién va a usar el resultado. Si no lo tienes claro, la B es la que menos herramientas externas necesita.
+
+### ¿Conviene reescribir?
+
+Reescribir cuesta más de lo que parece: el programa original contiene años de casos raros resueltos. Tiene sentido si hay un motivo que puedas medir:
+
+- Una parte concreta es lenta y ya la has medido (semana 23).
+- Procesa datos de fuera y ha tenido errores de memoria.
+- Es difícil de distribuir, y un solo ejecutable lo resuelve.
+
+Casi siempre compensa más **sustituir solo esa parte** y llamarla desde el programa original. Las opciones A, C y D hacen eso.
 
 ---
 
-## 1. Las Cuatro Opciones RIIR
+## 2. Separar el núcleo de la frontera
 
-"Rewrite It In Rust" (RIIR) es el nombre informal para el proyecto de sustituir herramientas
-existentes por implementaciones Rust más seguras, más rápidas o más ergonómicas.
+![Las cuatro integraciones](../0-assets/03-integraciones.svg)
 
-| Opción | Proyecto | Stack principal | Salida |
-|--------|----------|-----------------|--------|
-| **A** | Parser/lexer expuesto a Python | `pyo3` + `maturin` | `.so` / `.pyd` importable desde Python |
-| **B** | CLI que reemplaza `wc` | `clap` + `indicatif` | Binario nativo |
-| **C** | Motor numérico en el navegador | `wasm-bindgen` + `wasm-pack` | Módulo `.wasm` + JS glue |
-| **D** | Librería de hashing no criptográfico con API C | `libc` + `cbindgen` | `.so` / `.a` + `.h` |
+Los cuatro proyectos se organizan igual:
 
-### Criterios de elección
-
-- **Opción A** si tienes experiencia con Python y quieres ver el impacto de performance.
-- **Opción B** si quieres el proyecto más portable y sin dependencias de runtime externo.
-- **Opción C** si el objetivo es el ecosistema web / front-end.
-- **Opción D** si quieres profundizar en `unsafe` y en la interoperabilidad a nivel de ABI.
-
----
-
-## 2. Diseño de API Pública
-
-Antes de escribir una sola línea de implementación, diseña la interfaz pública.
-Las [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/) resumen décadas
-de experiencia. Los principios más importantes:
-
-### 2.1 Nomenclatura idiomática
-
-```rust
-// Constructores: new() sin argumentos, from_xxx() con conversión
-impl Config {
-    pub fn new() -> Self { … }
-    pub fn from_str(s: &str) -> Result<Self, ParseError> { … }
-}
-
-// Métodos de acceso: getters sin prefijo get_
-// ✅ idiomático
-pub fn nombre(&self) -> &str { … }
-// ❌ no idiomático
-pub fn get_nombre(&self) -> &str { … }
-
-// Conversiones: as_xxx (borrow), to_xxx (alloc), into_xxx (consume)
-pub fn as_bytes(&self) -> &[u8] { … }
-pub fn to_string(&self) -> String { … }
-pub fn into_vec(self) -> Vec<u8> { … }
+```text
+Python, JavaScript, C o terminal
+        │
+     frontera     traduce tipos y errores; no decide nada
+        │
+      núcleo      Rust puro, con sus propios errores
 ```
 
-### 2.2 Tipos de error bien diseñados
-
-Los errores de una librería deben implementar `std::error::Error`, `Display` y `Debug`:
+El núcleo se prueba con `cargo test`, sin Python ni navegador, y podría usarse con otra frontera. Este es un ejemplo de núcleo, que convierte textos como `1h30m`:
 
 ```rust
 use std::fmt;
 
-/// Error que puede ocurrir al parsear una expresión.
-#[derive(Debug)]
-pub enum ParseError {
-    /// Carácter inesperado en la posición indicada.
-    CaracterInvalido { pos: usize, c: char },
-    /// La expresión está vacía.
-    ExpresionVacia,
+/// Motivo por el que un texto no es una duración.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DuracionError {
+    /// El texto está vacío.
+    Vacia,
+    /// Falta el número o la unidad no es `h` ni `m`.
+    NoValida(String),
 }
 
-impl fmt::Display for ParseError {
+impl fmt::Display for DuracionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::CaracterInvalido { pos, c } =>
-                write!(f, "carácter inválido '{c}' en posición {pos}"),
-            Self::ExpresionVacia => write!(f, "la expresión no puede estar vacía"),
+            Self::Vacia => f.write_str("la duración está vacía"),
+            Self::NoValida(texto) => write!(f, "duración no válida: {texto:?}"),
         }
     }
 }
 
-impl std::error::Error for ParseError {}
+impl std::error::Error for DuracionError {}
+
+/// Convierte `1h30m`, `2h` o `45m` en minutos.
+pub fn minutos(texto: &str) -> Result<u32, DuracionError> {
+    if texto.is_empty() {
+        return Err(DuracionError::Vacia);
+    }
+    let error = || DuracionError::NoValida(texto.to_string());
+    let numero = |n: &str| n.parse::<u32>().map_err(|_| error());
+
+    let (horas, resto) = match texto.split_once('h') {
+        Some((horas, resto)) => (numero(horas)?, resto),
+        None => (0, texto),
+    };
+    let minutos = match resto {
+        "" => 0,
+        _ => numero(resto.strip_suffix('m').ok_or_else(error)?)?,
+    };
+    horas
+        .checked_mul(60)
+        .and_then(|m| m.checked_add(minutos))
+        .ok_or_else(error)
+}
+
+assert_eq!(minutos("1h30m"), Ok(90));
+assert_eq!(minutos("45m"), Ok(45));
+assert_eq!(minutos(""), Err(DuracionError::Vacia));
+assert!(minutos("99999999999h").is_err()); // demasiado grande: error, no panic
 ```
 
-### 2.3 Builder pattern para structs complejas
+Qué hace la frontera con cada error:
 
-Cuando una struct tiene más de 3-4 campos opcionales, usa el patrón Builder:
+| Frontera | El `Err` se convierte en |
+|----------|--------------------------|
+| Python | Una excepción: `ValueError`, `KeyError`… |
+| JavaScript | Una excepción, con `JsError` |
+| C | Un código de estado; el resultado sale por un puntero |
+| Terminal | Un mensaje en `stderr` y un código de salida distinto de 0 |
+
+### Los datos vienen de fuera
+
+El núcleo recibe datos que no controlas. Antes de terminar, prueba con:
+
+- Una entrada vacía, y otra enorme.
+- Texto que no es ASCII, y bytes que no son UTF-8.
+- `NaN` e infinitos, si hay decimales.
+- Los valores mínimo y máximo de cada tipo.
+- Estructuras muy anidadas, si hay recursión. Desbordar la pila cierra el proceso y no se puede capturar.
+
+---
+
+## 3. Diseñar la API
+
+![Diseño de API](../0-assets/02-api-design.svg)
+
+Es un resumen de la semana 21. Empieza escribiendo cómo te gustaría **usar** la librería y deduce de ahí las firmas.
+
+| Regla | Ejemplo |
+|-------|---------|
+| Los getters no llevan `get_` | `nombre()`, no `get_nombre()` |
+| El prefijo indica el coste | `as_` gratis, `to_` copia, `into_` consume |
+| Convertir desde texto es un trait | `impl FromStr`, no un método `from_str` propio |
+| Pide lo mínimo | `&str`, no `&String`; `impl BufRead`, no `File` |
+| Haz privados los campos | Podrás cambiarlos sin romper nada |
+
+Si crear un objeto tiene muchas opciones, usa un builder. Comprueba los datos en `build`:
 
 ```rust
-/// Configuración del motor estadístico.
-pub struct MotorConfig {
-    precision: u32,
-    usar_f64: bool,
-    semilla: Option<u64>,
+/// Aviso programado.
+#[derive(Debug, PartialEq)]
+pub struct Aviso {
+    texto: String,
+    repeticiones: u8,
 }
 
-/// Builder de `MotorConfig`.
-pub struct MotorConfigBuilder { inner: MotorConfig }
-
-impl MotorConfigBuilder {
-    pub fn precision(mut self, p: u32) -> Self {
-        self.inner.precision = p; self
-    }
-    pub fn usar_f64(mut self, v: bool) -> Self {
-        self.inner.usar_f64 = v; self
-    }
-    pub fn semilla(mut self, s: u64) -> Self {
-        self.inner.semilla = Some(s); self
-    }
-    pub fn build(self) -> MotorConfig { self.inner }
+/// Prepara un [`Aviso`].
+pub struct AvisoBuilder {
+    texto: String,
+    repeticiones: u8,
 }
+
+impl Aviso {
+    /// Lo obligatorio se pide aquí; lo opcional, con los métodos del builder.
+    pub fn builder(texto: impl Into<String>) -> AvisoBuilder {
+        AvisoBuilder { texto: texto.into(), repeticiones: 1 }
+    }
+}
+
+impl AvisoBuilder {
+    /// Veces que suena. Por defecto, 1.
+    pub fn repeticiones(mut self, n: u8) -> Self {
+        self.repeticiones = n;
+        self
+    }
+
+    /// Devuelve `None` si el aviso no sonaría nunca.
+    pub fn build(self) -> Option<Aviso> {
+        (self.repeticiones > 0).then_some(Aviso {
+            texto: self.texto,
+            repeticiones: self.repeticiones,
+        })
+    }
+}
+
+assert!(Aviso::builder("Riego").repeticiones(3).build().is_some());
+assert!(Aviso::builder("Riego").repeticiones(0).build().is_none());
 ```
 
 ---
 
-## 3. Documentación con `#![deny(missing_docs)]`
+## 4. Documentar
 
-Activar este lint convierte la falta de documentación en **error de compilación**:
+`#![deny(missing_docs)]` convierte en error cualquier elemento público sin documentar:
 
-```rust
-// Al inicio de lib.rs
+```rust,ignore
 #![deny(missing_docs)]
+//! Un crate documentado.
 
-//! # nombre-del-crate
-//!
-//! Descripción de una línea.
-//!
-//! ## Ejemplo rápido
-//! ```
-//! use nombre_del_crate::Procesador;
-//! let p = Procesador::new();
-//! assert_eq!(p.procesar("hola"), "HOLA");
-//! ```
+pub fn sin_documentar() {}
 ```
 
-Cada `pub` item necesita `///`:
+El lint solo comprueba que haya un comentario. Que sea útil depende de ti:
 
-```rust
-/// Procesa el texto según la configuración.
-///
-/// # Panics
-/// No entra en pánico bajo ninguna condición normal.
-///
-/// # Errors
-/// Retorna `Err(ParseError::ExpresionVacia)` si `texto` está vacío.
-///
-/// # Examples
-/// ```
-/// let p = Procesador::new();
-/// assert_eq!(p.procesar("hola").unwrap(), "HOLA");
-/// ```
-pub fn procesar(&self, texto: &str) -> Result<String, ParseError> { … }
+| Sección | Cuándo |
+|---------|--------|
+| `# Examples` | En todo lo importante. `cargo test` los ejecuta |
+| `# Errors` | Si devuelve `Result`: qué error y cuándo |
+| `# Panics` | Si puede entrar en `panic!` |
+| `# Safety` | Si es `unsafe`: qué debe garantizar quien llama |
+
+### El README
+
+Quien llega por primera vez quiere saber, en este orden:
+
+1. Qué hace, en una frase.
+2. Un ejemplo que pueda copiar.
+3. Cómo se instala.
+4. Qué **no** hace: límites y casos no admitidos.
+
+---
+
+## 5. Probar
+
+![Flujo de calidad y publicación](../0-assets/04-flujo-publicacion.svg)
+
+| Nivel | Dónde | Qué comprueba |
+|-------|-------|---------------|
+| Unitarios | `src/`, en `mod tests` | El núcleo, con los casos límite |
+| Integración | `tests/` | La API pública, como la ve otra persona |
+| Doctests | En los comentarios `///` | Que los ejemplos funcionan |
+| De extremo a extremo | `check.py`, `check.cjs`, `demo.c`, `tests/cli.rs` | La frontera, desde el otro lado |
+
+El último nivel es el que más se olvida. Los tests de Rust pueden pasar aunque la función no esté registrada en el módulo de Python.
+
+Para un programa de terminal, `cargo` indica a los tests la ruta del ejecutable:
+
+```rust,ignore
+// tests/cli.rs
+let salida = std::process::Command::new(env!("CARGO_BIN_EXE_mi-programa"))
+    .arg("no-existe.txt")
+    .output()?;
+assert_eq!(salida.status.code(), Some(1));
 ```
 
 ---
 
-## 4. Estrategia de Testing
+## 6. Publicar
 
-Una librería de producción necesita tres capas de tests:
-
-```
-src/
-├── lib.rs              ← unit tests con #[cfg(test)] mod tests { … }
-tests/
-└── integracion.rs      ← integration tests (usan la API pública)
-```
-
-### Tests unitarios
-
-```rust
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn tokenizar_suma_simple() {
-        let tokens = tokenizar("1 + 2").unwrap();
-        assert_eq!(tokens.len(), 3);
-        assert_eq!(tokens[1].tipo, TipoToken::Mas);
-    }
-
-    #[test]
-    fn tokenizar_expresion_vacia_retorna_error() {
-        assert!(tokenizar("").is_err());
-    }
-}
-```
-
-### Tests de integración (`tests/`)
-
-```rust
-// tests/integracion.rs — accede SOLO a la API pública
-use nombre_del_crate::{Procesador, ParseError};
-
-#[test]
-fn pipeline_completo() {
-    let p = Procesador::new();
-    let resultado = p.procesar("(3 + 4) * 2").unwrap();
-    assert!((resultado - 14.0).abs() < f64::EPSILON);
-}
-```
-
-### Doctests
-
-Los ejemplos en `///` se ejecutan con `cargo test` automáticamente. Son la primera
-documentación que ve el usuario: deben compilar y pasar siempre.
-
----
-
-## 5. Semver y `Cargo.toml` para publicación
+### `Cargo.toml`
 
 ```toml
 [package]
-name        = "nombre-del-crate"
-version     = "0.1.0"          # MAJOR.MINOR.PATCH
-edition     = "2021"
-description = "Descripción de una línea (obligatoria para crates.io)"
-license     = "MIT OR Apache-2.0"   # estándar dual-license en Rust
-repository  = "https://github.com/usuario/repo"
-keywords    = ["parser", "math", "lexer"]  # máx 5
-categories  = ["parsing"]                  # de la lista oficial de crates.io
-readme      = "README.md"
+name = "nombre-del-crate"
+version = "0.1.0"
+edition = "2024"
+description = "Qué hace, en una frase"      # obligatorio en crates.io
+license = "MIT OR Apache-2.0"               # obligatorio en crates.io
+repository = "https://github.com/usuario/repo"
+keywords = ["parser", "math"]               # 5 como máximo
+categories = ["parsing"]                    # de la lista de crates.io
 ```
 
-| Cambio | Bump | Ejemplo |
-|--------|------|---------|
-| Añadir función compatible | `MINOR` | `0.1.0 → 0.2.0` |
-| Bugfix sin romper API | `PATCH` | `0.1.0 → 0.1.1` |
-| Cambio de firma / eliminar pub item | `MAJOR` | `0.1.0 → 1.0.0` |
+### Qué número subir
+
+Antes de la versión 1.0, `cargo` trata el **segundo** número como si fuera el primero:
+
+| Cambio | Desde `0.1.0` | Desde `1.0.0` |
+|--------|---------------|---------------|
+| Corrección | `0.1.1` | `1.0.1` |
+| Función nueva, compatible | `0.1.1` | `1.1.0` |
+| Rompe código que ya compilaba | `0.2.0` | `2.0.0` |
+
+Pasar a `1.0.0` no es obligatorio al romper algo: indica que consideras estable la API.
+
+### Dónde se publica cada opción
+
+| Opción | Se genera con | Destino |
+|--------|---------------|---------|
+| A | `maturin build --release` | Un `.whl`, para PyPI |
+| B | `cargo build --release` | Un ejecutable, o crates.io para `cargo install` |
+| C | `wasm-pack build --release` | La carpeta `pkg/`, para npm |
+| D | `cargo build --release` | La librería, con su header |
+
+Una versión publicada en crates.io **no se puede borrar**. `cargo yank` solo evita que la usen proyectos nuevos. Por eso conviene ensayar con `cargo publish --dry-run`. En este curso no hace falta publicar.
 
 ---
 
-## 6. Integración por Opción
-
-### Opción A — PyO3 + maturin
-
-```toml
-# Cargo.toml
-[lib]
-crate-type = ["cdylib"]       # obligatorio para módulos Python
-
-[dependencies]
-pyo3 = "0.29.3"
-```
+## 7. Antes de entregar
 
 ```bash
-# Flujo de desarrollo
-uv tool install maturin==1.15.0   # ya viene en el contenedor
-uv venv && source .venv/bin/activate
-maturin develop --uv        # instala en el entorno Python activo
-python -c "import nombre_del_crate; print(nombre_del_crate.funcion())"
-
-# Distribución
-maturin build --release  # genera .whl en target/wheels/
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps   # también detecta enlaces rotos
+cargo audit                                      # fallos conocidos en dependencias
 ```
 
-### Opción B — clap
+Además de los comandos:
 
-```bash
-cargo run -- --help           # mostrar ayuda
-cargo run -- archivo.txt      # procesar archivo
-cargo install --path .        # instalar binario globalmente
-```
-
-### Opción C — wasm-bindgen
-
-```bash
-# wasm-pack genera pkg/ con .wasm + JS glue + TypeScript types
-wasm-pack build --target web      # para navegador
-wasm-pack build --target nodejs   # para Node.js
-wasm-pack test --headless --firefox
-```
-
-### Opción D — cbindgen
-
-```bash
-# build.rs genera el header automáticamente
-cargo build                    # ejecuta build.rs → genera include/header.h
-gcc demo.c -L target/debug -lnombre -o demo
-./demo
-```
-
----
-
-## 7. Benchmarking con Criterion
-
-Toda librería de producción necesita medir su rendimiento:
-
-```toml
-[dev-dependencies]
-criterion = { version = "0.8.1", features = ["html_reports"] }
-
-[[bench]]
-name    = "benchmarks"
-harness = false
-```
-
-```rust
-// benches/benchmarks.rs
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use nombre_del_crate::mi_funcion;
-
-fn bench_mi_funcion(c: &mut Criterion) {
-    c.bench_function("mi_funcion input-100", |b| {
-        b.iter(|| mi_funcion(black_box("input de 100 chars")))
-    });
-}
-
-criterion_group!(benches, bench_mi_funcion);
-criterion_main!(benches);
-```
-
-```bash
-cargo bench                         # ejecutar benchmarks
-cargo bench -- --save-baseline v1   # guardar baseline
-cargo bench -- --baseline v1        # comparar contra baseline
-```
-
----
-
-## 8. Checklist Final de Calidad
-
-Antes de declarar el proyecto terminado, verificar:
-
-```bash
-cargo fmt --check              # código formateado
-cargo clippy -- -D warnings    # cero warnings
-cargo test                     # todos los tests pasan (unit + integration + doctests)
-cargo audit                    # cero CVEs
-cargo doc --open               # documentación genera sin errores
-cargo publish --dry-run        # simular publicación
-```
+- [ ] Alguien que no conoce el proyecto ha seguido el README y ha llegado al final
+- [ ] No queda ningún `todo!()`, `dbg!` ni código comentado
+- [ ] Cada `unwrap` fuera de los tests tiene una razón, o ha desaparecido
+- [ ] Sabes explicar por qué está cada dependencia
 
 ### Errores comunes
 
-| Error | Causa | Solución |
-|-------|-------|----------|
-| `missing_docs` en type alias | `pub type Foo = …` sin `///` | Añadir doc comment |
-| Doctest falla en CI | Import incompleto en ejemplo | Añadir `use crate::…` en el ejemplo |
-| `clippy::needless_pass_by_ref` | `&String` en firma pública | Cambiar a `&str` |
-| `unused_results` en PyO3 | `push()` retorna `Result` ignorado | Usar `.ok()` o manejar el error |
-| ABI mismatch en FFI | Tipo Rust sin `#[repr(C)]` | Añadir `#[repr(C)]` en structs exportadas |
+| Síntoma | Causa |
+|---------|-------|
+| `cargo test` pasa, pero Python no encuentra la función | Falta registrarla en `#[pymodule]` |
+| Python o Node.js se cierran sin mensaje | Desbordamiento de pila, o `panic!` en `extern "C"` |
+| El test pasa solo y falla con los demás | Dos tests usan el mismo archivo |
+| Funciona en tu máquina, pero no en otra | El README olvida un paso o una herramienta |
+| `cargo publish` rechaza una dependencia | Usa `path` sin `version` |
 
 ---
 
-## 9. Comparación con Otros Lenguajes
+## 8. La demo
 
-| Aspecto | Rust | Python (biblioteca) | C++ (biblioteca) |
-|---------|------|---------------------|-----------------|
-| Distribución | `cargo publish` | `pip publish` | manual / vcpkg |
-| ABI estable | No (rustc interna) | No (CPython) | Parcial (C-ABI sí) |
-| Docs autogeneradas | `cargo doc` (rustdoc) | Sphinx / pdoc | Doxygen |
-| Tests integrados | `cargo test` | pytest | CTest / gtest |
-| Versionado | SemVer estricto | SemVer (convención) | Sin estándar |
-| Bindings externos | PyO3 / napi-rs / cbindgen | ctypes / cffi | pybind11 / swig |
+Tienes tres minutos. Funciona bien este orden:
+
+1. **El problema**, en una frase.
+2. **El programa funcionando**, con un caso normal y otro que falla.
+3. **Una decisión** de la que estés orgulloso, con su alternativa: qué ganaste y qué perdiste.
+4. **Qué harías** con una semana más.
+
+Prepara los comandos en un archivo para copiarlos. Escribir en directo casi siempre sale mal.

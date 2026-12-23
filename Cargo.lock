@@ -2895,7 +2895,6 @@ name = "project-option-d-ffi"
 version = "0.1.0"
 dependencies = [
  "cbindgen",
- "libc",
 ]
 
 [[package]]

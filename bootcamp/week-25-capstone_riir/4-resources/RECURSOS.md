@@ -2,60 +2,51 @@
 
 ## 📖 Por opción
 
-### Opción A — PyO3 + maturin
-- [PyO3 User Guide](https://pyo3.rs/) — guía oficial completa
-- [maturin docs](https://www.maturin.rs/) — build y distribución de módulos Python
-- [PyO3 changelog](https://github.com/PyO3/pyo3/blob/main/CHANGELOG.md) — novedades de la versión actual
-- [Integrating Python and Rust (blog)](https://developers.redhat.com/blog/2021/03/15/using-pyo3) — tutorial con ejemplos reales
+### A — Python
 
-### Opción B — CLI con clap
-- [clap docs (docs.rs)](https://docs.rs/clap/latest/clap/) — referencia completa
-- [clap derive tutorial](https://docs.rs/clap/latest/clap/_derive/index.html) — guía del macroatributo `#[derive(Parser)]`
-- [Command Line Rust (O'Reilly)](https://www.oreilly.com/library/view/command-line-rust/9781098109424/) — libro dedicado a CLIs en Rust
-- [indicatif](https://docs.rs/indicatif) — barras de progreso y spinners para CLI
+- [Guía de PyO3](https://pyo3.rs/)
+- [maturin](https://www.maturin.rs/)
+- [Crafting Interpreters: Parsing Expressions](https://craftinginterpreters.com/parsing-expressions.html) — descenso recursivo explicado con dibujos
 
-### Opción C — WebAssembly
-- [wasm-bindgen Guide](https://wasm-bindgen.github.io/wasm-bindgen/) — integración Rust↔JS
-- [wasm-pack Book](https://wasm-bindgen.github.io/wasm-pack/) — build, test y publicación en npm
-- [Rust and WebAssembly Book](https://rustwasm.github.io/docs/book/) — tutorial del juego of life
-- [console_error_panic_hook](https://docs.rs/console_error_panic_hook) — ver panics de Rust en DevTools
+### B — Terminal
 
-### Opción D — FFI + cbindgen
-- [cbindgen docs](https://github.com/mozilla/cbindgen/blob/master/docs.md) — configuración y uso
-- [The Rustonomicon](https://doc.rust-lang.org/nomicon/) — unsafe Rust en profundidad
-- [libc crate](https://docs.rs/libc) — tipos C estándar (`c_uchar`, `size_t`, etc.)
-- [Foreign Function Interface (RFC)](https://doc.rust-lang.org/reference/items/external-blocks.html) — referencia oficial de FFI en Rust
+- [clap, tutorial de derive](https://docs.rs/clap/4.6.9/clap/_derive/_tutorial/index.html)
+- [Command Line Applications in Rust](https://rust-cli.github.io/book/)
+- [Command Line Interface Guidelines](https://clig.dev/) — cómo debe comportarse un programa de terminal
+
+### C — JavaScript
+
+- [Guía de wasm-bindgen](https://wasm-bindgen.github.io/wasm-bindgen/)
+- [wasm-pack](https://wasm-bindgen.github.io/wasm-pack/)
+
+### D — C
+
+- [cbindgen](https://github.com/mozilla/cbindgen/blob/master/docs.md)
+- [The Rustonomicon: FFI](https://doc.rust-lang.org/nomicon/ffi.html)
 
 ---
 
-## 📚 Diseño de API y publicación
+## 📚 Diseño y publicación
 
-- [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/) — guía oficial de diseño de APIs idiomáticas
-- [crates.io categories](https://crates.io/categories) — lista oficial de categorías válidas para `Cargo.toml`
-- [docs.rs](https://docs.rs) — documentación automática generada para todos los crates publicados
-- [semver spec](https://semver.org/) — especificación de versionado semántico
-- [cargo-release](https://github.com/crate-ci/cargo-release) — automatiza el bump de versión y el publish
+- [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/)
+- [Publicar en crates.io](https://doc.rust-lang.org/cargo/reference/publishing.html)
+- [Compatibilidad SemVer en Cargo](https://doc.rust-lang.org/cargo/reference/semver.html) — qué cambios rompen código
+- [cargo-semver-checks](https://github.com/obi1kenobi/cargo-semver-checks) — los detecta antes de publicar
 
-## 🔒 Seguridad y auditoría
+## 🔒 Dependencias
 
-- [cargo-audit](https://rustsec.org/) — auditoría de CVEs en dependencias
-- [RustSec Advisory Database](https://rustsec.org/advisories/) — base de datos de vulnerabilidades conocidas
-- [cargo-deny](https://embarkstudios.github.io/cargo-deny/) — políticas de licencias y dependencias en CI
+- [RustSec](https://rustsec.org/) — avisos de seguridad y `cargo audit`
+- [cargo-deny](https://embarkstudios.github.io/cargo-deny/) — licencias y orígenes permitidos
 
-## 🧪 Testing y benchmarking
+## 🧪 Pruebas
 
-- [Criterion.rs Book](https://criterion-rs.github.io/book/) — benchmarking estadístico
-- [proptest](https://docs.rs/proptest) — property-based testing (alternativa a QuickCheck)
-- [cargo-tarpaulin](https://github.com/xd009642/tarpaulin) — cobertura de código para Rust
+- [proptest](https://docs.rs/proptest) — genera entradas que no se te ocurrirían
+- [cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html) — busca entradas que hagan fallar el programa
 
-## 📋 Checklist final antes de entregar
+---
 
-```bash
-cargo fmt --check              # ✅ código formateado
-cargo clippy -- -D warnings    # ✅ cero warnings
-cargo test                     # ✅ unit + integration + doctests
-cargo audit                    # ✅ cero CVEs
-cargo doc --no-deps            # ✅ docs generan sin error
-cargo publish --dry-run        # ✅ simulacro de publicación
-```
+## 🚀 Después del bootcamp
 
+- [This Week in Rust](https://this-week-in-rust.org/) — novedades y tareas abiertas para quien empieza
+- [Rust by Practice](https://practice.course.rs/) — más ejercicios
+- [The Rust Performance Book](https://nnethercote.github.io/perf-book/)

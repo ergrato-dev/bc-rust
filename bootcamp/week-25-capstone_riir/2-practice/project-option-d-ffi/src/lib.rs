@@ -1,122 +1,104 @@
-//! # project-option-d: Librería de hashing con API C
+//! Hashes no criptográficos con API C.
 //!
-//! Implementa algoritmos de hashing (FNV-1a, DJB2, CRC32) expuestos via API C.
-//! El header se genera automáticamente con `cbindgen`.
+//! Este archivo solo traduce entre C y Rust. Los algoritmos están en `hash`.
+//! `cargo build` genera `capstone_d.h` a partir de los tipos y comentarios.
 #![deny(missing_docs)]
+#![deny(clippy::undocumented_unsafe_blocks)]
 
-use libc::{c_uchar, size_t, uint32_t, uint64_t};
+mod hash;
 
-/// Resultado de un hash con metadatos.
+use hash::Fnv1a;
+use std::ptr::NonNull;
+
+/// Resultado de cada llamada.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(C)]
-pub struct HashResult {
-    /// Valor del hash de 64 bits.
-    pub value: uint64_t,
-    /// Número de bytes procesados.
-    pub bytes_processed: size_t,
+pub enum HashStatus {
+    /// Todo fue bien.
+    Ok = 0,
+    /// Un puntero obligatorio era nulo. No se escribió nada.
+    NullPointer = 1,
 }
 
-/// Calcula el hash FNV-1a de 64 bits de un buffer de bytes.
+/// Cálculo en curso. C solo guarda el puntero; no ve su contenido.
+pub struct Hasher(Fnv1a);
+
+/// Convierte el par puntero y longitud de C en un slice.
+///
+/// Un puntero nulo solo se acepta con longitud 0: es un buffer vacío.
 ///
 /// # Safety
-/// `data` debe ser un puntero válido a `len` bytes de memoria.
-/// El puntero no debe ser nulo.
 ///
-/// # Returns
-/// Hash FNV-1a de 64 bits. Retorna 0 si `data` es nulo o `len` es 0.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn fnv1a_64(data: *const c_uchar, len: size_t) -> uint64_t {
-    if data.is_null() || len == 0 {
-        return 0;
+/// Si `data` no es nulo, debe apuntar a `len` bytes legibles que nadie modifique
+/// durante `'a`.
+unsafe fn bytes<'a>(data: *const u8, len: usize) -> Option<&'a [u8]> {
+    match NonNull::new(data.cast_mut()) {
+        // SAFETY: no es nulo, y quien llama garantiza los `len` bytes.
+        Some(data) => Some(unsafe { std::slice::from_raw_parts(data.as_ptr(), len) }),
+        None if len == 0 => Some(&[]),
+        None => None,
     }
-    // SAFETY: caller garantiza puntero válido y longitud correcta.
-    let slice = unsafe { std::slice::from_raw_parts(data, len) };
-    fnv1a_64_rust(slice)
 }
 
-/// Calcula el hash DJB2 de 32 bits.
+/// Calcula el CRC-32 de un buffer y lo escribe en `out`.
 ///
 /// # Safety
-/// `data` debe ser un puntero válido a `len` bytes. No nulo.
+///
+/// `data` debe apuntar a `len` bytes legibles, o ser nulo si `len` es 0. `out`
+/// debe ser nulo o apuntar a un `uint32_t` donde se pueda escribir.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn djb2(data: *const c_uchar, len: size_t) -> uint32_t {
-    if data.is_null() || len == 0 {
-        return 5381;
-    }
-    // SAFETY: caller garantiza puntero válido.
-    let slice = unsafe { std::slice::from_raw_parts(data, len) };
-    djb2_rust(slice)
+pub unsafe extern "C" fn hash_crc32(data: *const u8, len: usize, out: *mut u32) -> HashStatus {
+    // SAFETY: son las mismas condiciones que exige esta función.
+    let Some(data) = (unsafe { bytes(data, len) }) else {
+        return HashStatus::NullPointer;
+    };
+    // SAFETY: `out` es nulo o válido para escribir.
+    let Some(out) = (unsafe { out.as_mut() }) else {
+        return HashStatus::NullPointer;
+    };
+    *out = hash::crc32(data);
+    HashStatus::Ok
 }
 
-/// Calcula el hash de un buffer retornando un `HashResult` completo.
+/// Crea un cálculo FNV-1a. Hay que liberarlo con `hasher_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn hasher_new() -> *mut Hasher {
+    todo!(
+        "Reserva un Hasher y entrega el puntero a C: {}",
+        Fnv1a::new().finish()
+    )
+}
+
+/// Añade `len` bytes al cálculo.
 ///
 /// # Safety
-/// `data` debe ser un puntero válido a `len` bytes. No nulo.
+///
+/// TODO: qué debe garantizar quien llama
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn full_hash(data: *const c_uchar, len: size_t) -> HashResult {
-    if data.is_null() || len == 0 {
-        return HashResult { value: 0, bytes_processed: 0 };
-    }
-    // SAFETY: caller garantiza puntero válido.
-    let slice = unsafe { std::slice::from_raw_parts(data, len) };
-    HashResult {
-        value: fnv1a_64_rust(slice),
-        bytes_processed: len,
-    }
+pub unsafe extern "C" fn hasher_update(
+    hasher: *mut Hasher,
+    data: *const u8,
+    len: usize,
+) -> HashStatus {
+    todo!("Comprueba los dos punteros: {hasher:?} {data:?} {len}")
 }
 
-/// Libera la memoria de un `HashResult` (no necesario para tipos por valor, incluido por completitud).
+/// Escribe en `out` el hash de lo añadido hasta ahora. Se puede seguir añadiendo.
+///
+/// # Safety
+///
+/// TODO: qué debe garantizar quien llama
 #[unsafe(no_mangle)]
-pub extern "C" fn hash_result_free(_result: HashResult) {
-    // HashResult es Copy, nada que liberar. La función existe para completitud del API.
+pub unsafe extern "C" fn hasher_finish(hasher: *const Hasher, out: *mut u64) -> HashStatus {
+    todo!("Escribe el resultado en {out:?} solo si {hasher:?} es válido")
 }
 
-// Implementaciones internas Rust (no expuestas a C)
-
-fn fnv1a_64_rust(data: &[u8]) -> u64 {
-    const OFFSET: u64 = 14695981039346656037;
-    const PRIME: u64 = 1099511628211;
-    data.iter().fold(OFFSET, |hash, &byte| {
-        (hash ^ byte as u64).wrapping_mul(PRIME)
-    })
-}
-
-fn djb2_rust(data: &[u8]) -> u32 {
-    data.iter().fold(5381u32, |hash, &byte| {
-        hash.wrapping_mul(33).wrapping_add(byte as u32)
-    })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // SAFETY (todos los tests): los punteros provienen de datos vivos del propio
-    // test, o son nulos, caso que la API acepta.
-
-    #[test]
-    fn fnv1a_empty_returns_offset() {
-        // FNV-1a de cadena vacía es el offset base
-        assert_eq!(fnv1a_64_rust(&[]), 14695981039346656037);
-    }
-
-    #[test]
-    fn fnv1a_null_pointer_returns_zero() {
-        assert_eq!(unsafe { fnv1a_64(std::ptr::null(), 10) }, 0);
-    }
-
-    #[test]
-    fn djb2_known() {
-        // "hello" → valor conocido
-        let data = b"hello";
-        let h = djb2_rust(data);
-        assert_eq!(h, 210714636441u64 as u32);
-    }
-
-    #[test]
-    fn full_hash_bytes_processed() {
-        let data = b"test";
-        let r = unsafe { full_hash(data.as_ptr(), data.len()) };
-        assert_eq!(r.bytes_processed, 4);
-        assert_ne!(r.value, 0);
-    }
+/// Libera el cálculo. Con un puntero nulo no hace nada, igual que `free`.
+///
+/// # Safety
+///
+/// TODO: qué debe garantizar quien llama
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn hasher_free(hasher: *mut Hasher) {
+    todo!("Recupera el Box para que se libere {hasher:?}")
 }

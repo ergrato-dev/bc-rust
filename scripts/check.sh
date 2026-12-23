@@ -34,7 +34,7 @@ externo() {
 BASE=(-L "dependency=${CARGO_TARGET_DIR:-target}/debug/deps")
 
 shopt -s nullglob
-for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do
+for semana in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25; do
   case $semana in
     # shellcheck disable=SC2207
     17) EXTERNOS=("${BASE[@]}" $(externos_de project-task-api))
