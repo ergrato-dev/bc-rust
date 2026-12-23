@@ -19,7 +19,8 @@ EXTERNOS+=(--extern "thiserror=$thiserror")
 
 # Dependencias de un paquete, tal como cargo se las pasa a rustdoc.
 externos_de() {
-  { cargo test --doc --locked -p "$1" -v 2>&1 || true; } | grep -oE -- '--extern [^ ]+=[^ ]+' | sort -u | tr '\n' ' '
+  { cargo test --doc --locked -p "$1" -v 2>&1 || true; } |
+    grep -E 'rustdoc .*--test' | grep -oE -- '--extern [^ ]+=[^ ]+' | sort -u | tr '\n' ' '
 }
 BASE=(-L "dependency=${CARGO_TARGET_DIR:-target}/debug/deps")
 
