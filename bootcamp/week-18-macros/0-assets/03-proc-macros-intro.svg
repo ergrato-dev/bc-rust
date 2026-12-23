@@ -47,26 +47,26 @@
   <text x="346" y="85" class="X">u</text>
 
   <!-- folder: your-crate/ -->
-  <text x="50" y="112" class="Y">📁</text><text x="66" y="112" class="Y"> your-crate/</text>
+  <text x="50" y="112" xml:space="preserve"><tspan class="Y">📁</tspan><tspan class="Y"> your-crate/</tspan></text>
 
   <!-- Cargo.toml -->
-  <text x="72" y="130" class="G">  📄</text><text x="92" y="130" class="C"> Cargo.toml</text>
+  <text x="72" y="130" xml:space="preserve"><tspan class="G">  📄</tspan><tspan class="C"> Cargo.toml</tspan></text>
   <rect x="72" y="138" width="278" height="52" rx="3" fill="#1a1a1a"/>
   <text x="84" y="152" class="G">[package]</text>
-  <text x="84" y="166" class="C">name = </text><text x="136" y="166" class="O">"your-crate"</text>
+  <text x="84" y="166" xml:space="preserve"><tspan class="C">name = </tspan><tspan class="O">"your-crate"</tspan></text>
   <text x="84" y="180" class="G">[dependencies]</text>
-  <text x="84" y="194" class="C">my-macros = { path = </text><text x="222" y="194" class="O">"../my-macros"</text><text x="306" y="194" class="C"> }</text>
+  <text x="84" y="194" xml:space="preserve"><tspan class="C">my-macros = { path = </tspan><tspan class="O">"../my-macros"</tspan><tspan class="C"> }</tspan></text>
 
   <!-- src/main.rs -->
-  <text x="72" y="212" class="G">  📄</text><text x="92" y="212" class="C"> src/main.rs</text>
+  <text x="72" y="212" xml:space="preserve"><tspan class="G">  📄</tspan><tspan class="C"> src/main.rs</tspan></text>
   <rect x="72" y="220" width="278" height="96" rx="3" fill="#1a1a1a"/>
-  <text x="84" y="234" class="K">use</text><text x="105" y="234" class="C"> my_macros::MyDerive;</text>
-  <text x="84" y="250" class="K">use</text><text x="105" y="250" class="C"> my_macros::log_call;</text>
+  <text x="84" y="234" xml:space="preserve"><tspan class="K">use</tspan><tspan class="C"> my_macros::MyDerive;</tspan></text>
+  <text x="84" y="250" xml:space="preserve"><tspan class="K">use</tspan><tspan class="C"> my_macros::log_call;</tspan></text>
   <line x1="84" y1="258" x2="336" y2="258" stroke="#2d2d2d"/>
   <text x="84" y="272" class="P">#[derive(MyDerive)]</text>
-  <text x="84" y="288" class="K">struct</text><text x="124" y="288" class="Tc"> Punto</text><text x="168" y="288" class="C"> { x: </text><text x="208" y="288" class="K">f64</text><text x="226" y="288" class="C">, y: </text><text x="256" y="288" class="K">f64</text><text x="274" y="288" class="C"> }</text>
+  <text x="84" y="288" xml:space="preserve"><tspan class="K">struct</tspan><tspan class="Tc"> Punto</tspan><tspan class="C"> { x: </tspan><tspan class="K">f64</tspan><tspan class="C">, y: </tspan><tspan class="K">f64</tspan><tspan class="C"> }</tspan></text>
   <text x="84" y="304" class="P">#[log_call]</text>
-  <text x="84" y="310" class="K">fn</text><text x="102" y="310" class="Y"> run</text><text x="124" y="310" class="C">() { }</text>
+  <text x="84" y="310" xml:space="preserve"><tspan class="K">fn</tspan><tspan class="Y"> run</tspan><tspan class="C">() { }</tspan></text>
 
   <!-- ═══════════════════════════════════════════════
        ARROW in center (x=380-440)
@@ -86,26 +86,26 @@
   <text x="470" y="85" class="LB">  PROC-MACRO CRATE</text>
 
   <!-- folder: my-macros/ -->
-  <text x="470" y="112" class="P">📁</text><text x="486" y="112" class="P"> my-macros/</text>
+  <text x="470" y="112" xml:space="preserve"><tspan class="P">📁</tspan><tspan class="P"> my-macros/</tspan></text>
 
   <!-- Cargo.toml -->
-  <text x="492" y="130" class="G">  📄</text><text x="512" y="130" class="C"> Cargo.toml</text>
+  <text x="492" y="130" xml:space="preserve"><tspan class="G">  📄</tspan><tspan class="C"> Cargo.toml</tspan></text>
   <rect x="492" y="138" width="278" height="66" rx="3" fill="#1a1a1a"/>
   <text x="504" y="152" class="G">[package]</text>
-  <text x="504" y="166" class="C">name = </text><text x="556" y="166" class="O">"my-macros"</text>
+  <text x="504" y="166" xml:space="preserve"><tspan class="C">name = </tspan><tspan class="O">"my-macros"</tspan></text>
   <text x="504" y="180" class="G">[lib]</text>
-  <text x="504" y="194" class="C">proc-macro = </text><text x="604" y="194" class="K">true</text><text x="634" y="194" class="G">   # ¡obligatorio!</text>
+  <text x="504" y="194" xml:space="preserve"><tspan class="C">proc-macro = </tspan><tspan class="K">true</tspan><tspan class="G">   # ¡obligatorio!</tspan></text>
   <text x="504" y="208" class="G">[dependencies]  syn  quote  proc-macro2</text>
 
   <!-- src/lib.rs -->
-  <text x="492" y="226" class="G">  📄</text><text x="512" y="226" class="C"> src/lib.rs</text>
+  <text x="492" y="226" xml:space="preserve"><tspan class="G">  📄</tspan><tspan class="C"> src/lib.rs</tspan></text>
   <rect x="492" y="234" width="278" height="82" rx="3" fill="#1a1a1a"/>
-  <text x="504" y="248" class="K">use</text><text x="525" y="248" class="C"> proc_macro::TokenStream;</text>
+  <text x="504" y="248" xml:space="preserve"><tspan class="K">use</tspan><tspan class="C"> proc_macro::TokenStream;</tspan></text>
   <line x1="504" y1="254" x2="756" y2="254" stroke="#2d2d2d"/>
   <text x="504" y="268" class="P">#[proc_macro_derive(MyDerive)]</text>
-  <text x="504" y="284" class="K">pub fn</text><text x="542" y="284" class="Y"> my_derive</text><text x="600" y="284" class="C">(</text>
+  <text x="504" y="284" xml:space="preserve"><tspan class="K">pub fn</tspan><tspan class="Y"> my_derive</tspan><tspan class="C">(</tspan></text>
   <text x="504" y="298" class="C">  input: TokenStream) -&gt; TokenStream {</text>
-  <text x="504" y="312" class="G">    /* syn + quote */</text><text x="638" y="312" class="C"> }</text>
+  <text x="504" y="312" xml:space="preserve"><tspan class="G">    /* syn + quote */</tspan><tspan class="C"> }</tspan></text>
 
   <!-- ═══════════════════════════════════════════════
        BOTTOM: TokenStream pipeline (y=344-490)

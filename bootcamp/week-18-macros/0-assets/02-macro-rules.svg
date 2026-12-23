@@ -45,10 +45,10 @@
 
   <!-- macro definition (grayed out, shows the template) -->
   <text x="44" y="122" class="G">// definición</text>
-  <text x="44" y="139" class="K">macro_rules!</text><text x="136" y="139" class="C"> map {</text>
+  <text x="44" y="139" xml:space="preserve"><tspan class="K">macro_rules!</tspan><tspan class="C"> map {</tspan></text>
   <text x="44" y="156" class="C">  ($($k:expr => $v:expr),+</text>
-  <text x="44" y="173" class="P">   $(,)?</text><text x="86" y="173" class="C">) => {{</text>
-  <text x="44" y="190" class="C">    </text><text x="56" y="190" class="K">let mut</text><text x="104" y="190" class="C"> m = HashMap::new();</text>
+  <text x="44" y="173" xml:space="preserve"><tspan class="P">   $(,)?</tspan><tspan class="C">) => {{</tspan></text>
+  <text x="44" y="190" xml:space="preserve"><tspan class="C">    </tspan><tspan class="K">let mut</tspan><tspan class="C"> m = HashMap::new();</tspan></text>
   <text x="44" y="207" class="Tc">    $( m.insert($k, $v); )*</text>
   <text x="44" y="224" class="C">    m  }}  }</text>
 
@@ -57,9 +57,9 @@
 
   <!-- the actual call -->
   <text x="44" y="251" class="G">// invocación</text>
-  <text x="44" y="268" class="K">let</text><text x="66" y="268" class="C"> tabla = </text><text x="134" y="268" class="P">map!</text><text x="165" y="268" class="C">[</text>
-  <text x="44" y="285" class="O">  "uno"</text><text x="96" y="285" class="C"> => 1,</text>
-  <text x="44" y="302" class="O">  "dos"</text><text x="96" y="302" class="C"> => 2,</text>
+  <text x="44" y="268" xml:space="preserve"><tspan class="K">let</tspan><tspan class="C"> tabla = </tspan><tspan class="P">map!</tspan><tspan class="C">[</tspan></text>
+  <text x="44" y="285" xml:space="preserve"><tspan class="O">  "uno"</tspan><tspan class="C"> => 1,</tspan></text>
+  <text x="44" y="302" xml:space="preserve"><tspan class="O">  "dos"</tspan><tspan class="C"> => 2,</tspan></text>
   <text x="44" y="319" class="C">];</text>
 
   <!-- ─── CENTER: big arrow ─── -->
@@ -76,13 +76,13 @@
   <rect x="424" y="96" width="368" height="8" fill="#1e2e1e"/>
   <text x="440" y="97" class="X" fill="#4ec9b0">expansión generada</text>
 
-  <text x="440" y="122" class="K">let</text><text x="462" y="122" class="C"> tabla = {</text>
-  <text x="440" y="139" class="K">    let mut</text><text x="504" y="139" class="C"> m =</text>
+  <text x="440" y="122" xml:space="preserve"><tspan class="K">let</tspan><tspan class="C"> tabla = {</tspan></text>
+  <text x="440" y="139" xml:space="preserve"><tspan class="K">    let mut</tspan><tspan class="C"> m =</tspan></text>
   <text x="504" y="156" class="C">        ::std::collections::HashMap::new();</text>
   <text x="440" y="173" class="Tc">    // primera iteración ($k="uno", $v=1)</text>
-  <text x="440" y="190" class="C">    m.insert(</text><text x="530" y="190" class="O">"uno"</text><text x="570" y="190" class="C">, 1);</text>
+  <text x="440" y="190" xml:space="preserve"><tspan class="C">    m.insert(</tspan><tspan class="O">"uno"</tspan><tspan class="C">, 1);</tspan></text>
   <text x="440" y="207" class="Tc">    // segunda iteración ($k="dos", $v=2)</text>
-  <text x="440" y="224" class="C">    m.insert(</text><text x="530" y="224" class="O">"dos"</text><text x="570" y="224" class="C">, 2);</text>
+  <text x="440" y="224" xml:space="preserve"><tspan class="C">    m.insert(</tspan><tspan class="O">"dos"</tspan><tspan class="C">, 2);</tspan></text>
   <text x="440" y="241" class="C">    m</text>
   <text x="440" y="258" class="C">};</text>
   <text x="440" y="278" class="G">// ↑ solo Rust ordinario, sin macros</text>

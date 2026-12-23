@@ -64,9 +64,9 @@
   <text x="46" y="302" class="small" fill="#f44747">Err(HostVacio) / Err(PuertoReservado)</text>
 
   <!-- código: impl -->
-  <text x="36" y="336" class="kw">pub fn </text><text x="70" y="336" class="fn">build</text><text x="96" y="336" class="code">(self) → </text><text x="139" y="336" class="ty">Result</text><text x="170" y="336" class="code">&lt;</text><text x="175" y="336" class="ty">Servidor</text><text x="213" y="336" class="code">, </text><text x="219" y="336" class="ty">ServidorError</text><text x="295" y="336" class="code">&gt; {</text>
-  <text x="46" y="352" class="kw">  if </text><text x="64" y="352" class="code">self.host.is_none() { </text><text x="186" y="352" class="kw">return </text><text x="220" y="352" class="ty">Err</text><text x="235" y="352" class="code">(...) }</text>
-  <text x="36" y="368" class="code">  ... </text><text x="54" y="368" class="kw">Ok</text><text x="66" y="368" class="code">(</text><text x="71" y="368" class="ty">Servidor</text><text x="113" y="368" class="code"> { ... })</text>
+  <text x="36" y="336" xml:space="preserve"><tspan class="kw">pub fn </tspan><tspan class="fn">build</tspan><tspan class="code">(self) → </tspan><tspan class="ty">Result</tspan><tspan class="code">&lt;</tspan><tspan class="ty">Servidor</tspan><tspan class="code">, </tspan><tspan class="ty">ServidorError</tspan><tspan class="code">&gt; {</tspan></text>
+  <text x="46" y="352" xml:space="preserve"><tspan class="kw">  if </tspan><tspan class="code">self.host.is_none() { </tspan><tspan class="kw">return </tspan><tspan class="ty">Err</tspan><tspan class="code">(...) }</tspan></text>
+  <text x="36" y="368" xml:space="preserve"><tspan class="code">  ... </tspan><tspan class="kw">Ok</tspan><tspan class="code">(</tspan><tspan class="ty">Servidor</tspan><tspan class="code"> { ... })</tspan></text>
 
   <!-- ── BUILDER TYPESTATE (derecha) ── -->
   <rect x="430" y="72" width="410" height="260" rx="6" fill="#252526" stroke="#CE422B" stroke-width="1"/>
@@ -75,45 +75,45 @@
   <text x="446" y="91" class="label" font-weight="bold">Builder Typestate — garantía en compile-time</text>
 
   <!-- Estados como tipos -->
-  <text x="446" y="116" class="small">Estados como tipos vacíos (zero-cost)</text>
-  <text x="446" y="132" class="kw">pub struct </text><text x="506" y="132" class="ty">SinUrl</text><text x="538" y="132" class="code">;      </text>
-  <text x="620" y="132" class="kw">pub struct </text><text x="680" y="132" class="ty">ConUrl</text><text x="712" y="132" class="code">(</text><text x="716" y="132" class="ty">String</text><text x="744" y="132" class="code">);</text>
+  <text x="446" y="116" class="small">Cada estado es un tipo; el dato va dentro</text>
+  <text x="446" y="132" xml:space="preserve"><tspan class="kw">pub struct </tspan><tspan class="ty">SinDest</tspan><tspan class="code">;      </tspan></text>
+  <text x="620" y="132" xml:space="preserve"><tspan class="kw">pub struct </tspan><tspan class="ty">ConDest</tspan><tspan class="code">(</tspan><tspan class="ty">String</tspan><tspan class="code">);</tspan></text>
 
   <!-- Flujo de transición -->
-  <!-- Box SinUrl -->
+  <!-- Box SinDest -->
   <rect x="446" y="148" width="130" height="44" rx="4" fill="#1e1e1e" stroke="#454545" stroke-width="1"/>
-  <text x="456" y="165" class="ty" font-size="11">RequestBuilder</text>
-  <text x="456" y="181" class="ty" font-size="11">&lt;SinUrl, SinMetodo&gt;</text>
+  <text x="456" y="165" class="ty" font-size="11">CorreoBuilder</text>
+  <text x="456" y="181" class="ty" font-size="11">&lt;SinDest, SinAsunto&gt;</text>
 
   <line x1="576" y1="170" x2="620" y2="170" stroke="#4ec9b0" stroke-width="1.5" marker-end="url(#arr2)"/>
-  <text x="578" y="163" class="small">.url("...")</text>
+  <text x="578" y="163" class="small">.destino("...")</text>
 
-  <!-- Box ConUrl -->
+  <!-- Box ConDest -->
   <rect x="622" y="148" width="130" height="44" rx="4" fill="#1e1e1e" stroke="#4ec9b0" stroke-width="1"/>
-  <text x="632" y="165" class="ty" font-size="11">RequestBuilder</text>
-  <text x="632" y="181" class="ty" font-size="11">&lt;ConUrl, SinMetodo&gt;</text>
+  <text x="632" y="165" class="ty" font-size="11">CorreoBuilder</text>
+  <text x="632" y="181" class="ty" font-size="11">&lt;ConDest, SinAsunto&gt;</text>
 
   <line x1="687" y1="192" x2="687" y2="216" stroke="#4ec9b0" stroke-width="1.5" marker-end="url(#arr2)"/>
-  <text x="694" y="208" class="small">.metodo("GET")</text>
+  <text x="694" y="208" class="small">.asunto("Hola")</text>
 
-  <!-- Box ConUrl + ConMetodo -->
+  <!-- Box ConDest + ConAsunto -->
   <rect x="622" y="218" width="130" height="44" rx="4" fill="#1e1e1e" stroke="#CE422B" stroke-width="1"/>
-  <text x="632" y="235" class="ty" font-size="11">RequestBuilder</text>
-  <text x="632" y="251" class="ty" font-size="11">&lt;ConUrl, ConMetodo&gt;</text>
+  <text x="632" y="235" class="ty" font-size="11">CorreoBuilder</text>
+  <text x="632" y="251" class="ty" font-size="11">&lt;ConDest, ConAsunto&gt;</text>
 
   <line x1="622" y1="240" x2="598" y2="285" stroke="#CE422B" stroke-width="1.5" marker-end="url(#arr)"/>
   <text x="586" y="270" class="small">.build()</text>
 
   <!-- Build exitoso -->
   <rect x="446" y="287" width="150" height="32" rx="4" fill="#1e1e1e" stroke="#4ec9b0" stroke-width="1"/>
-  <text x="456" y="307" class="small" fill="#4ec9b0">✅ Request { url, metodo }</text>
+  <text x="456" y="307" class="small" fill="#4ec9b0">✅ Correo { destino, asunto }</text>
   <text x="446" y="332" class="small">build() SIN Result — siempre Ok</text>
 
   <!-- Error en compile-time -->
   <rect x="620" y="280" width="202" height="50" rx="4" fill="#2d1515" stroke="#f44747" stroke-width="1"/>
-  <text x="630" y="298" class="small" fill="#f44747">❌ Sin .url() → compile-time error</text>
+  <text x="630" y="298" class="small" fill="#f44747">❌ Sin .destino() → compile-time error</text>
   <text x="630" y="314" class="code" font-size="10" fill="#f44747">error: no method `build` found</text>
-  <text x="630" y="326" class="code" font-size="10" fill="#f44747">for `Builder&lt;SinUrl, ConMetodo&gt;`</text>
+  <text x="630" y="326" class="code" font-size="10" fill="#f44747">for `Builder&lt;SinDest, ConAsunto&gt;`</text>
 
   <!-- ── Tabla comparativa ── -->
   <rect x="20" y="348" width="820" height="170" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>
@@ -134,7 +134,7 @@
 
   <text x="36"  y="432" class="body">Complejidad de implementación</text>
   <text x="236" y="432" class="body">Baja</text>
-  <text x="476" y="432" class="body">Media-Alta (PhantomData)</text>
+  <text x="476" y="432" class="body">Media-Alta</text>
 
   <text x="36"  y="450" class="body">Campos opcionales</text>
   <text x="236" y="450" class="body" fill="#4ec9b0">Natural con Option&lt;T&gt;</text>

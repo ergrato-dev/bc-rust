@@ -27,8 +27,8 @@
 ## 🧠 Evaluación de Conocimiento (30 pts)
 
 1. ¿Cuáles son las 3 categorías de cambios en semver? (5 pts)
-2. ¿Por qué es mejor `impl Into<String>` que `String` como parámetro? (5 pts)
-3. ¿Cómo funciona `#[deny(missing_docs)]`? (5 pts)
+2. ¿Cuándo conviene `impl Into<String>` como parámetro y cuándo basta `&str`? (5 pts)
+3. ¿Qué diferencia hay entre `#![warn(missing_docs)]` y `#![deny(missing_docs)]`? (5 pts)
 4. ¿Cuándo usar `thiserror` vs `anyhow`? (5 pts)
 5. ¿Qué son los "newtype patterns" y qué problema resuelven? (5 pts)
 6. ¿Qué metadata es obligatoria en `Cargo.toml` para publicar? (5 pts)
@@ -40,7 +40,7 @@
 ### Diseñar una API ergonómica (20 pts)
 
 Rediseñar esta API poco ergonómica:
-```rust
+```rust,ignore
 // Antes (no ergonómico)
 fn create_user(name: String, age: u32, email: String, active: bool) -> User
 
@@ -48,7 +48,7 @@ fn create_user(name: String, age: u32, email: String, active: bool) -> User
 User::builder().name("Ana").age(25).email("ana@e.com").build()?
 ```
 
-- [ ] Builder con tipos genéricos (5 pts)
+- [ ] Setters con `impl Into<String>` (5 pts)
 - [ ] Validación en `build()` con `Result<User, UserError>` (5 pts)
 - [ ] Doctest que funciona con `cargo test` (5 pts)
 - [ ] Clippy limpio (5 pts)

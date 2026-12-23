@@ -4,7 +4,7 @@
 
 Todos los crates de Rust siguen `semver`: **MAJOR.MINOR.PATCH**
 
-```
+```text
      1  .  2  .  3
      │     │     │
      │     │     └── PATCH — corrección de bugs (compatible)
@@ -18,17 +18,25 @@ Todos los crates de Rust siguen `semver`: **MAJOR.MINOR.PATCH**
 |--------|-----------|
 | Eliminar una función pública | ✅ Sí |
 | Cambiar la firma de una función pública | ✅ Sí |
-| Cambiar un enum público (añadir variante) | ✅ Sí (puede romper `match` exhaustivo) |
+| Añadir una variante a un enum público | ✅ Sí, salvo que sea `#[non_exhaustive]` |
 | Cambiar un campo público de struct | ✅ Sí |
 | Añadir una función pública nueva | ❌ No |
-| Añadir un campo con `Default` a un struct no-exhaustivo | ❌ No |
+| Añadir un campo a un struct con algún campo privado o `#[non_exhaustive]` | ❌ No |
+| Añadir un método obligatorio a un trait público | ✅ Sí. Con implementación por defecto, no |
+| Subir la versión mayor de una dependencia cuyos tipos expones | ✅ Sí |
 | Corregir un bug (cambio de comportamiento) | ⚠️ Depende |
 
-### Versión 0.x — prerrelease especial
+La lista completa está en el [libro de Cargo](https://doc.rust-lang.org/cargo/reference/semver.html). La
+herramienta `cargo-semver-checks` compara tu API con la última versión publicada y detecta muchos de estos
+cambios.
+
+### Versión 0.x — desarrollo inicial
 
 Cuando el crate es `0.y.z` (antes de la primera versión estable):
-- `0.y` se comporta como MAJOR — `0.1 → 0.2` puede romper la API
-- `0.y.z` se comporta como MINOR/PATCH
+- `y` hace de MAJOR: `0.1 → 0.2` puede romper la API
+- `z` hace de MINOR y PATCH: `0.1.0 → 0.1.1` debe ser compatible
+
+Cargo aplica esta regla: `mi-crate = "0.1.0"` acepta `0.1.9`, pero nunca `0.2.0`.
 
 ---
 
@@ -38,7 +46,7 @@ Cuando el crate es `0.y.z` (antes de la primera versión estable):
 [package]
 name    = "mi-crate"
 version = "0.1.0"      # ← actualizar con cada release
-edition = "2021"
+edition = "2024"
 ```
 
 La versión en `Cargo.toml` es la "fuente de verdad". Cambiarla a mano:
@@ -47,11 +55,11 @@ La versión en `Cargo.toml` es la "fuente de verdad". Cambiarla a mano:
 # Forma manual (editar Cargo.toml)
 # version = "0.1.0"  →  version = "0.2.0"
 
-# Con cargo-edit (más cómodo)
+# Con el subcomando de cargo-edit (se instala aparte)
 cargo set-version 0.2.0
 
 # Ver la versión actual
-cargo metadata --no-deps --format-version 1 | jq '.packages[0].version'
+cargo pkgid
 ```
 
 ---
@@ -62,37 +70,28 @@ Cuando una función o tipo deja de ser la forma recomendada pero no puedes
 eliminarlo sin romper la API, márcalo como deprecado:
 
 ```rust
-/// Suma dos números.
-///
-/// # Deprecated
-///
-/// Usa [`sumar_con_precision`] en su lugar, que evita pérdida de precisión
-/// con números de punto flotante.
-#[deprecated(since = "0.2.0", note = "Usa `sumar_con_precision` en su lugar")]
-pub fn sumar(a: f64, b: f64) -> f64 {
-    a + b
+/// Distancia en millas.
+#[deprecated(since = "1.2.0", note = "usa `distancia_km`")]
+pub fn distancia(minutos: f64, velocidad: f64) -> f64 {
+    distancia_km(minutos, velocidad) / 1.609344
 }
 
-/// Suma dos números con precisión configurable.
-pub fn sumar_con_precision(a: f64, b: f64, decimales: u32) -> f64 {
-    let factor = 10_f64.powi(decimales as i32);
-    (a * factor + b * factor).round() / factor
+/// Distancia en kilómetros, con la velocidad en km/h.
+pub fn distancia_km(minutos: f64, velocidad: f64) -> f64 {
+    velocidad * minutos / 60.0
 }
 ```
 
-El caller verá un warning al usar `sumar`:
-```
-warning: use of deprecated function `mi_crate::sumar`: Usa `sumar_con_precision` en su lugar
+Quien use `distancia` verá un warning, pero su código sigue compilando:
+
+```text
+warning: use of deprecated function `mi_crate::distancia`: usa `distancia_km`
 ```
 
-Para silenciar en tests que aún cubren la función deprecada:
-```rust
-#[test]
-#[allow(deprecated)]
-fn test_sumar_legacy() {
-    assert_eq!(sumar(1.0, 2.0), 3.0);
-}
-```
+Marcar algo como obsoleto es un cambio MINOR. Eliminarlo es MAJOR. El orden amable es: primero se marca,
+y se elimina en la siguiente versión mayor.
+
+En los tests que aún cubren la función obsoleta, silencia el aviso con `#[allow(deprecated)]`.
 
 ---
 
@@ -104,31 +103,34 @@ convención estándar para documentar cambios entre versiones:
 ```markdown
 # Changelog
 
-Todos los cambios notables se documentan en este archivo.
-Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
-Este proyecto usa [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
+Este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
+
 ### Added
-- Nueva función `procesar_lote` para procesar múltiples elementos
 
-## [0.2.0] — 2026-05-21
+- `Ruta::invertir`, que recorre la ruta en sentido contrario.
+
+## [1.2.0] - 2026-05-21
+
 ### Added
-- `Calculadora::con_precision(usize)` — constructor con decimales configurables
-- `Calculadora::historial()` — acceso al historial de operaciones
 
-### Changed
-- `Calculadora::dividir` ahora retorna `Result<f64, CalculadoraError>` en
-  lugar de `f64` (retornaba NaN en división por cero)
+- `distancia_km`, en kilómetros.
 
-## [0.1.0] — 2026-04-15
-### Added
-- API inicial: `Calculadora::new`, `sumar`, `restar`, `multiplicar`, `dividir`
+### Deprecated
 
-[Unreleased]: https://github.com/usuario/mi-crate/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/usuario/mi-crate/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/usuario/mi-crate/releases/tag/v0.1.0
+- `distancia`: usa `distancia_km`.
+
+### Fixed
+
+- `Ruta::duracion` ya no cuenta dos veces la última parada.
+
+[Unreleased]: https://github.com/usuario/mi-crate/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/usuario/mi-crate/compare/v1.1.0...v1.2.0
 ```
+
+Se escribe para quien usa el crate: qué cambia para esa persona, no la lista de commits.
 
 ### Categorías del CHANGELOG
 
@@ -151,15 +153,14 @@ Este proyecto usa [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [package]
 name        = "mi-crate"
 version     = "0.1.0"
-edition     = "2021"
+edition     = "2024"
 description = "Utilidades de procesamiento de texto para Rust"  # obligatorio
 license     = "MIT OR Apache-2.0"          # obligatorio (SPDX identifier)
-authors     = ["Tu Nombre <tu@email.com>"] # recomendado
 repository  = "https://github.com/usuario/mi-crate"  # recomendado
 homepage    = "https://mi-crate.rs"        # opcional
 documentation = "https://docs.rs/mi-crate" # opcional (auto-generado)
 readme      = "README.md"                  # recomendado
-keywords    = ["text", "utils", "string"]  # máx. 5
+keywords    = ["text", "utils", "string"]  # máx. 5, de hasta 20 caracteres
 categories  = ["text-processing"]         # de la lista de crates.io
 exclude     = ["tests/fixtures/**", ".github/**"]  # no incluir en el crate
 
@@ -188,8 +189,9 @@ license-file = "LICENSE.txt"
 # 1. Crear cuenta en crates.io y obtener API token
 #    → https://crates.io/settings/tokens
 
-# 2. Autenticarse localmente
-cargo login <API_TOKEN>
+# 2. Autenticarse: pide el token por teclado
+#    (como argumento quedaría en el historial de la terminal)
+cargo login
 
 # 3. Simular la publicación (no sube nada)
 cargo publish --dry-run
@@ -200,28 +202,32 @@ cargo package --list
 # 5. Si todo está bien, publicar
 cargo publish
 
-# Publicar una versión específica
+# En un workspace, publicar un solo paquete
 cargo publish --package mi-crate
 ```
 
+Desde GitHub Actions no hace falta guardar un token: con [Trusted Publishing](https://crates.io/docs/trusted-publishing),
+`crates.io` da uno temporal al workflow que autorices.
+
 ### ¿Qué incluye el paquete publicado?
 
-Por defecto, Cargo incluye:
-- Todo lo rastreado por git
-- `Cargo.toml` y `Cargo.lock` (si existe)
-- El `src/` del crate
+Por defecto, todos los archivos de la carpeta del paquete que git no ignora, más `Cargo.toml` y
+`Cargo.lock`. Se ajusta en `Cargo.toml` con `exclude` (todo menos eso) o `include` (solo eso).
 
-Se excluye con `exclude` en `Cargo.toml` o con `.cargo_vcs_info.json`.
+Compruébalo siempre con `cargo package --list`: un `.env` publicado ya no se puede retirar.
 
 ---
 
 ## Reglas de `crates.io` — no olvidar
 
-1. **Los crates son permanentes**: una vez publicado, no puedes eliminar una versión
-   (solo "yank" — marcarlo como no recomendado, pero sigue descargable)
-2. **El nombre es primero en llegar**: si `mi-crate` ya existe, no puedes usarlo
-3. **La versión solo sube**: `0.1.0 → 0.1.1` pero nunca `0.1.1 → 0.1.0`
+1. **Una versión es permanente**: no se puede sustituir ni reutilizar su número. `cargo yank` evita que
+   proyectos nuevos la elijan, pero sigue descargable para quien ya la tiene en su `Cargo.lock`
+2. **Borrar el crate entero** solo se puede en casos limitados: en las primeras 72 horas, o después si tiene
+   un único dueño, pocas descargas y ningún crate que dependa de él
+3. **El nombre es de quien llega primero**
 4. **Máximo 10 MB** por publicación
+
+Un secreto publicado hay que revocarlo: `yank` no lo borra.
 
 ```bash
 # Si publicas accidentalmente una versión con bugs:
@@ -241,7 +247,6 @@ cargo build --release
 
 # Tests pasan (incluidos doctests)
 cargo test
-cargo test --doc
 
 # Clippy sin warnings
 cargo clippy -- -D warnings
@@ -250,7 +255,7 @@ cargo clippy -- -D warnings
 cargo fmt --check
 
 # Documentación generada sin warnings
-cargo doc --no-deps 2>&1 | grep -i warning
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 
 # Simulación de publicación
 cargo publish --dry-run
@@ -265,9 +270,10 @@ cargo package --list
 
 | Aspecto | Rust (crates.io) | npm | PyPI |
 |---------|-----------------|-----|------|
-| Versiones permanentes | Sí (solo yank) | No (unpublish posible) | Sí |
-| Semver obligatorio | Convención fuerte | Convención | No |
+| Borrar una versión | No, solo `yank` | Sí, con límites tras 72 horas | Sí |
+| Reutilizar un número de versión | No | No | No |
+| Semver | Convención que Cargo da por hecha | Convención | No: usa PEP 440 |
 | Docs automáticas | docs.rs | No | Read the Docs (manual) |
 | Auditoría CVE | `cargo audit` | `npm audit` | `pip-audit` |
 | Namespace | Global (sin scope) | `@scope/paquete` | Global |
-| Autenticación | Token de API | Token de API | Usuario+contraseña o token |
+| Publicar desde el CI sin token fijo | Trusted Publishing | Trusted Publishing | Trusted Publishing |

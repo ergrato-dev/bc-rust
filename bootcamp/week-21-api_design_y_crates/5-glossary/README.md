@@ -5,6 +5,8 @@
 | **API Guidelines** | Reglas de diseño oficiales de Rust para APIs consistentes y ergonómicas |
 | **Semver** | Semantic Versioning: MAJOR.MINOR.PATCH — reglas de compatibilidad |
 | **Breaking change** | Cambio que rompe la compatibilidad con código existente → bump de MAJOR |
+| **`#[non_exhaustive]`** | Atributo que permite añadir variantes o campos sin romper a quien usa el crate |
+| **Yank** | Retirar una versión para proyectos nuevos; sigue descargable para quien ya la usa |
 | **Patrón Builder** | Construcción paso a paso de objetos complejos con métodos encadenables |
 | **Typestate** | Patrón que codifica estados en el sistema de tipos para validar en compile-time |
 | **Newtype** | Wrapper de un solo campo que da identidad semántica a un tipo primitivo |

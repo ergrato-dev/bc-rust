@@ -14,7 +14,7 @@
 
 ## Mapa Conceptual
 
-```
+```text
 Diseño de APIs y crates.io
 │
 ├── Rust API Guidelines
@@ -22,11 +22,12 @@ Diseño de APIs y crates.io
 │   ├── Tipos genéricos — impl Into<T>, impl AsRef<T>
 │   ├── Newtype pattern — semántica sobre primitivos
 │   ├── Métodos vs. funciones — cuándo usar cada uno
-│   └── Consistencia: new, default, from, into, as_*
+│   ├── Consistencia: new, default, from, into, as_*
+│   └── #[non_exhaustive] — crecer sin romper
 │
 ├── Patrón Builder
 │   ├── Builder clásico — campos con Option<T>
-│   ├── Builder typestate — estados en phantom types
+│   ├── Builder typestate — el estado es un parámetro de tipo
 │   ├── Fluent interface — métodos que retornan Self
 │   └── Validación en build() → Result<T, E>
 │
@@ -68,7 +69,7 @@ Diseño de APIs y crates.io
 
 ## Progresión de Aprendizaje
 
-```
+```text
 Semana 18 (Macros)
     └── Semana 19 (unsafe)
             └── Semana 20 (FFI)

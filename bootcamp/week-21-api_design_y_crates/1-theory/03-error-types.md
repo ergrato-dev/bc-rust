@@ -8,7 +8,7 @@ Rust tiene dos enfoques principales para errores:
 |-------|----------|-------------|
 | `thiserror` | Definir tipos de error de librería | Librerías públicas — el caller debe poder distinguir variantes |
 | `anyhow` | Manejar errores en aplicaciones | Binarios y aplicaciones — solo importa el mensaje |
-| Estándar (`std::error::Error`) | Base trait | Siempre implementada por ambos |
+| Estándar (`std::error::Error`) | El trait base | `thiserror` lo implementa por ti; `anyhow` acepta cualquier tipo que lo implemente |
 
 **Regla de oro**: librerías usan `thiserror`, aplicaciones usan `anyhow`.
 
@@ -18,7 +18,8 @@ Rust tiene dos enfoques principales para errores:
 
 Para que un tipo sea "un error", debe implementar:
 
-```rust
+```rust,ignore
+// Simplificado
 pub trait Error: Debug + Display {
     fn source(&self) -> Option<&(dyn Error + 'static)> { None }
 }
@@ -40,7 +41,7 @@ impl fmt::Display for MiError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             MiError::NoEncontrado(s) => write!(f, "no encontrado: {s}"),
-            MiError::Io(e) => write!(f, "error de I/O: {e}"),
+            MiError::Io(_) => write!(f, "error de I/O"),
         }
     }
 }
@@ -72,11 +73,15 @@ pub enum MiError {
     #[error("no encontrado: {0}")]
     NoEncontrado(String),
 
-    #[error("error de I/O: {0}")]
-    #[from]
-    Io(#[source] std::io::Error),
+    #[error("error de I/O")]
+    Io(#[from] std::io::Error),
 }
 ```
+
+`#[from]` va **en el campo**, no en la variante, e incluye `#[source]`.
+
+El mensaje no repite el error de origen: quien recorra `source()`, como hace `anyhow`, lo imprimiría
+dos veces. Elige una de las dos: ponerlo en el mensaje o devolverlo en `source()`.
 
 ### Atributos de `thiserror`
 
@@ -85,16 +90,18 @@ pub enum MiError {
 | `#[error("mensaje")]` | Implementa `Display` | `#[error("tiempo agotado")]` |
 | `#[error("{0}")]` | Interpola primer campo | `#[error("error: {0}")]` |
 | `#[error("{campo}")]` | Interpola campo nombrado | `#[error("inválido: {valor}")]` |
-| `#[from]` | Genera `From<T>` automáticamente | Ver arriba |
+| `#[from]` | Genera `From<T>` y marca la fuente | `Io(#[from] io::Error)` |
+| `#[error(transparent)]` | Usa el mensaje y la fuente del error interno | `Otro(#[from] anyhow::Error)` |
 | `#[source]` | Marca el campo como fuente del error | Habilita `.source()` |
 
 ---
 
 ## Diseño de jerarquías de error
 
-### Errores simples — una sola variante
+### Errores simples — sin otro error dentro
 
 ```rust
+# use thiserror::Error;
 #[derive(Debug, Error)]
 pub enum ParseError {
     #[error("se esperaba un número, encontré '{0}'")]
@@ -108,16 +115,15 @@ pub enum ParseError {
 ### Errores compuestos — wrappear errores de dependencias
 
 ```rust
+# use thiserror::Error;
 #[derive(Debug, Error)]
+#[non_exhaustive] // añadir variantes no romperá a nadie
 pub enum AppError {
-    #[error("error de base de datos: {0}")]
-    Db(#[from] sqlx::Error),
-
-    #[error("error de I/O: {0}")]
+    #[error("no se pudo leer el archivo")]
     Io(#[from] std::io::Error),
 
-    #[error("error de serialización: {0}")]
-    Json(#[from] serde_json::Error),
+    #[error("el puerto no es un número")]
+    Puerto(#[from] std::num::ParseIntError),
 
     #[error("configuración inválida: {campo} — {motivo}")]
     ConfigInvalida { campo: String, motivo: String },
@@ -130,7 +136,7 @@ pub enum AppError {
 
 Una librería bien diseñada separa:
 
-```
+```text
 mi_libreria/
 ├── src/
 │   ├── lib.rs
@@ -139,7 +145,7 @@ mi_libreria/
 │       └── error.rs   ← Errores INTERNOS (no expuestos)
 ```
 
-```rust
+```rust,ignore
 // error.rs — API pública
 pub use crate::internal::error::InternalError;  // ❌ No exponer internos
 
@@ -161,6 +167,10 @@ impl From<InternalParseError> for LibError {
 }
 ```
 
+`#[from]` también expone: con `Db(#[from] sqlx::Error)`, el tipo de `sqlx` forma parte de tu API, y
+subir su versión mayor es un cambio rompedor en la tuya. En una librería, resérvalo para tipos de
+`std` o de dependencias que aceptes como públicas.
+
 ---
 
 ## El operador `?` con tipos de error custom
@@ -168,16 +178,24 @@ impl From<InternalParseError> for LibError {
 Con `#[from]`, el operador `?` convierte automáticamente:
 
 ```rust
+# use thiserror::Error;
+# #[derive(Debug, Error)]
+# pub enum AppError {
+#     #[error("no se pudo leer el archivo")]
+#     Io(#[from] std::io::Error),
+#     #[error("el puerto no es un número")]
+#     Puerto(#[from] std::num::ParseIntError),
+# }
 use std::fs;
 
-pub fn leer_config(path: &str) -> Result<Config, AppError> {
+pub fn leer_puerto(ruta: &str) -> Result<u16, AppError> {
     // std::io::Error → AppError::Io gracias a #[from]
-    let contenido = fs::read_to_string(path)?;
+    let contenido = fs::read_to_string(ruta)?;
 
-    // serde_json::Error → AppError::Json gracias a #[from]
-    let config: Config = serde_json::from_str(&contenido)?;
+    // ParseIntError → AppError::Puerto gracias a #[from]
+    let puerto = contenido.trim().parse()?;
 
-    Ok(config)
+    Ok(puerto)
 }
 ```
 
@@ -187,8 +205,8 @@ Sin `#[from]`, necesitarías `.map_err(AppError::Io)?` en cada lugar.
 
 ## `anyhow` — para aplicaciones y binarios
 
-```rust
-// Cargo.toml: anyhow = "1.0.97"
+```rust,ignore
+// Cargo.toml: anyhow = "1.0.104"
 use anyhow::{Context, Result};
 
 fn main() -> Result<()> {
@@ -205,12 +223,13 @@ fn main() -> Result<()> {
 }
 ```
 
-`anyhow` construye cadenas de contexto:
-```
-Error: al ejecutar la aplicación
+`anyhow` construye cadenas de contexto. Si no existe el archivo:
+
+```text
+Error: al leer la configuración
 
 Caused by:
-    0: al leer la configuración
+    0: no se pudo leer el archivo
     1: No such file or directory (os error 2)
 ```
 
@@ -221,16 +240,18 @@ Caused by:
 Errores que modelan situaciones del negocio (no solo técnicas):
 
 ```rust
+# use thiserror::Error;
+// Importes en céntimos: f64 no representa bien el dinero
 #[derive(Debug, Error, PartialEq)]
 pub enum PagoError {
-    #[error("saldo insuficiente: disponible {disponible:.2}, requerido {requerido:.2}")]
-    SaldoInsuficiente { disponible: f64, requerido: f64 },
+    #[error("saldo insuficiente: disponible {disponible}, requerido {requerido}")]
+    SaldoInsuficiente { disponible: u64, requerido: u64 },
 
     #[error("tarjeta expirada desde {mes:02}/{anio}")]
     TarjetaExpirada { mes: u32, anio: u32 },
 
-    #[error("límite diario de {limite:.2} alcanzado")]
-    LimiteDiarioAlcanzado { limite: f64 },
+    #[error("límite diario de {limite} alcanzado")]
+    LimiteDiarioAlcanzado { limite: u64 },
 
     #[error("transacción duplicada: id={id}")]
     TransaccionDuplicada { id: String },
@@ -240,7 +261,7 @@ pub enum PagoError {
 Estos errores son parte de la API pública y el caller puede hacer `match`
 para tratarlos de forma específica:
 
-```rust
+```rust,ignore
 match procesar_pago(monto, tarjeta) {
     Ok(confirmacion) => confirmar_al_usuario(&confirmacion),
     Err(PagoError::SaldoInsuficiente { disponible, .. }) => {
@@ -259,28 +280,30 @@ match procesar_pago(monto, tarjeta) {
 
 Los tipos de error con `PartialEq` se pueden verificar directamente:
 
-```rust
+```rust,ignore
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn error_saldo_insuficiente() {
-        let res = procesar_pago(1000.0, saldo_disponible: 50.0);
+        let res = cobrar(1000, 50); // importe, saldo
         assert_eq!(
             res.unwrap_err(),
-            PagoError::SaldoInsuficiente { disponible: 50.0, requerido: 1000.0 }
+            PagoError::SaldoInsuficiente { disponible: 50, requerido: 1000 }
         );
     }
 
     #[test]
     fn error_display_es_descriptivo() {
-        let e = PagoError::SaldoInsuficiente { disponible: 50.0, requerido: 100.0 };
-        assert!(e.to_string().contains("50.00"));
-        assert!(e.to_string().contains("100.00"));
+        let e = PagoError::SaldoInsuficiente { disponible: 50, requerido: 100 };
+        assert!(e.to_string().contains("50"));
+        assert!(e.to_string().contains("100"));
     }
 }
 ```
+
+`std::io::Error` no implementa `PartialEq`: si una variante lo contiene, compara con `matches!`.
 
 ---
 
@@ -293,4 +316,5 @@ Antes de publicar tu crate, verifica:
 - [ ] Los errores son `PartialEq` cuando es posible (facilita tests)
 - [ ] Los errores internos no se exponen en la API pública
 - [ ] Hay tests para cada variante de error
-- [ ] Los errores de terceros se convierten a errores propios con `#[from]`
+- [ ] Los errores de terceros se convierten a errores propios; con `#[from]`, solo si aceptas exponerlos
+- [ ] El enum de error lleva `#[non_exhaustive]`

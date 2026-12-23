@@ -42,9 +42,9 @@
   <text x="234" y="82" class="patch">PATCH</text>
 
   <!-- Descripciones -->
-  <text x="290" y="100" class="major">MAJOR</text><text x="340" y="100" class="body"> — Breaking change: eliminar/cambiar firma/variante enum</text>
-  <text x="290" y="118" class="minor">MINOR</text><text x="340" y="118" class="body"> — Nueva funcionalidad compatible hacia atrás</text>
-  <text x="290" y="136" class="patch">PATCH</text><text x="340" y="136" class="body"> — Corrección de bug, sin nuevas funciones</text>
+  <text x="290" y="100" xml:space="preserve"><tspan class="major">MAJOR</tspan><tspan class="body"> — Breaking change: eliminar o cambiar la firma</tspan></text>
+  <text x="290" y="118" xml:space="preserve"><tspan class="minor">MINOR</tspan><tspan class="body"> — Nueva funcionalidad compatible hacia atrás</tspan></text>
+  <text x="290" y="136" xml:space="preserve"><tspan class="patch">PATCH</tspan><tspan class="body"> — Corrección de bug, sin nuevas funciones</tspan></text>
   <text x="290" y="154" class="small">Versión 0.y.z: 0.y se comporta como MAJOR (pre-estable)</text>
 
   <!-- ── Flujo de versiones ── -->
@@ -64,7 +64,7 @@
   <circle cx="160" cy="250" r="6" fill="#dcdcaa"/>
   <text x="150" y="270" class="minor">0.2.0</text>
   <text x="144" y="284" class="small">+ nuevas fns</text>
-  <text x="144" y="296" class="small">compatible</text>
+  <text x="144" y="296" class="small">o cambio rompedor</text>
 
   <circle cx="255" cy="250" r="6" fill="#4ec9b0"/>
   <text x="245" y="270" class="patch">0.2.1</text>
@@ -83,12 +83,12 @@
   <rect x="448" y="196" width="392" height="14" fill="#2d2d2d"/>
   <text x="464" y="201" class="label" font-weight="bold">CHANGELOG.md — Keep a Changelog</text>
 
-  <text x="458" y="222" class="comment">## [0.2.0] — 2026-05-21</text>
+  <text x="458" y="222" class="comment">## [1.2.0] - 2026-05-21</text>
   <text x="458" y="238" class="comment">### Added</text>
-  <text x="458" y="254" class="comment">- `con_precision(usize)` — nuevo constructor</text>
-  <text x="458" y="270" class="comment">### Changed</text>
-  <text x="458" y="286" class="comment">- `dividir` ahora retorna Result&lt;f64, Error&gt;</text>
-  <text x="458" y="302" class="comment">## [0.1.0] — 2026-04-15</text>
+  <text x="458" y="254" class="comment">- `distancia_km`, en kilómetros</text>
+  <text x="458" y="270" class="comment">### Deprecated</text>
+  <text x="458" y="286" class="comment">- `distancia`: usa `distancia_km`</text>
+  <text x="458" y="302" class="comment">## [1.1.0] - 2026-04-15</text>
 
   <!-- ── #[deprecated] ── -->
   <rect x="20" y="330" width="408" height="110" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>
@@ -96,8 +96,8 @@
   <rect x="20" y="344" width="408" height="14" fill="#2d2d2d"/>
   <text x="36" y="349" class="label" font-weight="bold">#[deprecated] — marcar API obsoleta</text>
 
-  <text x="30" y="372" class="attr">#[deprecated(since = </text><text x="154" y="372" class="str">"0.2.0"</text><text x="192" y="372" class="attr">, note = </text><text x="232" y="372" class="str">"Usa `nueva_fn`"</text><text x="314" y="372" class="attr">)]</text>
-  <text x="30" y="388" class="kw">pub fn </text><text x="64" y="388" class="fn">funcion_antigua</text><text x="140" y="388" class="code">(...) { ... }</text>
+  <text x="30" y="372" xml:space="preserve"><tspan class="attr">#[deprecated(since = </tspan><tspan class="str">"1.2.0"</tspan><tspan class="attr">, note = </tspan><tspan class="str">"Usa `nueva_fn`"</tspan><tspan class="attr">)]</tspan></text>
+  <text x="30" y="388" xml:space="preserve"><tspan class="kw">pub fn </tspan><tspan class="fn">funcion_antigua</tspan><tspan class="code">(...) { ... }</tspan></text>
   <line x1="30" y1="400" x2="420" y2="400" stroke="#3c3c3c" stroke-width="1" stroke-dasharray="4,3"/>
   <text x="30" y="416" class="small">El caller recibe:</text>
   <text x="30" y="430" class="small" fill="#dcdcaa">warning: use of deprecated function `funcion_antigua`: Usa `nueva_fn`</text>
@@ -106,12 +106,12 @@
   <rect x="448" y="330" width="392" height="110" rx="6" fill="#252526" stroke="#CE422B" stroke-width="1"/>
   <rect x="448" y="330" width="392" height="28" rx="6" fill="#2d2d2d"/>
   <rect x="448" y="344" width="392" height="14" fill="#2d2d2d"/>
-  <text x="464" y="349" class="label" font-weight="bold">Cargo.toml — metadata obligatoria</text>
+  <text x="464" y="349" class="label" font-weight="bold">Cargo.toml — metadatos</text>
 
-  <text x="458" y="372" class="code">description = </text><text x="540" y="372" class="str">"Utilidades de texto"</text>
-  <text x="458" y="388" class="code">license     = </text><text x="540" y="388" class="str">"MIT OR Apache-2.0"</text>
-  <text x="458" y="404" class="code">keywords    = [</text><text x="532" y="404" class="str">"text"</text><text x="562" y="404" class="code">, </text><text x="568" y="404" class="str">"utils"</text><text x="601" y="404" class="code">]  </text><text x="620" y="404" class="comment">// máx. 5</text>
-  <text x="458" y="420" class="code">categories  = [</text><text x="534" y="420" class="str">"text-processing"</text><text x="636" y="420" class="code">]</text>
+  <text x="458" y="372" xml:space="preserve"><tspan class="code">description = </tspan><tspan class="str">"Utilidades de texto"</tspan></text>
+  <text x="458" y="388" xml:space="preserve"><tspan class="code">license     = </tspan><tspan class="str">"MIT OR Apache-2.0"</tspan></text>
+  <text x="458" y="404" xml:space="preserve"><tspan class="code">keywords    = [</tspan><tspan class="str">"text"</tspan><tspan class="code">, </tspan><tspan class="str">"utils"</tspan><tspan class="code">]  </tspan><tspan class="comment">// máx. 5</tspan></text>
+  <text x="458" y="420" xml:space="preserve"><tspan class="code">categories  = [</tspan><tspan class="str">"text-processing"</tspan><tspan class="code">]</tspan></text>
   <text x="458" y="432" class="small">Sin description o license → cargo publish rechaza</text>
 
   <!-- ── Flujo de publicación ── -->

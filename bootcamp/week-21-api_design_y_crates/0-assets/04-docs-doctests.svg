@@ -40,7 +40,7 @@
 
   <!-- /// -->
   <rect x="30" y="186" width="248" height="56" rx="3" fill="#1e1e1e"/>
-  <text x="40" y="202" class="doc">/// Convierte texto a slug.</text>
+  <text x="40" y="202" class="doc">/// Iniciales de un nombre.</text>
   <text x="40" y="218" class="doc">/// # Examples</text>
   <text x="40" y="234" class="doc">/// ```</text>
   <text x="36" y="253" class="small">↑ outer doc — documenta el ítem siguiente</text>
@@ -72,7 +72,7 @@
   <text x="316" y="230" class="doc">/// [`Error::Variante`]</text>
   <text x="414" y="230" class="small"> — link a variante</text>
   <text x="316" y="248" class="small">Los links se verifican en compilación</text>
-  <text x="316" y="260" class="small">de docs → error si el ítem no existe</text>
+  <text x="316" y="260" class="small">de docs → aviso si el ítem no existe</text>
 
   <!-- Columna derecha: directivas doctest -->
   <rect x="594" y="72" width="246" height="196" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>
@@ -105,18 +105,18 @@
   <rect x="20" y="296" width="560" height="14" fill="#2d2d2d"/>
   <text x="36" y="301" class="label" font-weight="bold">Ejemplo completo con doctests</text>
 
-  <text x="30" y="324" class="doc">/// Calcula el factorial de `n`.</text>
+  <text x="30" y="324" class="doc">/// Porcentaje de `parte` sobre `total`.</text>
   <text x="30" y="340" class="doc">///</text>
   <text x="30" y="356" class="doc">/// # Examples</text>
   <text x="30" y="372" class="doc">///</text>
   <text x="30" y="388" class="doc">/// ```</text>
-  <text x="30" y="404" class="doc">/// </text><text x="52" y="404" class="doc"># </text><text x="62" y="404" class="kw">use </text><text x="80" y="404" class="ty">mi_crate</text><text x="120" y="404" class="doc">::</text><text x="125" y="404" class="fn">factorial</text><text x="165" y="404" class="doc">;   </text><text x="196" y="404" class="comment">// # oculta la línea</text>
-  <text x="30" y="420" class="doc">/// </text><text x="52" y="420" class="fn">assert_eq!</text><text x="100" y="420" class="code">(</text><text x="104" y="420" class="fn">factorial</text><text x="143" y="420" class="code">(</text><text x="147" y="420" class="ty">5</text><text x="153" y="420" class="code">), </text><text x="162" y="420" class="ty">120</text><text x="174" y="420" class="code">);</text>
+  <text x="30" y="404" xml:space="preserve"><tspan class="doc">/// </tspan><tspan class="doc"># </tspan><tspan class="kw">use </tspan><tspan class="ty">mi_crate</tspan><tspan class="doc">::</tspan><tspan class="fn">porcentaje</tspan><tspan class="doc">;   </tspan><tspan class="comment">// # oculta la línea</tspan></text>
+  <text x="30" y="420" xml:space="preserve"><tspan class="doc">/// </tspan><tspan class="fn">assert_eq!</tspan><tspan class="code">(</tspan><tspan class="fn">porcentaje</tspan><tspan class="code">(</tspan><tspan class="ty">1, 4</tspan><tspan class="code">), </tspan><tspan class="ty">25</tspan><tspan class="code">);</tspan></text>
   <text x="30" y="436" class="doc">/// ```</text>
   <text x="30" y="452" class="doc">///</text>
   <text x="30" y="468" class="doc">/// # Panics</text>
-  <text x="30" y="484" class="doc">/// Panics si `n &gt; 20` (overflow de u64).</text>
-  <text x="30" y="500" class="kw">pub fn </text><text x="64" y="500" class="fn">factorial</text><text x="100" y="500" class="code">(n: </text><text x="120" y="500" class="ty">u64</text><text x="136" y="500" class="code">) → </text><text x="156" y="500" class="ty">u64</text><text x="172" y="500" class="code"> { ... }</text>
+  <text x="30" y="484" class="doc">/// Si `total` es 0.</text>
+  <text x="30" y="500" xml:space="preserve"><tspan class="kw">pub fn </tspan><tspan class="fn">porcentaje</tspan><tspan class="code">(parte: u32, total: u32) → u32 { ... }</tspan></text>
 
   <!-- Columna: examples/ y deny(missing_docs) -->
   <rect x="598" y="282" width="242" height="224" rx="6" fill="#252526" stroke="#3c3c3c" stroke-width="1"/>

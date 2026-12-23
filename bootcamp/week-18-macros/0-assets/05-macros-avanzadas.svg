@@ -62,13 +62,13 @@
   <text x="8"   y="130" class="RL" text-anchor="middle" transform="rotate(-90,8,130)">INVOCACIÓN</text>
   <!-- A -->
   <text x="36"  y="122" class="P">#[derive(Describe)]</text>
-  <text x="36"  y="140" class="K">struct</text><text x="78" y="140" class="Tc"> Punto</text><text x="118" y="140" class="C"> { x: f64 }</text>
+  <text x="36" y="140" xml:space="preserve"><tspan class="K">struct</tspan><tspan class="Tc"> Punto</tspan><tspan class="C"> { x: f64 }</tspan></text>
   <!-- B -->
   <text x="306" y="122" class="P">#[log_call]</text>
-  <text x="306" y="140" class="K">fn</text><text x="324" y="140" class="Y"> suma</text><text x="360" y="140" class="C">(a: i32) -&gt; i32 {</text>
+  <text x="306" y="140" xml:space="preserve"><tspan class="K">fn</tspan><tspan class="Y"> suma</tspan><tspan class="C">(a: i32) -&gt; i32 {</tspan></text>
   <text x="306" y="148" class="C">  a + 1 }</text>
   <!-- C -->
-  <text x="576" y="122" class="Y">sql!</text><text x="606" y="122" class="C"> (SELECT * FROM t</text>
+  <text x="576" y="122" xml:space="preserve"><tspan class="Y">sql!</tspan><tspan class="C"> (SELECT * FROM t</tspan></text>
   <text x="576" y="140" class="C">      WHERE id = {id})</text>
 
   <!-- ROW 2: firma y=158-210 -->
@@ -78,15 +78,15 @@
   <text x="8"   y="186" class="RL" text-anchor="middle" transform="rotate(-90,8,186)">FIRMA</text>
   <!-- A -->
   <text x="36"  y="173" class="K">#[proc_macro_derive(X)]</text>
-  <text x="36"  y="189" class="K">pub fn</text><text x="77" y="189" class="Y"> x</text><text x="91" y="189" class="C">(input: TS) -&gt; TS</text>
+  <text x="36" y="189" xml:space="preserve"><tspan class="K">pub fn</tspan><tspan class="Y"> x</tspan><tspan class="C">(input: TS) -&gt; TS</tspan></text>
   <text x="36"  y="203" class="G">// TS = proc_macro::TokenStream</text>
   <!-- B -->
   <text x="306" y="173" class="K">#[proc_macro_attribute]</text>
-  <text x="306" y="189" class="K">pub fn</text><text x="347" y="189" class="Y"> x</text><text x="361" y="189" class="C">(attr: TS, item: TS)</text>
+  <text x="306" y="189" xml:space="preserve"><tspan class="K">pub fn</tspan><tspan class="Y"> x</tspan><tspan class="C">(attr: TS, item: TS)</tspan></text>
   <text x="306" y="203" class="C">    -&gt; TS</text>
   <!-- C -->
   <text x="576" y="173" class="K">#[proc_macro]</text>
-  <text x="576" y="189" class="K">pub fn</text><text x="617" y="189" class="Y"> x</text><text x="631" y="189" class="C">(input: TS) -&gt; TS</text>
+  <text x="576" y="189" xml:space="preserve"><tspan class="K">pub fn</tspan><tspan class="Y"> x</tspan><tspan class="C">(input: TS) -&gt; TS</tspan></text>
   <text x="576" y="203" class="G">// igual que derive</text>
 
   <!-- ROW 3: qué recibe y=217-263 -->

@@ -2,11 +2,7 @@
 name        = "project-my-crate"
 version     = "0.1.0"
 edition     = "2024"
-description = "Librería de utilidades de texto — proyecto bootcamp semana 21"
-license     = "MIT"
-keywords    = ["text", "utils", "bootcamp"]
-categories  = ["text-processing"]
-repository  = "https://github.com/ergrato-dev/bc-rust"
+# TODO: añade los metadatos que exige crates.io y los recomendados
 
 [dependencies]
 thiserror.workspace = true

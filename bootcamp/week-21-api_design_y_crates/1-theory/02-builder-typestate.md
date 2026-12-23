@@ -4,25 +4,24 @@
 
 Los constructores con muchos argumentos son frágiles:
 
-```rust
+```rust,ignore
 // ❌ 6 parámetros: difícil de leer, fácil de confundir orden
 fn crear_servidor(host: String, puerto: u16, workers: usize,
                   timeout_ms: u64, reintentos: u32, tls: bool) -> Servidor { ... }
 
-// Llamada confusa — ¿qué era el 5? ¿y el 6?
+// Llamada confusa: ¿qué era el 4? ¿y el 3?
 crear_servidor("0.0.0.0".into(), 8080, 4, 5000, 3, true);
 ```
 
 El **patrón Builder** resuelve esto:
 
-```rust
+```rust,ignore
 // ✅ Fluent interface — cada llamada documenta su intención
 let servidor = ServidorBuilder::new()
     .host("0.0.0.0")
     .puerto(8080)
     .workers(4)
     .timeout_ms(5000)
-    .reintentos(3)
     .tls(true)
     .build()?;
 ```
@@ -56,7 +55,8 @@ pub struct Servidor {
 /// # Examples
 ///
 /// ```
-/// # use mi_modulo::ServidorBuilder;
+/// use mi_crate::ServidorBuilder;
+///
 /// let srv = ServidorBuilder::new()
 ///     .host("127.0.0.1")
 ///     .puerto(8080)
@@ -126,7 +126,7 @@ impl ServidorBuilder {
 
 ### Diagrama de flujo del Builder clásico
 
-```
+```text
 ServidorBuilder::new()
         │
         ▼  .host("0.0.0.0")
@@ -152,109 +152,113 @@ ServidorBuilder::new()
 El Builder clásico valida en runtime. El **typestate** lo hace en **compile-time**:
 si olvidas especificar un campo obligatorio, tu programa no compila.
 
-```rust
-use std::marker::PhantomData;
+Cada estado es un tipo distinto. El que ya tiene el dato lo guarda dentro:
 
-// Estados como tipos vacíos (zero-cost abstraction)
-pub struct SinUrl;
-pub struct ConUrl(String);
-pub struct SinMetodo;
-pub struct ConMetodo(String);
+```rust
+pub struct SinDestino;
+pub struct ConDestino(String);
+pub struct SinAsunto;
+pub struct ConAsunto(String);
 ```
 
 ### Implementación completa
 
 ```rust
-pub struct RequestBuilder<U, M> {
-    url:     U,
-    metodo:  M,
-    headers: Vec<(String, String)>,
-    cuerpo:  Option<String>,
-    _marker: PhantomData<(U, M)>,
+# pub struct SinDestino;
+# pub struct ConDestino(String);
+# pub struct SinAsunto;
+# pub struct ConAsunto(String);
+pub struct Correo {
+    pub destino: String,
+    pub asunto: String,
+    pub copias: Vec<String>,
 }
 
-// Estado inicial: sin URL y sin método
-impl RequestBuilder<SinUrl, SinMetodo> {
+pub struct CorreoBuilder<D, A> {
+    destino: D,
+    asunto: A,
+    copias: Vec<String>,
+}
+
+// Estado inicial: faltan los dos datos obligatorios
+impl CorreoBuilder<SinDestino, SinAsunto> {
     pub fn new() -> Self {
-        RequestBuilder {
-            url:     SinUrl,
-            metodo:  SinMetodo,
-            headers: Vec::new(),
-            cuerpo:  None,
-            _marker: PhantomData,
+        CorreoBuilder { destino: SinDestino, asunto: SinAsunto, copias: Vec::new() }
+    }
+}
+
+// Transición: indicar el destino, esté o no el asunto
+impl<A> CorreoBuilder<SinDestino, A> {
+    pub fn destino(self, destino: impl Into<String>) -> CorreoBuilder<ConDestino, A> {
+        CorreoBuilder {
+            destino: ConDestino(destino.into()),
+            asunto: self.asunto,
+            copias: self.copias,
         }
     }
 }
 
-impl Default for RequestBuilder<SinUrl, SinMetodo> {
-    fn default() -> Self { Self::new() }
-}
-
-// Transición: agregar URL (cualquier estado de método)
-impl<M> RequestBuilder<SinUrl, M> {
-    pub fn url(self, url: impl Into<String>) -> RequestBuilder<ConUrl, M> {
-        RequestBuilder {
-            url:     ConUrl(url.into()),
-            metodo:  self.metodo,
-            headers: self.headers,
-            cuerpo:  self.cuerpo,
-            _marker: PhantomData,
+// Transición: indicar el asunto, esté o no el destino
+impl<D> CorreoBuilder<D, SinAsunto> {
+    pub fn asunto(self, asunto: impl Into<String>) -> CorreoBuilder<D, ConAsunto> {
+        CorreoBuilder {
+            destino: self.destino,
+            asunto: ConAsunto(asunto.into()),
+            copias: self.copias,
         }
     }
 }
 
-// Transición: agregar método (cualquier estado de URL)
-impl<U> RequestBuilder<U, SinMetodo> {
-    pub fn metodo(self, m: impl Into<String>) -> RequestBuilder<U, ConMetodo> {
-        RequestBuilder {
-            url:     self.url,
-            metodo:  ConMetodo(m.into()),
-            headers: self.headers,
-            cuerpo:  self.cuerpo,
-            _marker: PhantomData,
-        }
-    }
-}
-
-// Headers y cuerpo: disponibles en cualquier estado (no cambian el typestate)
-impl<U, M> RequestBuilder<U, M> {
-    pub fn header(mut self, k: impl Into<String>, v: impl Into<String>) -> Self {
-        self.headers.push((k.into(), v.into()));
-        self
-    }
-
-    pub fn cuerpo(mut self, c: impl Into<String>) -> Self {
-        self.cuerpo = Some(c.into());
+// Opcional: disponible en cualquier estado, y no lo cambia
+impl<D, A> CorreoBuilder<D, A> {
+    pub fn copia(mut self, correo: impl Into<String>) -> Self {
+        self.copias.push(correo.into());
         self
     }
 }
 
-// build() SOLO disponible cuando URL y Método están presentes
-impl RequestBuilder<ConUrl, ConMetodo> {
-    pub fn build(self) -> Request {
-        Request {
-            url:     self.url.0,
-            metodo:  self.metodo.0,
-            headers: self.headers,
-            cuerpo:  self.cuerpo,
-        }
+// build() solo existe cuando están los dos
+impl CorreoBuilder<ConDestino, ConAsunto> {
+    pub fn build(self) -> Correo {
+        Correo { destino: self.destino.0, asunto: self.asunto.0, copias: self.copias }
     }
 }
+
+let correo = CorreoBuilder::new()
+    .asunto("Reunión")
+    .destino("ana@example.com")
+    .build(); // sin Result: no puede fallar
+assert_eq!(correo.asunto, "Reunión");
 ```
 
-### El typestate en acción
+Si falta el destino, el compilador lo dice:
+
+```text
+error[E0599]: no method named `build` found for struct
+              `CorreoBuilder<SinDestino, ConAsunto>` in the current scope
+```
+
+### ¿Y `PhantomData`?
+
+Aquí no hace falta: los campos `destino` y `asunto` ya usan `D` y `A`. Se necesita cuando el estado
+**no guarda nada** y el parámetro no aparece en ningún campo:
 
 ```rust
-// ✅ Compila — tiene URL y método
-let req = RequestBuilder::new()
-    .url("https://api.example.com")
-    .metodo("GET")
-    .build();
+use std::marker::PhantomData;
 
-// ❌ Error de compilación — falta URL
-// RequestBuilder::new().metodo("GET").build();
-//                                      ^^^^ método `build` no existe en
-//                                      `RequestBuilder<SinUrl, ConMetodo>`
+pub struct Cerrada;
+pub struct Abierta;
+
+pub struct Puerta<Estado> {
+    aperturas: u32,
+    _estado: PhantomData<Estado>, // ocupa 0 bytes
+}
+
+impl Puerta<Cerrada> {
+    pub fn abrir(self) -> Puerta<Abierta> {
+        Puerta { aperturas: self.aperturas + 1, _estado: PhantomData }
+    }
+}
 ```
 
 ---
@@ -265,10 +269,10 @@ let req = RequestBuilder::new()
 |----------------|-----------------|-------------------|
 | Detección de errores | Runtime (`build()`) | Compile-time |
 | Complejidad de implementación | Baja | Media-Alta |
-| Mensajes de error | Descriptivos en runtime | Mensajes de tipo crípticos |
+| Mensajes de error | Los que escribas | Los del compilador, menos claros |
 | Campos opcionales | Natural con `Option<T>` | Natural (no cambian tipos) |
 | Campos obligatorios | Validados en `build()` | Imposible olvidar |
-| Número de tipos generados | 1 struct | N structs (uno por estado) |
+| Valida el contenido (host vacío) | Sí | No: solo que el dato esté |
 
 **¿Cuándo usar cada uno?**
 - **Clásico**: API pública de librería, muchos campos opcionales, errores descriptivos
@@ -276,42 +280,52 @@ let req = RequestBuilder::new()
 
 ---
 
-## Fluent Interface — por qué `self` (no `&mut self`)
+## Fluent Interface: `self` o `&mut self`
 
-Los métodos del builder retornan `Self` (ownership completo):
+Las dos formas permiten encadenar, si el método devuelve el builder:
 
 ```rust
-// ✅ Correcto — encadenamiento funciona
-pub fn host(mut self, host: impl Into<String>) -> Self {
-    self.host = Some(host.into());
-    self  // retorna ownership
+#[derive(Default)]
+pub struct PorValor { host: String }
+impl PorValor {
+    pub fn host(mut self, host: impl Into<String>) -> Self {
+        self.host = host.into();
+        self
+    }
 }
 
-// ❌ No permite encadenamiento
-pub fn host(&mut self, host: impl Into<String>) {
-    self.host = Some(host.into());
-    // retorna () — no se puede encadenar
+#[derive(Default)]
+pub struct PorReferencia { host: String }
+impl PorReferencia {
+    pub fn host(&mut self, host: impl Into<String>) -> &mut Self {
+        self.host = host.into();
+        self
+    }
 }
 ```
 
-El patrón `self → Self` es **zero-cost**: el compilador elimina las copias
-intermedias mediante NRVO (Named Return Value Optimization).
+| | `self` → `Self` | `&mut self` → `&mut Self` |
+|---|---|---|
+| Todo en una expresión | ✅ | ✅ |
+| Paso a paso, con un `if` | `b = b.host("x")` | `b.host("x");` |
+| `build` puede mover los datos | ✅ | ❌ Los clona, o recibe `&self` |
+| Typestate | ✅ | ❌ El tipo no puede cambiar |
+| Ejemplo | `thread::Builder` | `process::Command` |
 
 ---
 
 ## Ejercicio mental: ¿Qué compila?
 
-```rust
+```rust,ignore
 let b = ServidorBuilder::new();
 let b2 = b.host("localhost");
-// ¿Puedo usar `b` aquí? NO — fue movido a `b2`
+// ¿Puedo usar `b` aquí? No: se movió a `b2`
 
-// La forma correcta es encadenar:
+// Lo habitual es encadenar:
 let srv = ServidorBuilder::new()
     .host("localhost")
     .puerto(8080)
     .build()?;
 ```
 
-Esta restricción de ownership hace que el builder sea **memory-safe**: nunca
-puedes tener dos builders parciales apuntando al mismo dato.
+El movimiento evita seguir usando por error un builder a medias.

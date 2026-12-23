@@ -1,109 +1,47 @@
-//! # mi-crate — Utilidades de texto
+//! Utilidades de texto.
 //!
-//! Librería de utilidades de procesamiento de texto lista para publicar en `crates.io`.
-//!
-//! ## Uso rápido
-//!
-//! ```
-//! use project_my_crate::{slugify, truncate, count_words};
-//!
-//! assert_eq!(slugify("Hola Mundo"), "hola-mundo");
-//! assert_eq!(truncate("hola mundo", 4, "..."), "hola...");
-//! assert_eq!(count_words("uno dos tres"), 3);
-//! ```
+//! TODO: explica qué ofrece el crate y añade un doctest de uso rápido.
 
-#![deny(missing_docs)]
+// TODO: exige documentación en toda la API pública con el lint missing_docs.
 
 use thiserror::Error;
 
-/// Errores de la librería.
+/// Errores del crate.
+// TODO: haz que añadir una variante más adelante no sea un cambio rompedor.
 #[derive(Debug, Error, PartialEq)]
 pub enum TextError {
-    /// La cadena de entrada está vacía.
-    #[error("la cadena de entrada no puede estar vacía")]
-    EmptyInput,
-    /// El límite de truncado es inválido.
-    #[error("el límite {0} es mayor que la longitud del texto")]
-    InvalidLimit(usize),
+    /// El texto no contiene letras ni números.
+    #[error("TODO")]
+    EmptySlug,
 }
 
-/// Convierte un texto a formato slug (lowercase, espacios por guiones).
+/// Convierte un texto en un slug para una URL.
 ///
-/// # Examples
+/// Pasa a minúsculas y une con un guion cada grupo de letras o números. El
+/// resto de caracteres separa grupos. Las letras con tilde se conservan.
 ///
-/// ```
-/// use project_my_crate::slugify;
-///
-/// assert_eq!(slugify("Hola Mundo Rust"), "hola-mundo-rust");
-/// assert_eq!(slugify("  espacios  extra  "), "espacios-extra");
-/// ```
-///
-/// # Errors
-///
-/// Retorna [`TextError::EmptyInput`] si la cadena resultante está vacía.
-pub fn slugify(text: &str) -> String {
-    text
-        .split_whitespace()
-        .map(|w| w.to_lowercase())
-        .collect::<Vec<_>>()
-        .join("-")
+/// TODO: secciones `# Errors` y `# Examples`
+pub fn slugify(text: &str) -> Result<String, TextError> {
+    todo!("Separa por lo que no sea alfanumérico, descarta vacíos y une con guiones")
 }
 
-/// Trunca el texto a `limit` caracteres y agrega `suffix`.
+/// Recorta el texto a `limit` caracteres y añade `suffix` si recortó algo.
 ///
-/// # Examples
+/// `suffix` no cuenta para el límite.
 ///
-/// ```
-/// use project_my_crate::truncate;
-///
-/// assert_eq!(truncate("hola mundo", 4, "..."), "hola...");
-/// assert_eq!(truncate("corto", 10, "..."), "corto");
-/// ```
+/// TODO: sección `# Examples`
 pub fn truncate(text: &str, limit: usize, suffix: &str) -> String {
-    let chars: Vec<char> = text.chars().collect();
-    if chars.len() <= limit {
-        return text.to_string();
-    }
-    let truncated: String = chars[..limit].iter().collect();
-    format!("{truncated}{suffix}")
+    todo!("Recorta por caracteres, no por bytes")
 }
 
-/// Cuenta las palabras en el texto.
-///
-/// # Examples
-///
-/// ```
-/// use project_my_crate::count_words;
-///
-/// assert_eq!(count_words("uno dos tres"), 3);
-/// assert_eq!(count_words(""), 0);
-/// assert_eq!(count_words("  solo  una  "), 2);
-/// ```
+// TODO: documenta esta función, con un doctest
 pub fn count_words(text: &str) -> usize {
-    text.split_whitespace().count()
+    todo!("Cuenta las palabras")
 }
 
-/// Capitaliza la primera letra de cada palabra.
-///
-/// # Examples
-///
-/// ```
-/// use project_my_crate::title_case;
-///
-/// assert_eq!(title_case("hola mundo rust"), "Hola Mundo Rust");
-/// ```
+// TODO: documenta esta función, con un doctest
 pub fn title_case(text: &str) -> String {
-    text
-        .split_whitespace()
-        .map(|w| {
-            let mut chars = w.chars();
-            match chars.next() {
-                None => String::new(),
-                Some(c) => c.to_uppercase().to_string() + chars.as_str(),
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(" ")
+    todo!("Pasa a mayúscula la primera letra de cada palabra")
 }
 
 #[cfg(test)]
@@ -111,37 +49,49 @@ mod tests {
     use super::*;
 
     #[test]
-    fn slugify_basic() {
-        assert_eq!(slugify("Hola Mundo"), "hola-mundo");
+    fn slugify_joins_words() {
+        assert_eq!(slugify("Hola Mundo").as_deref(), Ok("hola-mundo"));
+        assert_eq!(slugify("  a   b  ").as_deref(), Ok("a-b"));
     }
 
     #[test]
-    fn slugify_extra_spaces() {
-        assert_eq!(slugify("  a  b  "), "a-b");
+    fn slugify_drops_punctuation() {
+        assert_eq!(slugify("¡Rust 1.99, ya!").as_deref(), Ok("rust-1-99-ya"));
+        assert_eq!(slugify("Año nuevo").as_deref(), Ok("año-nuevo"));
     }
 
     #[test]
-    fn truncate_short() {
-        assert_eq!(truncate("hola", 10, "..."), "hola");
+    fn slugify_rejects_empty_result() {
+        assert_eq!(slugify(""), Err(TextError::EmptySlug));
+        assert_eq!(slugify(" ¿?! "), Err(TextError::EmptySlug));
     }
 
     #[test]
-    fn truncate_long() {
+    fn error_has_a_message() {
+        assert!(TextError::EmptySlug.to_string().len() > 10);
+    }
+
+    #[test]
+    fn truncate_only_when_needed() {
+        assert_eq!(truncate("hola", 4, "..."), "hola");
         assert_eq!(truncate("hola mundo", 4, "..."), "hola...");
+        assert_eq!(truncate("hola", 0, ""), "");
     }
 
     #[test]
-    fn count_words_normal() {
-        assert_eq!(count_words("uno dos tres cuatro"), 4);
+    fn truncate_counts_chars_not_bytes() {
+        assert_eq!(truncate("ñandú", 2, "…"), "ña…");
     }
 
     #[test]
-    fn count_words_empty() {
+    fn count_words_ignores_extra_spaces() {
+        assert_eq!(count_words("  uno  dos\ntres "), 3);
         assert_eq!(count_words(""), 0);
     }
 
     #[test]
-    fn title_case_lowercase() {
+    fn title_case_capitalizes_each_word() {
         assert_eq!(title_case("hola mundo"), "Hola Mundo");
+        assert_eq!(title_case("élan ñandú"), "Élan Ñandú");
     }
 }

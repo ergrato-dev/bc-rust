@@ -56,16 +56,16 @@
   <text x="304" y="91" class="label" font-weight="bold">Conversiones Estándar</text>
 
   <text x="298" y="118" class="small">as_*  → barata, sin aloc, retorna &amp;ref</text>
-  <text x="298" y="134" class="kw">pub fn </text><text x="335" y="134" class="fn">as_str</text><text x="367" y="134" class="code">(&amp;self) → &amp;</text><text x="410" y="134" class="ty">str</text>
+  <text x="298" y="134" xml:space="preserve"><tspan class="kw">pub fn </tspan><tspan class="fn">as_str</tspan><tspan class="code">(&amp;self) → &amp;</tspan><tspan class="ty">str</tspan></text>
 
   <text x="298" y="155" class="small">to_*  → puede alocar, toma &amp;self</text>
-  <text x="298" y="171" class="kw">pub fn </text><text x="335" y="171" class="fn">to_string</text><text x="390" y="171" class="code">(&amp;self) → </text><text x="439" y="171" class="ty">String</text>
+  <text x="298" y="171" xml:space="preserve"><tspan class="kw">pub fn </tspan><tspan class="fn">to_string</tspan><tspan class="code">(&amp;self) → </tspan><tspan class="ty">String</tspan></text>
 
   <text x="298" y="192" class="small">into_* → consuma (ownership)</text>
-  <text x="298" y="208" class="kw">pub fn </text><text x="335" y="208" class="fn">into_bytes</text><text x="392" y="208" class="code">(self) → </text><text x="436" y="208" class="ty">Vec</text><text x="451" y="208" class="code">&lt;</text><text x="456" y="208" class="ty">u8</text><text x="467" y="208" class="code">&gt;</text>
+  <text x="298" y="208" xml:space="preserve"><tspan class="kw">pub fn </tspan><tspan class="fn">into_bytes</tspan><tspan class="code">(self) → </tspan><tspan class="ty">Vec</tspan><tspan class="code">&lt;</tspan><tspan class="ty">u8</tspan><tspan class="code">&gt;</tspan></text>
 
   <text x="298" y="229" class="small">impl Into&lt;T&gt; → acepta &amp;str Y String</text>
-  <text x="298" y="245" class="kw">fn </text><text x="313" y="245" class="fn">saludar</text><text x="348" y="245" class="code">(n: </text><text x="368" y="245" class="kw">impl </text><text x="390" y="245" class="ty">Into</text><text x="409" y="245" class="code">&lt;</text><text x="414" y="245" class="ty">String</text><text x="443" y="245" class="code">&gt;)</text>
+  <text x="298" y="245" xml:space="preserve"><tspan class="kw">fn </tspan><tspan class="fn">saludar</tspan><tspan class="code">(n: </tspan><tspan class="kw">impl </tspan><tspan class="ty">Into</tspan><tspan class="code">&lt;</tspan><tspan class="ty">String</tspan><tspan class="code">&gt;)</tspan></text>
 
   <text x="298" y="262" class="small">↑ acepta "hola", String::from("hola")</text>
 
@@ -77,15 +77,15 @@
 
   <!-- Mal ejemplo -->
   <text x="588" y="116" class="small" fill="#f44747">❌ Primitivos — confuso</text>
-  <text x="588" y="132" class="kw">fn </text><text x="603" y="132" class="fn">mover</text><text x="630" y="132" class="code">(x: </text><text x="651" y="132" class="ty">f64</text><text x="667" y="132" class="code">, y: </text><text x="691" y="132" class="ty">f64</text><text x="707" y="132" class="code">)</text>
+  <text x="588" y="132" xml:space="preserve"><tspan class="kw">fn </tspan><tspan class="fn">mover</tspan><tspan class="code">(x: </tspan><tspan class="ty">f64</tspan><tspan class="code">, y: </tspan><tspan class="ty">f64</tspan><tspan class="code">)</tspan></text>
 
   <line x1="588" y1="144" x2="830" y2="144" stroke="#3c3c3c" stroke-width="1" stroke-dasharray="4,3"/>
 
   <!-- Buen ejemplo -->
   <text x="588" y="160" class="small" fill="#4ec9b0">✅ Newtypes — semántico</text>
-  <text x="588" y="176" class="kw">pub struct </text><text x="647" y="176" class="ty">MetrosX</text><text x="690" y="176" class="code">(</text><text x="694" y="176" class="ty">f64</text><text x="710" y="176" class="code">);</text>
-  <text x="588" y="192" class="kw">pub struct </text><text x="647" y="192" class="ty">MetrosY</text><text x="690" y="192" class="code">(</text><text x="694" y="192" class="ty">f64</text><text x="710" y="192" class="code">);</text>
-  <text x="588" y="208" class="kw">fn </text><text x="603" y="208" class="fn">mover</text><text x="630" y="208" class="code">(x: </text><text x="651" y="208" class="ty">MetrosX</text><text x="695" y="208" class="code">, y: </text><text x="719" y="208" class="ty">MetrosY</text><text x="763" y="208" class="code">)</text>
+  <text x="588" y="176" xml:space="preserve"><tspan class="kw">pub struct </tspan><tspan class="ty">MetrosX</tspan><tspan class="code">(</tspan><tspan class="ty">f64</tspan><tspan class="code">);</tspan></text>
+  <text x="588" y="192" xml:space="preserve"><tspan class="kw">pub struct </tspan><tspan class="ty">MetrosY</tspan><tspan class="code">(</tspan><tspan class="ty">f64</tspan><tspan class="code">);</tspan></text>
+  <text x="588" y="208" xml:space="preserve"><tspan class="kw">fn </tspan><tspan class="fn">mover</tspan><tspan class="code">(x: </tspan><tspan class="ty">MetrosX</tspan><tspan class="code">, y: </tspan><tspan class="ty">MetrosY</tspan><tspan class="code">)</tspan></text>
 
   <text x="588" y="228" class="small">Confundir x e y → error de compilación</text>
   <text x="588" y="244" class="small">impl From&lt;f64&gt; for MetrosX { ... }</text>

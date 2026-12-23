@@ -27,27 +27,20 @@ Esta semana las aplicamos en la práctica.
 
 Rust tiene convenciones para métodos de conversión:
 
+| Prefijo | Recibe | Coste | Ejemplo |
+|---------|--------|-------|---------|
+| `as_*` | `&self` | Gratis: devuelve una vista | `String::as_str` |
+| `to_*` | `&self` | Puede reservar memoria | `str::to_uppercase` |
+| `into_*` | `self` | Consume el valor; suele ser barato | `String::into_bytes` |
+
 ```rust
-// as_*  — conversión barata, sin coste, retorna referencia
-impl String {
-    pub fn as_str(&self) -> &str { self.as_ref() }
-    pub fn as_bytes(&self) -> &[u8] { ... }
-}
+let s = String::from("hola");       // From
+let vista: &str = s.as_str();       // as_*: s sigue siendo la dueña
+let mayus: String = s.to_uppercase(); // to_*: String nueva
+assert_eq!((vista, mayus.as_str()), ("hola", "HOLA"));
 
-// to_*  — conversión costosa (puede allocar), toma referencia
-impl str {
-    pub fn to_string(&self) -> String { ... }
-    pub fn to_uppercase(&self) -> String { ... }
-}
-
-// into_* — conversión consumidora, transfiere ownership
-impl String {
-    pub fn into_bytes(self) -> Vec<u8> { ... }
-}
-
-// from / into — conversiones de traits estándar
-let s = String::from("hola");
-let s: String = "hola".into();
+let bytes: Vec<u8> = s.into_bytes(); // into_*: s ya no se puede usar
+assert_eq!(bytes, b"hola");
 ```
 
 ---
@@ -60,8 +53,9 @@ Una API que acepta `String` obliga al caller a pasar exactamente un `String`:
 // ❌ Poco ergonómico — fuerza a hacer .to_string()
 fn saludar(nombre: String) { println!("Hola, {nombre}"); }
 
+let nombre = String::from("Luis");
 saludar("Ana".to_string());  // caller debe convertir
-saludar(nombre.clone());     // si nombre es &String, debe clonar
+saludar(nombre.clone());     // si aún necesita nombre, debe clonar
 ```
 
 La solución idiomática: `impl Into<String>`.
@@ -73,15 +67,18 @@ fn saludar(nombre: impl Into<String>) {
     println!("Hola, {nombre}");
 }
 
+let nombre = String::from("Luis");
 saludar("Ana");            // &str — sin conversión explícita
 saludar(String::from("Ana")); // String — directo
-saludar(&nombre_variable);    // &String — funciona también
+saludar(&nombre);          // &String — funciona también
 ```
+
+Úsalo solo si la función va a **guardar** el `String`. Si solo lo lee, `&str` basta y no reserva memoria.
 
 Variantes similares:
 - `impl AsRef<str>` — para operaciones de solo lectura (sin necesitar `String`)
 - `impl AsRef<Path>` — para funciones que aceptan rutas
-- `impl Iterator<Item = T>` — para parámetros de iteradores
+- `impl IntoIterator<Item = T>` — acepta un `Vec`, un array o un iterador
 
 ---
 
@@ -92,15 +89,21 @@ identidad semántica. Resuelve la "primitive obsession":
 
 ```rust
 // ❌ Sin newtype — fácil confundir argumentos
-fn registrar_usuario(nombre: String, email: String, edad: u32) { ... }
-registrar_usuario(email, nombre, 25);  // ¡compiló pero es incorrecto!
+fn registrar_usuario(nombre: &str, email: &str, edad: u32) {}
 
+registrar_usuario("ana@example.com", "Ana", 25);  // compila, y es incorrecto
+```
+
+```rust,compile_fail
 // ✅ Con newtypes — el compilador te protege
 pub struct Nombre(String);
 pub struct Email(String);
 pub struct Edad(u32);
 
-fn registrar_usuario(nombre: Nombre, email: Email, edad: Edad) { ... }
+fn registrar_usuario(nombre: Nombre, email: Email, edad: Edad) {}
+
+let nombre = Nombre("Ana".into());
+let email = Email("ana@example.com".into());
 registrar_usuario(email, nombre, Edad(25));  // error de compilación
 ```
 
@@ -151,15 +154,14 @@ Rust no tiene constructores en el sentido de C++ o Java. La convención es:
 
 ```rust
 // ✅ Seguir las convenciones hace la API predecible
-#[derive(Default)]
 pub struct Config {
     pub timeout_ms: u64,
     pub retries: u32,
     pub base_url: String,
 }
 
-impl Config {
-    pub fn new() -> Self {
+impl Default for Config {
+    fn default() -> Self {
         Config {
             timeout_ms: 5000,
             retries: 3,
@@ -167,7 +169,15 @@ impl Config {
         }
     }
 }
+
+impl Config {
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
 ```
+
+Si un tipo tiene `new()` sin argumentos y `Default`, los dos deben dar **el mismo valor**. Con `#[derive(Default)]`, este `Config` tendría `timeout_ms: 0`.
 
 ---
 
@@ -186,19 +196,21 @@ impl Punto {
     pub fn x(&self) -> f64 { self.x }
     pub fn y(&self) -> f64 { self.y }
 
-    // ✅ Para Option<T>, se acepta is_* o has_*
-    pub fn is_valid(&self) -> bool { ... }
+    // ✅ Si devuelve bool: is_* o has_*
+    pub fn is_origin(&self) -> bool { self.x == 0.0 && self.y == 0.0 }
 
     // ❌ No hacer esto
     pub fn get_x(&self) -> f64 { self.x }
 }
 ```
 
+`get` a secas sí se usa para buscar algo que puede no estar: `slice.get(3)`, `mapa.get("clave")`.
+
 ---
 
 ## Tipos de retorno — ser explícito con los errores
 
-```rust
+```rust,ignore
 // ❌ Oculta qué puede fallar
 pub fn leer_config(path: &str) -> Option<Config> { ... }
 
@@ -206,8 +218,31 @@ pub fn leer_config(path: &str) -> Option<Config> { ... }
 pub fn leer_config(path: &str) -> Result<Config, ConfigError> { ... }
 ```
 
-Las APIs públicas de una librería **nunca** deben usar `unwrap()` o `expect()`.
-Todo error propagable debe retornarse como `Result<T, E>`.
+Un fallo que el caller puede provocar (un archivo que no existe, un dato mal escrito) se devuelve
+como `Result<T, E>`, nunca con `unwrap()`. Un panic queda para los errores de programación, y se
+documenta en la sección `# Panics`.
+
+---
+
+## `#[non_exhaustive]` — dejar sitio para crecer
+
+Añadir una variante a un enum público, o un campo a un struct con todos sus campos públicos, rompe el
+código de quien lo usa. `#[non_exhaustive]` lo evita:
+
+```rust
+#[non_exhaustive]
+#[derive(Debug)]
+pub enum Formato {
+    Json,
+    Toml,
+}
+```
+
+Desde otro crate, un `match` sobre `Formato` está obligado a llevar una rama `_`. Así, añadir `Yaml`
+más adelante es un cambio compatible. Es lo habitual en los enums de error. En un struct, impide
+construirlo con `Tipo { ... }` desde fuera: hay que ofrecer un constructor o un builder.
+
+Dentro del propio crate el atributo no tiene efecto.
 
 ---
 
@@ -235,6 +270,8 @@ Beneficio: los callers pueden usar `..Default::default()` para
 crear instancias con algunos campos personalizados:
 
 ```rust
+# #[derive(Default)]
+# pub struct ContadorEstadisticas { pub total: u64, pub errores: u64, pub latencia_ms: f64 }
 let stats = ContadorEstadisticas {
     total: 100,
     ..Default::default()  // errores = 0, latencia_ms = 0.0
@@ -249,9 +286,9 @@ let stats = ContadorEstadisticas {
 |---------|------|------|--------|
 | Constructores | `Type::new()` convención | `new Type()` obligatorio | `__init__` |
 | Getters | Sin prefijo `get_` | `getX()` convención | Property `@property` |
-| Errores | `Result<T, E>` checked | Excepciones unchecked | Excepciones |
+| Errores | `Result<T, E>`, en la firma | Excepciones, solo las *checked* en la firma | Excepciones |
 | Conversiones | `From`/`Into` traits | `.toString()`, casting | Duck typing |
-| Null | Imposible — usar `Option<T>` | `null` peligroso | `None` sin tipos |
+| Ausencia de valor | `Option<T>`, obliga a comprobarlo | `null` en cualquier referencia | `None` en cualquier variable |
 
 ---
 
@@ -259,8 +296,8 @@ let stats = ContadorEstadisticas {
 
 | Error | Ejemplo incorrecto | Solución |
 |-------|-------------------|----------|
-| Parámetros primitivos sin semántica | `fn move(x: f64, y: f64)` | Newtype `Coord`, `Metros` |
-| API que retorna `bool` en lugar de `Result` | `fn guardar() -> bool` | `fn guardar() -> Result<(), IoError>` |
+| Parámetros primitivos sin semántica | `fn mover(x: f64, y: f64)` | Newtype `Coord`, `Metros` |
+| API que retorna `bool` en lugar de `Result` | `fn guardar() -> bool` | `fn guardar() -> Result<(), io::Error>` |
 | Usar `String` cuando `&str` es suficiente | `fn mostrar(s: String)` | `fn mostrar(s: &str)` |
 | Clonar innecesariamente | `fn nombre(&self) -> String` | `fn nombre(&self) -> &str` |
-| Método que muta y retorna bool de éxito | `fn insertar(&mut self, v: T) -> bool` | `fn insertar(&mut self, v: T) -> Result<(), E>` |
+| `bool` como parámetro | `abrir(ruta, true)` | Enum: `abrir(ruta, Modo::Lectura)` |
