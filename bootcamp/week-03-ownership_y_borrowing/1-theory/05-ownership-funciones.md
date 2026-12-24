@@ -334,26 +334,6 @@ fn main() {
 3. Concatenar dos strings en uno nuevo
 4. Vaciar un vector y retornar sus elementos
 
-<details>
-<summary>Ver respuesta</summary>
-
-```rust,ignore
-// 1. Solo lectura
-fn contar_palabras(texto: &str) -> usize
-
-// 2. Modificar in-place
-fn ordenar(vec: &mut Vec<i32>)
-
-// 3. Crear nuevo (puede tomar refs)
-fn concatenar(a: &str, b: &str) -> String
-
-// 4. Consumir y transformar
-fn vaciar<T>(vec: Vec<T>) -> Vec<T>
-// O mejor: fn vaciar<T>(vec: &mut Vec<T>) -> Vec<T>
-```
-
-</details>
-
 ---
 
 ## 📚 Volver

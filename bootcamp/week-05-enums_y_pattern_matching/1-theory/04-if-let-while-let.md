@@ -316,17 +316,6 @@ match usuario.email {
 }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-```rust,ignore
-if let Some(email) = &usuario.email {
-    enviar_correo(email);
-}
-```
-
-</details>
-
 ---
 
 ## 📚 Siguiente

@@ -258,20 +258,6 @@ Define un enum para representar el resultado de una operación de archivo:
 - Permiso denegado con usuario (String)
 - Error desconocido con código (u32)
 
-<details>
-<summary>Ver respuesta</summary>
-
-```rust
-enum ResultadoArchivo {
-    Exito(String),
-    NoEncontrado,
-    PermisoDenegado { usuario: String },
-    ErrorDesconocido(u32),
-}
-```
-
-</details>
-
 ---
 
 ## 📚 Siguiente

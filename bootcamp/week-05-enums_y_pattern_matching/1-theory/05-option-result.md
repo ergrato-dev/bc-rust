@@ -353,18 +353,6 @@ fn obtener_valor(mapa: &HashMap<&str, Option<i32>>) -> Option<i32> {
 }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-```rust,ignore
-fn obtener_valor(mapa: &HashMap<&str, Option<i32>>) -> Option<i32> {
-    let valor = mapa.get("clave")?.as_ref()?;
-    Some(*valor * 2)
-}
-```
-
-</details>
-
 ---
 
 ## 📚 Recursos

@@ -171,22 +171,6 @@ fn main() {
 }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-**Opción A es correcta** ✅
-
-- Crea `x` con valor 5
-- Crea `y` con valor 15 (usando `x`)
-- No modifica `x`, solo lo lee
-
-**Opción B tiene error** ❌
-
-- Intenta modificar `x` que es inmutable
-- Necesitaría `let mut x = 5;`
-
-</details>
-
 ---
 
 ## 📌 Resumen

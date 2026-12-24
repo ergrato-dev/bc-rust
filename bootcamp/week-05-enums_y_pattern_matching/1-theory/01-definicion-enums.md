@@ -197,18 +197,6 @@ impl Conexion {
 3. Los colores de una paleta
 4. Un número de teléfono
 
-<details>
-<summary>Ver respuesta</summary>
-
-**2 y 3** son buenos candidatos para enums:
-- Estado de botón: `Presionado`, `Liberado`
-- Colores: `Rojo`, `Verde`, `Azul`
-
-1 es mejor con `Vec<Usuario>`
-4 es mejor con `String`
-
-</details>
-
 ---
 
 ## 📚 Siguiente

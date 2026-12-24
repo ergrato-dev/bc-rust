@@ -302,25 +302,6 @@ enum Resultado {
 
 Que imprima información apropiada para cada caso.
 
-<details>
-<summary>Ver respuesta</summary>
-
-```rust,ignore
-match resultado {
-    Resultado::Ok { valor, tiempo } => {
-        println!("Éxito: {} en {}ms", valor, tiempo);
-    }
-    Resultado::Error { codigo, mensaje } => {
-        println!("Error {}: {}", codigo, mensaje);
-    }
-    Resultado::Timeout => {
-        println!("Tiempo agotado");
-    }
-}
-```
-
-</details>
-
 ---
 
 ## 📚 Siguiente

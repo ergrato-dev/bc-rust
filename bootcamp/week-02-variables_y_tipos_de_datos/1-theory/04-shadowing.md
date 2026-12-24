@@ -225,22 +225,6 @@ fn main() {
 }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-```text
-Inner: 12
-Outer: 6
-```
-
-**Explicación:**
-1. `x = 5`
-2. `x = 6` (5 + 1, shadowing)
-3. Dentro del bloque: `x = 12` (6 * 2, shadowing local)
-4. Fuera del bloque: `x` vuelve a ser 6 (el del scope exterior)
-
-</details>
-
 ---
 
 ## 📌 Resumen

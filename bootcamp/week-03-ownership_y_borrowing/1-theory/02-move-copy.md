@@ -268,17 +268,6 @@ let q = p;
 println!("{:?}", p);  // ¿?
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-```rust,ignore
-println!("{}", a);   // ✅ Compila - i32 es Copy
-println!("{}", s);   // ❌ ERROR - String se movió
-println!("{:?}", p); // ✅ Compila - tupla de Copy es Copy
-```
-
-</details>
-
 ---
 
 ## 📚 Siguiente

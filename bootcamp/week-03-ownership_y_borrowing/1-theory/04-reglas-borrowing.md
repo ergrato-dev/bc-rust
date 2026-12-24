@@ -335,15 +335,6 @@ let r2 = &mut x;
 println!("{}", r2);
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-- **A**: ✅ Compila - múltiples refs inmutables OK
-- **B**: ❌ No compila - dos refs mutables simultáneas
-- **C**: ✅ Compila - r1 ya no se usa cuando se crea r2 (NLL)
-
-</details>
-
 ---
 
 ## 📚 Siguiente

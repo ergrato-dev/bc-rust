@@ -238,17 +238,6 @@ fn main() {
 }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-Imprime: `Rust`
-
-El ownership pasa: `s1 → s2 → s3`
-
-Solo `s3` es válido al final.
-
-</details>
-
 ---
 
 ## 📚 Siguiente

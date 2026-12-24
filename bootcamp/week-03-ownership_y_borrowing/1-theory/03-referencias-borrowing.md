@@ -284,17 +284,6 @@ fn main() {
 }
 ```
 
-<details>
-<summary>Ver respuesta</summary>
-
-❌ **NO compila**
-
-Error: `cannot borrow s as mutable because it is also borrowed as immutable`
-
-`r1` (inmutable) todavía está vivo cuando intentamos crear `r2` (mutable).
-
-</details>
-
 ---
 
 ## 📚 Siguiente
