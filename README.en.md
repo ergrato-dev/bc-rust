@@ -31,6 +31,22 @@ This bootcamp is designed to take students from Rust fundamentals to **designing
 
 ---
 
+<!-- uso-ia:inicio -->
+## 🤖 AI Use and Academic Integrity
+
+> [!IMPORTANT]
+> **You may use AI, but you must disclose and cite it.** Every submission includes a `USO-IA.md` file,
+> even if you did not use AI. Submissions without it are not graded. Concealing AI use is treated as
+> plagiarism.
+
+- 📜 [AI use policy](docs/uso-de-ia.md) (in Spanish): what to disclose, how to cite it and how it affects grading.
+- 📝 [`USO-IA.md` template](docs/plantillas/USO-IA.md) (in Spanish): copy it into every submission.
+
+This material was developed with the assistance of generative AI. The commit history records the participation of Claude (Anthropic). The bootcamp author is responsible for its content.
+<!-- uso-ia:fin -->
+
+---
+
 ## 🗓️ Bootcamp Structure
 
 Each week has **4 class hours**. Independent work is extra, and the figures are a guideline.

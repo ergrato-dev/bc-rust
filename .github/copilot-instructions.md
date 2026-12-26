@@ -507,3 +507,11 @@ git commit -m "week-25: capstone RIIR - opción A PyO3 scaffolding"
 **Última actualización**: Diciembre 2026  
 **Versión**: 2.1  
 **Bootcamp**: Rust Zero to Hero → Library/Systems Author
+
+<!-- uso-ia:inicio -->
+## Uso de IA e integridad académica
+
+- Toda semana nueva lleva el aviso de uso de IA en el proyecto y en la rúbrica, antes del primer `##`.
+  Copia el bloque `uso-ia` de una semana existente y ajusta los enlaces.
+- La norma está en `docs/uso-de-ia.md`. No la contradigas en enunciados ni rúbricas.
+<!-- uso-ia:fin -->
